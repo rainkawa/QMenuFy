@@ -6,9 +6,20 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.0 — Backend Foundation
+v0.7.1 — Database Architecture
 
 ## Version History
+
+### v0.7.1 — Database Architecture
+- Added the initial MySQL database schema.
+- Added users and restaurant membership relationships.
+- Added restaurant categories and products.
+- Added multilingual product descriptions for sq, en, tr and de.
+- Added Standard and Professional plan records.
+- Added restaurant plan assignment history.
+- Added a CLI migration runner with migration tracking.
+- Added database-level restaurant/category ownership integrity.
+
 
 ### v0.7.0 — Backend Foundation
 - Added the initial PHP backend structure.
@@ -169,6 +180,8 @@ v0.7.0 — Backend Foundation
 - `backend/` — Private PHP backend
 - `backend/config/` — Private configuration
 - `backend/src/` — Backend classes
+- `backend/migrations/` — Database migrations
+- `backend/bin/` — Backend CLI tools
 - `assets/` — Frontend assets
 - `admin/` — Restaurant admin panel
 - `platform/` — Platform administration panel
