@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.2.0 — Landing Page
+v0.2.1 — Icon System & Pricing Clarity
 
 ## Version History
 
@@ -37,11 +37,20 @@ v0.2.0 — Landing Page
 - Final call-to-action section.
 - Responsive layouts.
 
+### v0.2.1 — Icon System & Pricing Clarity
+- Integrated Lucide SVG icon library.
+- Replaced decorative Unicode interface symbols.
+- Standardized icon sizing and stroke styles.
+- Made QR sticker packs mandatory in both packages.
+- Added minimum order quantity of 10 stickers.
+- Clarified package totals including sticker packs.
+
 ## Technology
 
 - HTML5
 - CSS3
 - Vanilla JavaScript
+- Lucide Icons
 
 ## Project Structure
 
@@ -60,12 +69,19 @@ Open:
 
     http://127.0.0.1:8000
 
+## Pricing
+
+- Standard: €29 + €5 mandatory QR sticker pack = €34
+- Professional: €39 + €5 mandatory QR sticker pack = €44
+- QR sticker minimum order: 10 pieces
+
 ## Roadmap
 
 - v0.1 — UI Foundation
 - v0.1.1 — Dark Neon Identity
 - v0.1.2 — Main Design Refinement
 - v0.2 — Landing Page
+- v0.2.1 — Icon System & Pricing Clarity
 - v0.3 — Public Restaurant Menu
 - v0.4 — Restaurant Admin Frontend
 - v0.5 — Main Admin Frontend

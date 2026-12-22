@@ -897,3 +897,94 @@
         transition-duration: .01ms !important;
     }
 }
+
+/* LUCIDE ICON SYSTEM */
+
+[data-lucide] {
+    width: 19px;
+    height: 19px;
+    display: inline-block;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+    vertical-align: middle;
+}
+
+.btn [data-lucide] {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+}
+
+.hero-benefits [data-lucide] {
+    width: 15px;
+    height: 15px;
+    color: #bd91ff;
+}
+
+.benefit-icon [data-lucide] {
+    width: 21px;
+    height: 21px;
+}
+
+.feature-icon [data-lucide] {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.7;
+}
+
+.step-icon [data-lucide] {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.7;
+}
+
+.floating-check [data-lucide] {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.5;
+}
+
+.tag-icon [data-lucide] {
+    width: 19px;
+    height: 19px;
+}
+
+.preview-arrow [data-lucide] {
+    width: 18px;
+    height: 18px;
+}
+
+.price-features li > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.price-total {
+    margin-top: 10px;
+    color: #aaa0b7;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.price-total strong {
+    display: inline-block;
+    margin-left: 4px;
+    color: #d0adff;
+    font-size: 15px;
+}
+
+.sticker-feature {
+    margin-top: 5px;
+    padding-top: 14px;
+    border-top: 1px solid #49365f;
+    color: #e0d0f7 !important;
+}
+
+.pricing-note [data-lucide] {
+    width: 18px;
+    height: 18px;
+    color: #c29aff;
+}
+
