@@ -6,9 +6,23 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.8 — Image & Media Management
+v0.7.9 — Platform Admin Backend
 
 ## Version History
+
+### v0.7.9 — Platform Admin Backend
+- Added database-backed platform administrator authorization.
+- Added a CLI command to promote an existing account to platform administrator.
+- Added central platform dashboard statistics.
+- Added platform-wide restaurant listing and owner information.
+- Added restaurant status management from the platform API.
+- Added restaurant package assignment and assignment history.
+- Added plan listing and price/availability management.
+- Added persistent platform settings.
+- Added centralized platform activity logging.
+- Added administrator-only access checks to platform endpoints.
+- Added CSRF protection to all platform write operations.
+- Added migration for platform administrators, settings and activity logs.
 
 ### v0.7.8 — Image & Media Management
 - Added authenticated product image upload endpoint.
