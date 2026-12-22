@@ -6,11 +6,19 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.4.2 — Multilingual Menu Management
+v0.5.8 — Final Audit
 
 ## Version History
 
-### v0.4.2 — Multilingual Menu Management
+### v0.5.8 — Final Audit
+- Corrected QR menu statistics.
+- Strengthened JSON backup validation.
+- Added duplicate ID and plan name checks.
+- Validated imported email addresses and HTTP/HTTPS URLs.
+- Improved compatibility with older activity log records.
+
+
+### v0.5.8 — Final Audit
 - Added Albanian, English, Turkish and German product name fields.
 - Added separate multilingual product descriptions.
 - Public menu displays product translations according to the selected language.

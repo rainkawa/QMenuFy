@@ -1,6 +1,8 @@
 (() => {
   "use strict";
 
+  // v0.5.8 — Final Audit
+
   const KEY = "qmenufy-platform-demo-v1";
   const $ = (s, p = document) => p.querySelector(s);
   const $$ = (s, p = document) => [...p.querySelectorAll(s)];
@@ -128,38 +130,72 @@
           Array.isArray(incoming.restaurants) &&
           Array.isArray(incoming.plans) &&
           incoming.settings &&
-          typeof incoming.settings==="object";
+          typeof incoming.settings==="object" &&
+          (!incoming.activityLog || Array.isArray(incoming.activityLog));
 
         if(payload?.app!=="QMenuFy" || payload?.formatVersion!==1 || !valid){
           notify("Invalid QMenuFy backup file.");
           return;
         }
 
-        const validRestaurants=incoming.restaurants.every(r=>
-          r && typeof r==="object" &&
-          typeof r.id==="string" &&
-          typeof r.name==="string"
-        );
-
         const validPlans=incoming.plans.every(p=>
           p && typeof p==="object" &&
-          typeof p.id==="string" &&
-          typeof p.name==="string" &&
+          typeof p.id==="string" && p.id.trim().length>0 && p.id.length<=120 &&
+          typeof p.name==="string" && p.name.trim().length>0 && p.name.length<=80 &&
           Number.isFinite(Number(p.price)) &&
-          Array.isArray(p.features)
+          Number(p.price)>=0 && Number(p.price)<=9999 &&
+          typeof p.description==="string" &&
+          Array.isArray(p.features) &&
+          p.features.every(f=>typeof f==="string" && f.length<=200)
+        );
+
+        const planIds=incoming.plans.map(p=>p.id);
+        const planNames=incoming.plans.map(p=>p.name.trim().toLowerCase());
+
+        const validRestaurants=incoming.restaurants.every(r=>
+          r && typeof r==="object" &&
+          typeof r.id==="string" && r.id.trim().length>0 && r.id.length<=120 &&
+          typeof r.name==="string" && r.name.trim().length>0 && r.name.length<=80 &&
+          ["active","inactive"].includes(r.status) &&
+          ["email","phone","address","website","menuUrl","notes","plan","createdAt","updatedAt"]
+            .every(key=>r[key]===undefined || typeof r[key]==="string") &&
+          (!r.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) &&
+          (!r.website || Boolean(validHttpUrl(r.website))) &&
+          (!r.menuUrl || Boolean(validHttpUrl(r.menuUrl))) &&
+          (!r.notes || r.notes.length<=1000)
         );
 
         const restaurantIds=incoming.restaurants.map(r=>r.id);
-        const planIds=incoming.plans.map(p=>p.id);
-        const uniqueRestaurantIds=new Set(restaurantIds).size===restaurantIds.length;
-        const uniquePlanIds=new Set(planIds).size===planIds.length;
+
+        const settingsValid=
+          typeof incoming.settings.name==="string" &&
+          incoming.settings.name.trim().length>0 &&
+          incoming.settings.name.length<=60 &&
+          typeof incoming.settings.email==="string" &&
+          (!incoming.settings.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(incoming.settings.email)) &&
+          incoming.settings.currency==="EUR";
+
+        const validActivity=(!incoming.activityLog || (
+          incoming.activityLog.length<=300 &&
+          incoming.activityLog.every(entry=>
+            entry && typeof entry==="object" &&
+            typeof entry.action==="string" &&
+            typeof entry.createdAt==="string" &&
+            !Number.isNaN(new Date(entry.createdAt).getTime()) &&
+            (entry.id===undefined || typeof entry.id==="string") &&
+            (entry.details===undefined || typeof entry.details==="string") &&
+            (entry.restaurantId===undefined || typeof entry.restaurantId==="string")
+          )
+        ));
 
         if(
           !validRestaurants ||
           !validPlans ||
-          !uniqueRestaurantIds ||
-          !uniquePlanIds ||
-          typeof incoming.settings.name!=="string"
+          new Set(restaurantIds).size!==restaurantIds.length ||
+          new Set(planIds).size!==planIds.length ||
+          new Set(planNames).size!==planNames.length ||
+          !settingsValid ||
+          !validActivity
         ){
           notify("Backup data is incomplete or invalid.");
           return;
@@ -175,7 +211,13 @@
           })),
           plans:incoming.plans,
           settings:{...incoming.settings},
-          activityLog:Array.isArray(incoming.activityLog)?incoming.activityLog:[]
+          activityLog:Array.isArray(incoming.activityLog)?incoming.activityLog.slice(0,300).map((entry,index)=>({
+            id:entry.id||"legacy-event-"+index,
+            action:entry.action,
+            details:entry.details||"",
+            restaurantId:entry.restaurantId||"",
+            createdAt:entry.createdAt
+          })) : []
         };
         logActivity("JSON backup imported","Platform data restored from a backup file.");
 
@@ -287,7 +329,7 @@
     $("#statRestaurants").textContent=list.length;
     $("#statActive").textContent=active.length;
     $("#statInactive").textContent=inactive.length;
-    $("#statQR").textContent=list.length;
+    $("#statQR").textContent=list.filter(r=>validHttpUrl(r.menuUrl)).length;
     $("#statPlans").textContent=state.plans.length;
     $("#statPlanValue").textContent=formatMoney(activePlanValue);
     $("#restaurantCount").textContent=list.length;
