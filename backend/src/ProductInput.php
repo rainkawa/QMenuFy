@@ -91,17 +91,27 @@ final class ProductInput
             }
 
             if ($url !== null) {
-                if (
-                    !is_string($url)
-                    || strlen($url) > 2048
-                    || filter_var($url, FILTER_VALIDATE_URL) === false
-                    || !in_array(
+                if (!is_string($url) || strlen($url) > 2048) {
+                    Response::error('Invalid image URL.', 422);
+                }
+
+                $isManagedUpload = preg_match(
+                    '~^/uploads/product-images/[a-f0-9]{32}\\.(jpg|png|webp)$~',
+                    $url
+                ) === 1;
+
+                $isExternalUrl = filter_var($url, FILTER_VALIDATE_URL) !== false
+                    && in_array(
                         strtolower((string) parse_url($url, PHP_URL_SCHEME)),
                         ['http', 'https'],
                         true
-                    )
-                ) {
-                    Response::error('Image URL must be a valid HTTP or HTTPS URL.', 422);
+                    );
+
+                if (!$isManagedUpload && !$isExternalUrl) {
+                    Response::error(
+                        'Image URL must be HTTP/HTTPS or a valid managed upload path.',
+                        422
+                    );
                 }
             }
 

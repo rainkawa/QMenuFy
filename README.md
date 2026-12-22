@@ -6,9 +6,23 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.7 — Public Menu Integration
+v0.7.8 — Image & Media Management
 
 ## Version History
+
+### v0.7.8 — Image & Media Management
+- Added authenticated product image upload endpoint.
+- Added JPEG, PNG and WebP MIME validation.
+- Added a strict 5 MB upload size limit.
+- Added server-generated random image filenames.
+- Added image content validation using fileinfo and getimagesize.
+- Added restaurant membership and owner/admin permission checks.
+- Added automatic replacement and removal of managed product images.
+- Added safe cleanup of previously managed image files.
+- Added upload directory protection against script execution.
+- Extended product image URL validation to support managed upload paths.
+- Preserved support for external HTTP and HTTPS image URLs.
+- No database migration required.
 
 ### v0.7.7 — Public Menu Integration
 - Added a public restaurant menu endpoint using restaurant slugs.

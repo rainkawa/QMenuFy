@@ -11,3 +11,8 @@ vendor/
 # QMenuFy private backend configuration
 /backend/config/config.php
 /backend/storage/logs/
+
+# Runtime product image uploads
+/uploads/product-images/*
+!/uploads/product-images/.htaccess
+!/uploads/product-images/.gitkeep
