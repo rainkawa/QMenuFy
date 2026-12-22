@@ -31,6 +31,7 @@
       <button class="nav-item active" data-view="overview"><i data-lucide="layout-dashboard"></i> Overview</button>
       <button class="nav-item" data-view="restaurants"><i data-lucide="store"></i> Restaurants <span id="restaurantCount">0</span></button>
       <button class="nav-item" data-view="plans"><i data-lucide="layers"></i> Plans & Pricing</button>
+      <button class="nav-item" data-view="activity"><i data-lucide="history"></i> Activity Log <span id="activityCount">0</span></button>
     </nav>
 
     <div class="nav-label nav-settings-label">SYSTEM</div>
@@ -45,7 +46,7 @@
         <p>This panel currently uses browser storage. No real subscriptions or payments are processed.</p>
       </div>
       <a class="back-link" href="../"><i data-lucide="arrow-left"></i> Back to website</a>
-      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.5</span></div>
+      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.6</span></div>
     </div>
   </aside>
 
@@ -219,6 +220,39 @@
           <div><h2>Account actions</h2><p>Change the restaurant's demo account status or remove this record.</p></div>
           <div><button class="secondary-btn" id="detailToggle">Change status</button> <button class="danger-btn" id="detailDelete">Delete restaurant</button></div>
         </section>
+      </section>
+
+      <section class="view" id="view-activity">
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow">PLATFORM HISTORY</span>
+            <h1>Activity Log</h1>
+            <p>Review recent actions performed in this platform demo.</p>
+          </div>
+          <button class="danger-btn" id="clearActivityLog" type="button">
+            <i data-lucide="trash-2"></i> Clear history
+          </button>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Recent activity</h2>
+              <p>Up to 300 most recent events are retained locally.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="activity-table">
+              <thead>
+                <tr><th>DATE & TIME</th><th>ACTION</th><th>DETAILS</th><th>RECORD ID</th></tr>
+              </thead>
+              <tbody id="activityTable"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="activityEmpty" hidden>No activity has been recorded yet.</div>
+        </section>
+
+        <p class="footnote">Activity history is stored in this browser only. It is not a centralized or tamper-proof audit log.</p>
       </section>
 
       <section class="view" id="view-plans">

@@ -182,3 +182,16 @@ body.modal-open{overflow:hidden}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .analytics-panel{padding:15px}
 }
+
+
+/* v0.5.6 — Activity Log */
+.activity-table{min-width:720px}
+.activity-table td:nth-child(2){color:#d9caff;font-weight:700}
+.activity-table td:nth-child(3){
+  white-space:normal;
+  min-width:220px;
+  max-width:420px;
+  line-height:1.5;
+  color:#aaa5b4;
+}
+#clearActivityLog:disabled{opacity:.45;cursor:not-allowed}
