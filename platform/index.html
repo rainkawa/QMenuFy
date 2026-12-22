@@ -45,7 +45,7 @@
         <p>This panel currently uses browser storage. No real subscriptions or payments are processed.</p>
       </div>
       <a class="back-link" href="../"><i data-lucide="arrow-left"></i> Back to website</a>
-      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.2</span></div>
+      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.4</span></div>
     </div>
   </aside>
 
@@ -67,16 +67,52 @@
         </div>
 
         <div class="stats-grid">
-          <article class="stat-card"><div class="stat-head">Total restaurants <span class="stat-icon purple"><i data-lucide="store"></i></span></div><strong id="statRestaurants">0</strong><small>Registered demo records</small></article>
-          <article class="stat-card"><div class="stat-head">Active restaurants <span class="stat-icon green"><i data-lucide="check-circle"></i></span></div><strong id="statActive">0</strong><small>Currently marked active</small></article>
-          <article class="stat-card"><div class="stat-head">QR menus <span class="stat-icon blue"><i data-lucide="qr-code"></i></span></div><strong id="statQR">0</strong><small>One per demo restaurant</small></article>
-          <article class="stat-card"><div class="stat-head">Available plans <span class="stat-icon orange"><i data-lucide="layers"></i></span></div><strong id="statPlans">0</strong><small>Configured packages</small></article>
+          <article class="stat-card">
+            <div class="stat-head">Total restaurants <span class="stat-icon purple"><i data-lucide="store"></i></span></div>
+            <strong id="statRestaurants">0</strong><small>Registered demo records</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head">Active restaurants <span class="stat-icon green"><i data-lucide="check-circle"></i></span></div>
+            <strong id="statActive">0</strong><small>Currently active</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head">Inactive restaurants <span class="stat-icon orange"><i data-lucide="pause-circle"></i></span></div>
+            <strong id="statInactive">0</strong><small>Currently inactive</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head">QR menus <span class="stat-icon blue"><i data-lucide="qr-code"></i></span></div>
+            <strong id="statQR">0</strong><small>Demo restaurant records</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head">Available plans <span class="stat-icon purple"><i data-lucide="layers"></i></span></div>
+            <strong id="statPlans">0</strong><small>Configured packages</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head">Active plan value <span class="stat-icon green"><i data-lucide="wallet"></i></span></div>
+            <strong id="statPlanValue">€0</strong><small>Estimated one-time value</small>
+          </article>
+        </div>
+
+        <div class="analytics-grid">
+          <section class="panel analytics-panel">
+            <div class="panel-heading">
+              <div><h2>Restaurant status</h2><p>Active and inactive records</p></div>
+            </div>
+            <div id="statusBreakdown" class="analytics-content"></div>
+          </section>
+
+          <section class="panel analytics-panel">
+            <div class="panel-heading">
+              <div><h2>Plan distribution</h2><p>Restaurants by assigned package</p></div>
+            </div>
+            <div id="planBreakdown" class="analytics-content"></div>
+          </section>
         </div>
 
         <div class="dashboard-grid">
           <section class="panel">
             <div class="panel-heading"><div><h2>Recent restaurants</h2><p>Latest entries in your platform</p></div><button class="text-btn" data-go="restaurants">View all <i data-lucide="arrow-right"></i></button></div>
-            <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>PLAN</th><th>STATUS</th></tr></thead><tbody id="recentRestaurants"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>PLAN</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody id="recentRestaurants"></tbody></table></div>
             <div class="empty" id="recentEmpty" hidden>No restaurants have been added yet.</div>
           </section>
           <section class="panel activity-panel">

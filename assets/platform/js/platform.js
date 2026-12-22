@@ -155,17 +155,97 @@
     const initial=escapeHTML((r.name||"R").trim().charAt(0).toUpperCase());
     return `<div class="restaurant-cell"><span class="restaurant-symbol">${initial}</span><div><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.id)}</small></div></div>`;
   }
+  function formatMoney(value){
+    const currency=state.settings?.currency||"EUR";
+    try{
+      return new Intl.NumberFormat("en",{style:"currency",currency,maximumFractionDigits:0}).format(value);
+    }catch{
+      return "€"+Math.round(value);
+    }
+  }
+
+  function formatRecordDate(value){
+    if(!value)return "—";
+    const date=new Date(value+"T00:00:00");
+    if(Number.isNaN(date.getTime()))return escapeHTML(value);
+    return new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(date);
+  }
+
   function renderOverview(){
     const list=state.restaurants;
+    const active=list.filter(r=>r.status==="active");
+    const inactive=list.filter(r=>r.status!=="active");
+
+    const planCounts=state.plans.map(plan=>({
+      name:plan.name,
+      count:list.filter(r=>r.plan===plan.name).length
+    }));
+
+    const activePlanValue=active.reduce((total,restaurant)=>{
+      const plan=state.plans.find(p=>p.name===restaurant.plan);
+      return total+(plan?Number(plan.price)||0:0);
+    },0);
+
     $("#statRestaurants").textContent=list.length;
-    $("#statActive").textContent=list.filter(r=>r.status==="active").length;
+    $("#statActive").textContent=active.length;
+    $("#statInactive").textContent=inactive.length;
     $("#statQR").textContent=list.length;
     $("#statPlans").textContent=state.plans.length;
+    $("#statPlanValue").textContent=formatMoney(activePlanValue);
     $("#restaurantCount").textContent=list.length;
-    const recent=[...list].slice(-4).reverse();
-    $("#recentRestaurants").innerHTML=recent.map(r=>`<tr><td>${restaurantCell(r)}</td><td>${escapeHTML(r.plan)}</td><td>${statusPill(r.status)}</td></tr>`).join("");
+
+    const total=Math.max(list.length,1);
+    const activeWidth=active.length/total*100;
+    const inactiveWidth=inactive.length/total*100;
+
+    $("#statusBreakdown").innerHTML=`
+      <div class="analytics-line">
+        <div class="analytics-line-head"><span>Active</span><strong>${active.length}</strong></div>
+        <div class="analytics-track"><span class="analytics-fill active-fill" style="width:${activeWidth}%"></span></div>
+      </div>
+      <div class="analytics-line">
+        <div class="analytics-line-head"><span>Inactive</span><strong>${inactive.length}</strong></div>
+        <div class="analytics-track"><span class="analytics-fill inactive-fill" style="width:${inactiveWidth}%"></span></div>
+      </div>
+      <div class="analytics-summary">
+        <span>${list.length} total records</span>
+        <span>${list.length?Math.round(active.length/list.length*100):0}% active</span>
+      </div>
+    `;
+
+    $("#planBreakdown").innerHTML=planCounts.length
+      ? planCounts.map(plan=>{
+          const width=plan.count/total*100;
+          return `
+            <div class="analytics-line">
+              <div class="analytics-line-head">
+                <span>${escapeHTML(plan.name)}</span>
+                <strong>${plan.count}</strong>
+              </div>
+              <div class="analytics-track">
+                <span class="analytics-fill plan-fill" style="width:${width}%"></span>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : '<div class="empty">No plans configured.</div>';
+
+    const recent=[...list].sort((a,b)=>
+      String(b.createdAt||"").localeCompare(String(a.createdAt||""))
+    ).slice(0,5);
+
+    $("#recentRestaurants").innerHTML=recent.map(r=>`
+      <tr>
+        <td>${restaurantCell(r)}</td>
+        <td>${escapeHTML(r.plan||"—")}</td>
+        <td>${statusPill(r.status)}</td>
+        <td>${formatRecordDate(r.createdAt)}</td>
+      </tr>
+    `).join("");
+
     $("#recentEmpty").hidden=recent.length>0;
   }
+
   function renderRestaurants(){
     const search=$("#restaurantSearch").value.trim().toLowerCase();
     const filter=$("#restaurantFilter").value;
@@ -373,7 +453,7 @@
     const price=Number(value);
     if(!Number.isFinite(price)||price<0||price>9999){notify("Enter a valid price.");return;}
     plan.price=price;
-    if(save()){renderPlans();notify("Demo plan price updated.");}
+    if(save()){renderAll();notify("Demo plan price updated.");}
   });
 
   $("#settingsForm").addEventListener("submit",e=>{
@@ -384,7 +464,13 @@
   });
 
   $("#resetDemo").addEventListener("click",()=>{
-    if(!confirm("Restore all original demo restaurants, plans and settings?"))return;
+    if(!confirm(
+      "RESET QMENUFY DEMO DATA?\\n\\n"+
+      "This will replace all current demo restaurants, plan prices and platform settings "+
+      "with the original sample data.\\n\\n"+
+      "Export a JSON backup first if you want to keep your current records.\\n\\n"+
+      "This action cannot be undone."
+    ))return;
     state=clone(defaults);
     if(save()){renderAll();showView("overview");notify("Demo data restored.");}
   });
