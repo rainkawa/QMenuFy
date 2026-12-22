@@ -7,9 +7,9 @@
 
   const defaults = {
     restaurants: [
-      {id:"r-001",name:"Bella Restaurant",email:"hello@bella.example",plan:"Professional",status:"active"},
-      {id:"r-002",name:"Urban Coffee",email:"contact@urban.example",plan:"Standard",status:"active"},
-      {id:"r-003",name:"Green Garden",email:"info@green.example",plan:"Standard",status:"inactive"}
+      {id:"r-001",name:"Bella Restaurant",email:"hello@bella.example",phone:"+383 49 000 001",address:"Prishtina",website:"",plan:"Professional",status:"active",createdAt:"2026-12-20"},
+      {id:"r-002",name:"Urban Coffee",email:"contact@urban.example",phone:"",address:"",website:"",plan:"Standard",status:"active",createdAt:"2026-12-21"},
+      {id:"r-003",name:"Green Garden",email:"info@green.example",phone:"",address:"",website:"",plan:"Standard",status:"inactive",createdAt:"2026-12-22"}
     ],
     plans: [
       {id:"standard",name:"Standard",price:29,description:"A simple digital menu for growing restaurants.",features:["Digital QR menu","Menu management","Multilingual descriptions","Mobile-friendly design"]},
@@ -20,6 +20,7 @@
 
   let state = load();
   let editingId = null;
+  let selectedRestaurantId = null;
   let toastTimer;
 
   function clone(value){return JSON.parse(JSON.stringify(value));}
@@ -49,9 +50,10 @@
     const target=$("#view-"+name);if(!target)return;
     $$(".view").forEach(v=>v.classList.toggle("active",v===target));
     $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
-    $("#breadcrumb").textContent=({overview:"Overview",restaurants:"Restaurants",plans:"Plans & Pricing",settings:"Platform Settings"})[name]||"Overview";
+    $("#breadcrumb").textContent=({overview:"Overview",restaurants:"Restaurants","restaurant-detail":"Restaurant Details",plans:"Plans & Pricing",settings:"Platform Settings"})[name]||"Overview";
     $("#sidebar").classList.remove("open");
     if(name==="restaurants")renderRestaurants();
+    if(name==="restaurant-detail")renderRestaurantDetail();
     if(name==="plans")renderPlans();
     iconRefresh();
   }
@@ -84,6 +86,7 @@
         <td>${escapeHTML(r.plan)}</td>
         <td>${statusPill(r.status)}</td>
         <td><div class="action-group">
+          <button class="action-btn" data-open="${escapeHTML(r.id)}" title="View details"><i data-lucide="arrow-up-right"></i></button>
           <button class="action-btn" data-edit="${escapeHTML(r.id)}" title="Edit"><i data-lucide="pencil"></i></button>
           <button class="action-btn" data-toggle="${escapeHTML(r.id)}" title="Toggle status"><i data-lucide="${r.status==="active"?"pause":"play"}"></i></button>
           <button class="action-btn" data-delete="${escapeHTML(r.id)}" title="Delete"><i data-lucide="trash-2"></i></button>
@@ -92,6 +95,33 @@
     $("#restaurantEmpty").hidden=list.length>0;
     iconRefresh();
   }
+  function renderRestaurantDetail(){
+    const r=state.restaurants.find(item=>item.id===selectedRestaurantId);
+    if(!r){showView("restaurants");return;}
+    const set=(selector,value)=>{ $(selector).textContent=value||"—"; };
+    set("#detailName",r.name);
+    set("#detailTitle",r.name);
+    set("#detailId",r.id);
+    set("#detailAvatar",(r.name||"R").trim().charAt(0).toUpperCase());
+    set("#detailEmail",r.email);
+    set("#detailPhone",r.phone);
+    set("#detailAddress",r.address);
+    set("#detailWebsite",r.website);
+    set("#detailPlan",r.plan);
+    set("#detailStatusText",r.status==="active"?"Active":"Inactive");
+    set("#detailCreated",r.createdAt||"Not recorded");
+    $("#detailStatus").innerHTML=statusPill(r.status);
+    $("#detailToggle").textContent=r.status==="active"?"Deactivate account":"Activate account";
+    iconRefresh();
+  }
+
+  function openRestaurantDetail(restaurantId){
+    const record=state.restaurants.find(r=>r.id===restaurantId);
+    if(!record)return;
+    selectedRestaurantId=record.id;
+    showView("restaurant-detail");
+  }
+
   function renderPlans(){
     $("#planGrid").innerHTML=state.plans.map((p,i)=>`
       <article class="plan-card ${i===1?"featured":""}">
@@ -118,6 +148,9 @@
     $("#modalTitle").textContent=record?"Edit restaurant":"Add restaurant";
     $("#formName").value=record?.name||"";
     $("#formEmail").value=record?.email||"";
+    $("#formPhone").value=record?.phone||"";
+    $("#formAddress").value=record?.address||"";
+    $("#formWebsite").value=record?.website||"";
     $("#formPlan").value=record?.plan||"Standard";
     $("#formStatus").value=record?.status||"active";
     $("#restaurantModal").hidden=false;
@@ -128,7 +161,19 @@
     event.preventDefault();
     const name=$("#formName").value.trim();
     if(!name){notify("Restaurant name is required.");return;}
-    const record={id:editingId||id(),name,email:$("#formEmail").value.trim(),plan:$("#formPlan").value,status:$("#formStatus").value};
+    const previous=editingId?state.restaurants.find(r=>r.id===editingId):null;
+    const record={
+      ...previous,
+      id:editingId||id(),
+      name,
+      email:$("#formEmail").value.trim(),
+      phone:$("#formPhone").value.trim(),
+      address:$("#formAddress").value.trim(),
+      website:$("#formWebsite").value.trim(),
+      plan:$("#formPlan").value,
+      status:$("#formStatus").value,
+      createdAt:previous?.createdAt||new Date().toISOString().slice(0,10)
+    };
     if(editingId){
       const index=state.restaurants.findIndex(r=>r.id===editingId);
       if(index!==-1)state.restaurants[index]=record;
@@ -148,9 +193,11 @@
   $("#restaurantFilter").addEventListener("change",renderRestaurants);
 
   $("#restaurantTable").addEventListener("click",e=>{
+    const open=e.target.closest("[data-open]");
     const edit=e.target.closest("[data-edit]");
     const toggle=e.target.closest("[data-toggle]");
     const del=e.target.closest("[data-delete]");
+    if(open){openRestaurantDetail(open.dataset.open);return;}
     if(edit){
       const record=state.restaurants.find(r=>r.id===edit.dataset.edit);
       if(record)openModal(record);
@@ -165,6 +212,29 @@
         state.restaurants=state.restaurants.filter(r=>r.id!==record.id);
         if(save()){renderAll();notify("Restaurant deleted.");}
       }
+    }
+  });
+
+  $("#backToRestaurants").addEventListener("click",()=>showView("restaurants"));
+
+  $("#detailEdit").addEventListener("click",()=>{
+    const record=state.restaurants.find(r=>r.id===selectedRestaurantId);
+    if(record)openModal(record);
+  });
+
+  $("#detailToggle").addEventListener("click",()=>{
+    const record=state.restaurants.find(r=>r.id===selectedRestaurantId);
+    if(!record)return;
+    record.status=record.status==="active"?"inactive":"active";
+    if(save()){renderAll();renderRestaurantDetail();notify("Restaurant status updated.");}
+  });
+
+  $("#detailDelete").addEventListener("click",()=>{
+    const record=state.restaurants.find(r=>r.id===selectedRestaurantId);
+    if(!record)return;
+    if(confirm(`Delete "${record.name}" from demo records?`)){
+      state.restaurants=state.restaurants.filter(r=>r.id!==record.id);
+      if(save()){selectedRestaurantId=null;renderAll();showView("restaurants");notify("Restaurant deleted.");}
     }
   });
 

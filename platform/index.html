@@ -45,7 +45,7 @@
         <p>This panel currently uses browser storage. No real subscriptions or payments are processed.</p>
       </div>
       <a class="back-link" href="../"><i data-lucide="arrow-left"></i> Back to website</a>
-      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.0</span></div>
+      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.1</span></div>
     </div>
   </aside>
 
@@ -114,6 +114,60 @@
         <p class="footnote">These are demo records only. No real customer accounts are created.</p>
       </section>
 
+      <section class="view" id="view-restaurant-detail">
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow">RESTAURANT MANAGEMENT</span>
+            <h1 id="detailName">Restaurant details</h1>
+            <p>Review and manage this restaurant record.</p>
+          </div>
+          <button class="secondary-btn" id="backToRestaurants"><i data-lucide="arrow-left"></i> Back to restaurants</button>
+        </div>
+
+        <div class="detail-header panel">
+          <div class="detail-identity">
+            <div class="detail-avatar" id="detailAvatar">R</div>
+            <div>
+              <h2 id="detailTitle">Restaurant</h2>
+              <p id="detailId">Restaurant ID</p>
+            </div>
+          </div>
+          <div class="detail-header-actions">
+            <span id="detailStatus"></span>
+            <button class="primary-btn" id="detailEdit"><i data-lucide="pencil"></i> Edit details</button>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Restaurant information</h2><p>Contact and business details</p></div></div>
+            <div class="detail-fields">
+              <div><span>Contact email</span><strong id="detailEmail">—</strong></div>
+              <div><span>Phone number</span><strong id="detailPhone">—</strong></div>
+              <div><span>Address</span><strong id="detailAddress">—</strong></div>
+              <div><span>Website</span><strong id="detailWebsite">—</strong></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Subscription overview</h2><p>Assigned package information</p></div></div>
+            <div class="subscription-card">
+              <span class="subscription-icon"><i data-lucide="layers"></i></span>
+              <div><small>ASSIGNED PLAN</small><strong id="detailPlan">Standard</strong></div>
+            </div>
+            <div class="detail-fields compact">
+              <div><span>Account status</span><strong id="detailStatusText">Active</strong></div>
+              <div><span>Record created</span><strong id="detailCreated">—</strong></div>
+            </div>
+            <p class="detail-disclaimer">Subscription and payment processing are not connected in this demo.</p>
+          </section>
+        </div>
+
+        <section class="panel detail-danger">
+          <div><h2>Account actions</h2><p>Change the restaurant's demo account status or remove this record.</p></div>
+          <div><button class="secondary-btn" id="detailToggle">Change status</button> <button class="danger-btn" id="detailDelete">Delete restaurant</button></div>
+        </section>
+      </section>
+
       <section class="view" id="view-plans">
         <div class="page-heading"><div><span class="eyebrow">COMMERCIAL CONFIGURATION</span><h1>Plans & Pricing</h1><p>Review the current QMenuFy package structure.</p></div></div>
         <div class="plan-grid" id="planGrid"></div>
@@ -142,6 +196,9 @@
     <div class="modal-heading"><div><span class="eyebrow">RESTAURANT RECORD</span><h2 id="modalTitle">Add restaurant</h2></div><button type="button" class="icon-btn" id="closeModal" aria-label="Close"><i data-lucide="x"></i></button></div>
     <label>Restaurant name<input id="formName" maxlength="80" required placeholder="e.g. Bella Restaurant"></label>
     <label>Contact email<input id="formEmail" type="email" placeholder="hello@example.com"></label>
+    <label>Phone number<input id="formPhone" type="tel" maxlength="30" placeholder="+383 ..."></label>
+    <label>Business address<input id="formAddress" maxlength="160" placeholder="Street, city"></label>
+    <label>Website<input id="formWebsite" type="url" maxlength="200" placeholder="https://example.com"></label>
     <label>Plan<select id="formPlan"><option value="Standard">Standard</option><option value="Professional">Professional</option></select></label>
     <label>Status<select id="formStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
     <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save restaurant</button></div>
