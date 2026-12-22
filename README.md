@@ -6,15 +6,28 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.1.1 — Dark Neon Visual Identity
+v0.1.2 — Main Design Refinement
 
-## v0.1.1 Changes
+## Version History
 
-- Preserved the existing layout and responsive structure.
-- Replaced the light green palette with black, deep purple and neon purple.
-- Updated the brand mark from Q to QR.
-- Updated the favicon and browser theme color.
-- Added a dedicated theme.css layer.
+### v0.1.0 — UI Foundation
+- Initial frontend structure.
+- Landing page foundation.
+- Responsive layout.
+
+### v0.1.1 — Dark Neon Identity
+- Black and deep purple color palette.
+- Neon purple accents.
+- QR logo and favicon.
+- Dedicated theme stylesheet.
+
+### v0.1.2 — Main Design Refinement
+- Improved mobile and tablet layouts.
+- Refined responsive spacing.
+- Improved mobile navigation.
+- Added keyboard accessibility.
+- Added reduced-motion support.
+- Updated application version.
 
 ## Technology
 
@@ -22,10 +35,12 @@ v0.1.1 — Dark Neon Visual Identity
 - CSS3
 - Vanilla JavaScript
 
-## Project Status
+## Project Structure
 
-Frontend foundation in progress.
-No backend or database is included yet.
+- `assets/css/` — Stylesheets
+- `assets/js/` — JavaScript modules
+- `assets/icons/` — Brand icons
+- `assets/images/` — Images
 
 ## Development
 
@@ -40,7 +55,7 @@ Open:
 ## Roadmap
 
 - v0.1 — UI Foundation
-- v0.1.1 — Dark Neon Visual Identity
+- v0.1.1 — Dark Neon Identity
 - v0.1.2 — Main Design Refinement
 - v0.2 — Landing Page
 - v0.3 — Public Restaurant Menu

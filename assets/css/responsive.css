@@ -1,3 +1,8 @@
+/* =========================================
+   QMenuFy - Responsive Layout
+   ========================================= */
+
+/* Tablet */
 @media (max-width: 950px) {
     .hero-grid {
         grid-template-columns: 1fr 0.85fr;
@@ -11,8 +16,13 @@
     .floating-card {
         right: -5px;
     }
+
+    .main-nav {
+        gap: 20px;
+    }
 }
 
+/* Mobile */
 @media (max-width: 760px) {
     .site-header {
         height: 72px;
@@ -28,13 +38,23 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 22px;
-        background: #fff;
+        background: #0d0a15;
         border-bottom: 1px solid var(--color-border);
-        box-shadow: 0 15px 25px rgba(0,0,0,0.04);
+        box-shadow: 0 15px 30px rgba(0,0,0,.4);
     }
 
     .main-nav.is-open {
         display: flex;
+    }
+
+    .main-nav .nav-link {
+        color: #c0b4cc;
+        font-size: 14px;
+    }
+
+    .main-nav .nav-link:hover,
+    .main-nav .nav-link.active {
+        color: #c39cff;
     }
 
     .mobile-menu-btn {
@@ -67,6 +87,7 @@
 
     .hero-description {
         font-size: 14px;
+        line-height: 1.85;
     }
 
     .hero-visual {
@@ -84,6 +105,11 @@
 
     .feature-grid {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .feature-card {
+        padding: 24px;
     }
 
     .foundation-section {
@@ -94,11 +120,16 @@
         margin-bottom: 30px;
     }
 
+    .placeholder-section {
+        padding: 65px 0;
+    }
+
     .footer-inner {
         flex-wrap: wrap;
     }
 }
 
+/* Small Mobile */
 @media (max-width: 420px) {
     .container {
         width: calc(100% - 32px);
@@ -106,6 +137,25 @@
 
     .brand-name {
         font-size: 19px;
+    }
+
+    .brand-icon {
+        width: 40px;
+        height: 35px;
+    }
+
+    .header-actions {
+        gap: 9px;
+    }
+
+    .header-cta {
+        padding: 0 10px;
+        font-size: 10px;
+    }
+
+    .hero-content h1 {
+        font-size: 49px;
+        letter-spacing: -3px;
     }
 
     .hero-actions {
@@ -121,12 +171,43 @@
         min-height: 445px;
     }
 
+    .menu-preview {
+        width: 94%;
+        padding: 14px;
+    }
+
     .floating-card {
         right: -4px;
+        bottom: 5px;
     }
 
     .footer-inner {
         justify-content: center;
         text-align: center;
+    }
+}
+
+/* Accessibility and interaction */
+@media (hover: hover) {
+    .feature-card,
+    .btn,
+    .nav-link {
+        transition-duration: .25s;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid #bd91ff;
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
     }
 }
