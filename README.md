@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.2.2 — UI Alignment & Navigation Fixes
+v0.3.0 — Public Restaurant Menu
 
 ## Version History
 
@@ -36,6 +36,15 @@ v0.2.2 — UI Alignment & Navigation Fixes
 - Standard and Professional pricing cards.
 - Final call-to-action section.
 - Responsive layouts.
+
+### v0.3.0 — Public Restaurant Menu
+- Added a separate public restaurant menu page.
+- Added responsive restaurant header and branding.
+- Added product cards with images, descriptions and prices.
+- Added interactive category filtering.
+- Added Albanian, English, Serbian and Turkish translations.
+- Added responsive mobile layout.
+- Added sample Bella Restaurant menu data.
 
 ### v0.2.2 — UI Alignment & Navigation Fixes
 - Fixed benefit icon alignment inside icon containers.
@@ -89,6 +98,7 @@ Open:
 - v0.2 — Landing Page
 - v0.2.1 — Icon System & Pricing Clarity
 - v0.2.2 — UI Alignment & Navigation Fixes
+- v0.3.0 — Public Restaurant Menu
 - v0.3 — Public Restaurant Menu
 - v0.4 — Restaurant Admin Frontend
 - v0.5 — Main Admin Frontend

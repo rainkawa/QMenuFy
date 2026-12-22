@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17130f">
+    <meta name="description" content="Explore the Bella Restaurant digital menu.">
+    <title>Bella Restaurant — Digital Menu | QMenuFy</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="assets/menu/css/menu.css">
+</head>
+<body>
+
+<header class="menu-header">
+    <a href="index.html" class="brand">
+        <span class="brand-mark">Q</span>
+        <span>QMenuFy<span class="accent">.</span></span>
+    </a>
+
+    <div class="header-right">
+        <span class="demo-label"><span></span> DEMO MENU</span>
+        <label class="language-control">
+            <i data-lucide="languages"></i>
+            <select id="languageSelect" aria-label="Select language">
+                <option value="en">English</option>
+                <option value="sq">Shqip</option>
+                <option value="sr">Srpski</option>
+                <option value="tr">Türkçe</option>
+            </select>
+            <i data-lucide="chevron-down"></i>
+        </label>
+    </div>
+</header>
+
+<main>
+    <section class="restaurant-hero">
+        <div class="hero-image"></div>
+        <div class="hero-overlay"></div>
+
+        <div class="restaurant-info">
+            <div class="restaurant-logo">B</div>
+            <span class="eyebrow" data-i18n="kicker">AUTHENTIC ITALIAN KITCHEN</span>
+            <h1 data-i18n="restaurantName">Bella Restaurant</h1>
+            <p class="restaurant-description" data-i18n="restaurantDescription">
+                Fresh ingredients. Traditional recipes. Unforgettable taste.
+            </p>
+
+            <div class="restaurant-meta">
+                <span><i data-lucide="map-pin"></i> Prishtina, Kosovo</span>
+                <span><i data-lucide="clock-3"></i> 10:00 – 23:00</span>
+            </div>
+        </div>
+
+        <div class="hero-bottom">
+            <span data-i18n="heroBottom">MADE WITH LOVE, SERVED WITH PASSION</span>
+            <i data-lucide="arrow-down"></i>
+        </div>
+    </section>
+
+    <section class="menu-content">
+        <div class="menu-intro">
+            <div>
+                <span class="eyebrow" data-i18n="menuEyebrow">DISCOVER OUR SELECTION</span>
+                <h2 data-i18n="menuTitle">Our Menu</h2>
+                <p data-i18n="menuSubtitle">Take your time. Find your favorite.</p>
+            </div>
+            <div class="menu-count">
+                <i data-lucide="utensils"></i>
+                <span id="productCount">0 items</span>
+            </div>
+        </div>
+
+        <nav class="category-nav" id="categoryNav" aria-label="Menu categories"></nav>
+
+        <div class="menu-section-heading">
+            <div>
+                <span class="eyebrow" data-i18n="availableNow">FRESHLY PREPARED</span>
+                <h3 id="categoryTitle">All items</h3>
+            </div>
+            <span class="heading-line"></span>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+
+        <div class="menu-empty" id="menuEmpty" hidden>
+            <i data-lucide="search-x"></i>
+            <p data-i18n="empty">No products in this category.</p>
+        </div>
+    </section>
+
+    <section class="restaurant-note">
+        <div class="note-icon"><i data-lucide="heart"></i></div>
+        <span class="eyebrow" data-i18n="noteEyebrow">A LITTLE NOTE FROM OUR KITCHEN</span>
+        <h2 data-i18n="noteTitle">Good food brings people together.</h2>
+        <p data-i18n="noteDescription">
+            Every dish is prepared with carefully selected ingredients
+            and a little bit of Italian passion.
+        </p>
+    </section>
+</main>
+
+<footer class="menu-footer">
+    <div class="footer-restaurant">
+        <span class="footer-logo">B</span>
+        <div>
+            <strong>Bella Restaurant</strong>
+            <span>Prishtina, Kosovo</span>
+        </div>
+    </div>
+
+    <div class="powered-by">
+        <span data-i18n="poweredBy">DIGITAL MENU POWERED BY</span>
+        <a href="index.html">QMenuFy<span>.</span></a>
+    </div>
+
+    <p class="footer-copy">© <span id="currentYear"></span> Bella Restaurant</p>
+</footer>
+
+<script src="assets/menu/js/menu.js"></script>
+</body>
+</html>

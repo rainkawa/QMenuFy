@@ -1,0 +1,405 @@
+(() => {
+    "use strict";
+
+    const translations = {
+        en: {
+            kicker: "AUTHENTIC ITALIAN KITCHEN",
+            restaurantDescription: "Fresh ingredients. Traditional recipes. Unforgettable taste.",
+            heroBottom: "MADE WITH LOVE, SERVED WITH PASSION",
+            menuEyebrow: "DISCOVER OUR SELECTION",
+            menuTitle: "Our Menu",
+            menuSubtitle: "Take your time. Find your favorite.",
+            availableNow: "FRESHLY PREPARED",
+            noteEyebrow: "A LITTLE NOTE FROM OUR KITCHEN",
+            noteTitle: "Good food brings people together.",
+            noteDescription: "Every dish is prepared with carefully selected ingredients and a little bit of Italian passion.",
+            poweredBy: "DIGITAL MENU POWERED BY",
+            empty: "No products in this category.",
+            all: "All items",
+            items: "items",
+            categories: {
+                all: "All",
+                pizza: "Pizza",
+                pasta: "Pasta",
+                salads: "Salads",
+                desserts: "Desserts",
+                drinks: "Drinks"
+            }
+        },
+        sq: {
+            kicker: "KUZHINË AUTENTIKE ITALIANE",
+            restaurantDescription: "Përbërës të freskët. Receta tradicionale. Shije e paharrueshme.",
+            heroBottom: "PËRGATITUR ME DASHURI, SHËRBYER ME PASION",
+            menuEyebrow: "ZBULONI PËRZGJEDHJEN TONË",
+            menuTitle: "Menuja Jonë",
+            menuSubtitle: "Merrni kohën tuaj. Gjeni të preferuarën.",
+            availableNow: "PËRGATITUR TË FRESKËTA",
+            noteEyebrow: "NJË MESAZH NGA KUZHINA JONË",
+            noteTitle: "Ushqimi i mirë i bashkon njerëzit.",
+            noteDescription: "Çdo pjatë përgatitet me përbërës të zgjedhur me kujdes dhe pak pasion italian.",
+            poweredBy: "MENU DIGJITALE NGA",
+            empty: "Nuk ka produkte në këtë kategori.",
+            all: "Të gjitha",
+            items: "produkte",
+            categories: {
+                all: "Të gjitha",
+                pizza: "Pica",
+                pasta: "Makarona",
+                salads: "Sallata",
+                desserts: "Ëmbëlsira",
+                drinks: "Pije"
+            }
+        },
+        sr: {
+            kicker: "AUTENTIČNA ITALIJANSKA KUHINJA",
+            restaurantDescription: "Sveži sastojci. Tradicionalni recepti. Nezaboravan ukus.",
+            heroBottom: "PRIPREMLJENO S LJUBAVLJU, POSLUŽENO SA STRAŠĆU",
+            menuEyebrow: "OTKRIJTE NAŠ IZBOR",
+            menuTitle: "Naš Meni",
+            menuSubtitle: "Uživajte u izboru. Pronađite omiljeno jelo.",
+            availableNow: "SVEŽE PRIPREMLJENO",
+            noteEyebrow: "PORUKA IZ NAŠE KUHINJE",
+            noteTitle: "Dobra hrana spaja ljude.",
+            noteDescription: "Svako jelo pripremamo od pažljivo odabranih sastojaka uz malo italijanske strasti.",
+            poweredBy: "DIGITALNI MENI POKREĆE",
+            empty: "Nema proizvoda u ovoj kategoriji.",
+            all: "Sve",
+            items: "stavki",
+            categories: {
+                all: "Sve",
+                pizza: "Pica",
+                pasta: "Pasta",
+                salads: "Salate",
+                desserts: "Deserti",
+                drinks: "Pića"
+            }
+        },
+        tr: {
+            kicker: "OTANTİK İTALYAN MUTFAĞI",
+            restaurantDescription: "Taze malzemeler. Geleneksel tarifler. Unutulmaz lezzet.",
+            heroBottom: "SEVGİYLE HAZIRLANDI, TUTKUYLA SUNULDU",
+            menuEyebrow: "SEÇKİMİZİ KEŞFEDİN",
+            menuTitle: "Menümüz",
+            menuSubtitle: "Acele etmeyin. Favorinizi keşfedin.",
+            availableNow: "TAPTaze HAZIRLANIR",
+            noteEyebrow: "MUTFAĞIMIZDAN KÜÇÜK BİR NOT",
+            noteTitle: "Güzel yemek insanları bir araya getirir.",
+            noteDescription: "Her yemek özenle seçilmiş malzemeler ve biraz İtalyan tutkusuyla hazırlanır.",
+            poweredBy: "DİJİTAL MENÜ ALTYAPISI",
+            empty: "Bu kategoride ürün bulunamadı.",
+            all: "Tümü",
+            items: "ürün",
+            categories: {
+                all: "Tümü",
+                pizza: "Pizza",
+                pasta: "Makarna",
+                salads: "Salatalar",
+                desserts: "Tatlılar",
+                drinks: "İçecekler"
+            }
+        }
+    };
+
+    const products = [
+        {
+            id: 1,
+            category: "pizza",
+            price: 9.50,
+            image: "https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Margherita",
+                sq: "Margherita",
+                sr: "Margherita",
+                tr: "Margherita"
+            },
+            description: {
+                en: "Tomato sauce, mozzarella, fresh basil.",
+                sq: "Salcë domatesh, mozzarella dhe borzilok i freskët.",
+                sr: "Paradajz sos, mocarela i svež bosiljak.",
+                tr: "Domates sosu, mozzarella ve taze fesleğen."
+            }
+        },
+        {
+            id: 2,
+            category: "pizza",
+            price: 12.00,
+            image: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=500&q=80",
+            vegetarian: false,
+            name: {
+                en: "Pepperoni",
+                sq: "Pepperoni",
+                sr: "Pepperoni",
+                tr: "Pepperoni"
+            },
+            description: {
+                en: "Mozzarella, tomato sauce and spicy pepperoni.",
+                sq: "Mozzarella, salcë domatesh dhe pepperoni pikant.",
+                sr: "Mocarela, paradajz sos i ljuti pepperoni.",
+                tr: "Mozzarella, domates sosu ve acılı pepperoni."
+            }
+        },
+        {
+            id: 3,
+            category: "pizza",
+            price: 11.50,
+            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Four Cheese",
+                sq: "Katër Djathërat",
+                sr: "Četiri Sira",
+                tr: "Dört Peynirli"
+            },
+            description: {
+                en: "Mozzarella, parmesan, gorgonzola and ricotta.",
+                sq: "Mozzarella, parmesan, gorgonzola dhe ricotta.",
+                sr: "Mocarela, parmezan, gorgonzola i rikota.",
+                tr: "Mozzarella, parmesan, gorgonzola ve ricotta."
+            }
+        },
+        {
+            id: 4,
+            category: "pasta",
+            price: 10.50,
+            image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=500&q=80",
+            vegetarian: false,
+            name: {
+                en: "Carbonara",
+                sq: "Carbonara",
+                sr: "Carbonara",
+                tr: "Carbonara"
+            },
+            description: {
+                en: "Creamy sauce, parmesan, egg and crispy pancetta.",
+                sq: "Salcë kremoze, parmesan, vezë dhe pancetta.",
+                sr: "Kremasti sos, parmezan, jaje i hrskava panceta.",
+                tr: "Kremalı sos, parmesan, yumurta ve çıtır pancetta."
+            }
+        },
+        {
+            id: 5,
+            category: "pasta",
+            price: 9.00,
+            image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Pesto Pasta",
+                sq: "Makarona Pesto",
+                sr: "Pesto Pasta",
+                tr: "Pesto Makarna"
+            },
+            description: {
+                en: "Fresh basil pesto, parmesan and olive oil.",
+                sq: "Pesto me borzilok të freskët, parmesan dhe vaj ulliri.",
+                sr: "Sveži pesto od bosiljka, parmezan i maslinovo ulje.",
+                tr: "Taze fesleğenli pesto, parmesan ve zeytinyağı."
+            }
+        },
+        {
+            id: 6,
+            category: "salads",
+            price: 7.50,
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Garden Salad",
+                sq: "Sallatë Kopshti",
+                sr: "Baštenska Salata",
+                tr: "Bahçe Salatası"
+            },
+            description: {
+                en: "Fresh greens, cherry tomatoes, cucumber and feta.",
+                sq: "Sallatë e freskët, domate qershi, kastravec dhe feta.",
+                sr: "Sveže zeleno povrće, čeri paradajz, krastavac i feta.",
+                tr: "Taze yeşillikler, cherry domates, salatalık ve feta."
+            }
+        },
+        {
+            id: 7,
+            category: "desserts",
+            price: 5.50,
+            image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Tiramisu",
+                sq: "Tiramisu",
+                sr: "Tiramisu",
+                tr: "Tiramisu"
+            },
+            description: {
+                en: "Classic Italian dessert with coffee and mascarpone.",
+                sq: "Ëmbëlsirë italiane me kafe dhe mascarpone.",
+                sr: "Klasični italijanski desert sa kafom i maskarponeom.",
+                tr: "Kahve ve mascarpone ile klasik İtalyan tatlısı."
+            }
+        },
+        {
+            id: 8,
+            category: "desserts",
+            price: 6.00,
+            image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Gelato",
+                sq: "Gelato",
+                sr: "Gelato",
+                tr: "Gelato"
+            },
+            description: {
+                en: "Italian-style ice cream. Ask for today's flavors.",
+                sq: "Akullore italiane. Pyesni për shijet e ditës.",
+                sr: "Italijanski sladoled. Pitajte za današnje ukuse.",
+                tr: "İtalyan usulü dondurma. Günün çeşitlerini sorabilirsiniz."
+            }
+        },
+        {
+            id: 9,
+            category: "drinks",
+            price: 2.50,
+            image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Fresh Lemonade",
+                sq: "Limonadë e Freskët",
+                sr: "Sveža Limunada",
+                tr: "Taze Limonata"
+            },
+            description: {
+                en: "Freshly squeezed lemons, mint and sparkling water.",
+                sq: "Limon i freskët, nenexhik dhe ujë mineral.",
+                sr: "Sveže ceđeni limun, nana i gazirana voda.",
+                tr: "Taze sıkılmış limon, nane ve soda."
+            }
+        },
+        {
+            id: 10,
+            category: "drinks",
+            price: 2.00,
+            image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=500&q=80",
+            vegetarian: true,
+            name: {
+                en: "Iced Tea",
+                sq: "Çaj i Ftohtë",
+                sr: "Ledeni Čaj",
+                tr: "Soğuk Çay"
+            },
+            description: {
+                en: "Refreshing homemade iced tea.",
+                sq: "Çaj i ftohtë freskues i përgatitur në shtëpi.",
+                sr: "Osvežavajući domaći ledeni čaj.",
+                tr: "Ferahlatıcı ev yapımı soğuk çay."
+            }
+        }
+    ];
+
+    const categoryKeys = ["all", "pizza", "pasta", "salads", "desserts", "drinks"];
+
+    const grid = document.getElementById("productGrid");
+    const categoryNav = document.getElementById("categoryNav");
+    const languageSelect = document.getElementById("languageSelect");
+    const categoryTitle = document.getElementById("categoryTitle");
+    const productCount = document.getElementById("productCount");
+    const menuEmpty = document.getElementById("menuEmpty");
+
+    let currentLanguage = "en";
+    let activeCategory = "all";
+
+    function translatePage() {
+        const dictionary = translations[currentLanguage];
+
+        document.documentElement.lang = currentLanguage;
+
+        document.querySelectorAll("[data-i18n]").forEach(element => {
+            const key = element.dataset.i18n;
+            if (dictionary[key]) {
+                element.textContent = dictionary[key];
+            }
+        });
+
+        renderCategories();
+        renderProducts();
+    }
+
+    function renderCategories() {
+        const dictionary = translations[currentLanguage];
+
+        categoryNav.innerHTML = categoryKeys.map(category => `
+            <button
+                class="category-button ${activeCategory === category ? "active" : ""}"
+                type="button"
+                data-category="${category}"
+                aria-pressed="${activeCategory === category}">
+                ${dictionary.categories[category]}
+            </button>
+        `).join("");
+
+        categoryNav.querySelectorAll("button").forEach(button => {
+            button.addEventListener("click", () => {
+                activeCategory = button.dataset.category;
+                renderCategories();
+                renderProducts();
+            });
+        });
+    }
+
+    function renderProducts() {
+        const dictionary = translations[currentLanguage];
+
+        const filtered = activeCategory === "all"
+            ? products
+            : products.filter(product => product.category === activeCategory);
+
+        categoryTitle.textContent = dictionary.categories[activeCategory];
+        productCount.textContent = `${filtered.length} ${dictionary.items}`;
+
+        menuEmpty.hidden = filtered.length !== 0;
+
+        grid.innerHTML = filtered.map(product => `
+            <article class="product-card">
+                <div class="product-image">
+                    <img
+                        src="${product.image}"
+                        alt="${product.name[currentLanguage]}"
+                        loading="lazy"
+                        onerror="this.style.opacity='.2'">
+                </div>
+
+                <div class="product-details">
+                    <span class="product-category">
+                        ${dictionary.categories[product.category]}
+                    </span>
+
+                    <h4>${product.name[currentLanguage]}</h4>
+
+                    <p class="product-description">
+                        ${product.description[currentLanguage]}
+                    </p>
+
+                    <div class="product-bottom">
+                        <span class="product-price">€${product.price.toFixed(2)}</span>
+                        ${product.vegetarian
+                            ? `<span class="dietary-tag">VEGETARIAN</span>`
+                            : ""}
+                    </div>
+                </div>
+            </article>
+        `).join("");
+    }
+
+    languageSelect.addEventListener("change", event => {
+        currentLanguage = event.target.value;
+        translatePage();
+    });
+
+    document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+
+    translatePage();
+
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+
+    console.info("QMenuFy v0.3.0 Public Menu initialized.");
+})();
