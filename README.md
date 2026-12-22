@@ -6,9 +6,18 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.5.8 — Final Audit
+v0.6.0 — Interactive Frontend
 
 ## Version History
+
+### v0.6.0 — Interactive Frontend
+- Added public menu search.
+- Added price and alphabetical sorting.
+- Added translated search and sorting controls in four languages.
+- Improved mobile menu controls.
+- Added product duplication to the restaurant admin panel.
+
+
 
 ### v0.5.8 — Final Audit
 - Corrected QR menu statistics.

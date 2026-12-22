@@ -853,3 +853,106 @@ svg {
     height: 42px;
     stroke-width: 1.4;
 }
+
+
+/* v0.6.0 — Search and sorting */
+
+.menu-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 24px 0 30px;
+}
+
+.menu-search {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    background: var(--surface);
+}
+
+.menu-search:focus-within {
+    border-color: var(--accent);
+}
+
+.menu-search svg {
+    width: 17px;
+    height: 17px;
+    color: var(--accent);
+}
+
+.menu-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+}
+
+.menu-search input::placeholder {
+    color: var(--muted);
+}
+
+.menu-sort-label {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.menu-sort-label select {
+    max-width: 190px;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    background: transparent;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.menu-sort-label option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+@media (max-width: 600px) {
+    .menu-tools {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 22px;
+    }
+
+    .menu-search,
+    .menu-sort-label {
+        min-height: 44px;
+    }
+
+    .menu-sort-label {
+        justify-content: space-between;
+    }
+
+    .menu-sort-label select {
+        max-width: 65%;
+        text-align: right;
+    }
+}

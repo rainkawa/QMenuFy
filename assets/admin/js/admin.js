@@ -215,6 +215,7 @@
                 <td><span class="status-pill ${product.active ? "active" : "inactive"}">${product.active ? "Active" : "Unavailable"}</span></td>
                 <td><div class="row-actions">
                     <button class="row-action" data-edit-product="${escapeHTML(product.id)}" title="Edit item" aria-label="Edit ${escapeHTML(product.name)}"><i data-lucide="pencil"></i></button>
+                    <button class="row-action" data-duplicate-product="${escapeHTML(product.id)}" title="Duplicate item" aria-label="Duplicate ${escapeHTML(product.name)}"><i data-lucide="copy"></i></button>
                     <button class="row-action" data-toggle-product="${escapeHTML(product.id)}" title="${product.active ? "Make unavailable" : "Make available"}" aria-label="Toggle availability"><i data-lucide="${product.active ? "eye-off" : "eye"}"></i></button>
                     <button class="row-action delete" data-delete-product="${escapeHTML(product.id)}" title="Delete item" aria-label="Delete ${escapeHTML(product.name)}"><i data-lucide="trash-2"></i></button>
                 </div></td>
@@ -474,6 +475,26 @@
         showToast("Menu item deleted.");
     }
 
+    function duplicateProduct(id) {
+        const original = data.products.find(item => item.id === id);
+        if (!original) return;
+
+        const copy = clone(original);
+        copy.id = makeId("product");
+        copy.name = `${primaryText(original.name)} (Copy)`;
+        copy.createdAt = Date.now();
+
+        data.products.unshift(copy);
+
+        if (!saveData()) {
+            data.products = data.products.filter(item => item.id !== copy.id);
+            return;
+        }
+
+        renderAll();
+        showToast("Menu item duplicated.");
+    }
+
     function toggleProduct(id) {
         const product = data.products.find(item => item.id === id);
         if (!product) return;
@@ -594,10 +615,12 @@
 
         $("#productsTable").addEventListener("click", event => {
             const edit = event.target.closest("[data-edit-product]");
+            const duplicate = event.target.closest("[data-duplicate-product]");
             const remove = event.target.closest("[data-delete-product]");
             const toggle = event.target.closest("[data-toggle-product]");
 
             if (edit) openProductModal(data.products.find(item => item.id === edit.dataset.editProduct));
+            if (duplicate) duplicateProduct(duplicate.dataset.duplicateProduct);
             if (remove) deleteProduct(remove.dataset.deleteProduct);
             if (toggle) toggleProduct(toggle.dataset.toggleProduct);
         });

@@ -69,6 +69,24 @@
 
         <nav class="category-nav" id="categoryNav" aria-label="Menu categories"></nav>
 
+        <div class="menu-tools">
+            <label class="menu-search">
+                <i data-lucide="search"></i>
+                <input type="search" id="menuSearch"
+                    data-i18n-placeholder="searchPlaceholder"
+                    placeholder="Search menu..." autocomplete="off">
+            </label>
+            <label class="menu-sort-label">
+                <span data-i18n="sortLabel">Sort by</span>
+                <select id="menuSort">
+                    <option value="featured" data-i18n="sortFeatured">Featured</option>
+                    <option value="price-asc" data-i18n="sortPriceAsc">Price: low to high</option>
+                    <option value="price-desc" data-i18n="sortPriceDesc">Price: high to low</option>
+                    <option value="name-asc" data-i18n="sortNameAsc">Name: A–Z</option>
+                </select>
+            </label>
+        </div>
+
         <div class="menu-section-heading">
             <div>
                 <span class="eyebrow" data-i18n="availableNow">FRESHLY PREPARED</span>

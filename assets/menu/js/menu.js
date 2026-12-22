@@ -15,6 +15,13 @@
             noteDescription: "Every dish is prepared with carefully selected ingredients and a little bit of Italian passion.",
             poweredBy: "DIGITAL MENU POWERED BY",
             empty: "No products in this category.",
+            searchPlaceholder: "Search menu...",
+            sortLabel: "Sort by",
+            sortFeatured: "Featured",
+            sortPriceAsc: "Price: low to high",
+            sortPriceDesc: "Price: high to low",
+            sortNameAsc: "Name: A–Z",
+            noSearchResults: "No products match your search.",
             all: "All items",
             items: "items",
             categories: {
@@ -39,6 +46,13 @@
             noteDescription: "Çdo pjatë përgatitet me përbërës të zgjedhur me kujdes dhe pak pasion italian.",
             poweredBy: "MENU DIGJITALE NGA",
             empty: "Nuk ka produkte në këtë kategori.",
+            searchPlaceholder: "Kërko në menu...",
+            sortLabel: "Renditja",
+            sortFeatured: "Të veçuara",
+            sortPriceAsc: "Çmimi: nga më i ulëti",
+            sortPriceDesc: "Çmimi: nga më i larti",
+            sortNameAsc: "Emri: A–Z",
+            noSearchResults: "Nuk u gjet asnjë produkt.",
             all: "Të gjitha",
             items: "produkte",
             categories: {
@@ -63,6 +77,13 @@
             noteDescription: "Jedes Gericht wird mit sorgfältig ausgewählten Zutaten und italienischer Leidenschaft zubereitet.",
             poweredBy: "DIGITALES MENÜ VON",
             empty: "Keine Produkte in dieser Kategorie.",
+            searchPlaceholder: "Menü durchsuchen...",
+            sortLabel: "Sortieren nach",
+            sortFeatured: "Empfohlen",
+            sortPriceAsc: "Preis: aufsteigend",
+            sortPriceDesc: "Preis: absteigend",
+            sortNameAsc: "Name: A–Z",
+            noSearchResults: "Keine passenden Produkte gefunden.",
             all: "Alle",
             items: "Artikel",
             categories: {
@@ -87,6 +108,13 @@
             noteDescription: "Her yemek özenle seçilmiş malzemeler ve biraz İtalyan tutkusuyla hazırlanır.",
             poweredBy: "DİJİTAL MENÜ ALTYAPISI",
             empty: "Bu kategoride ürün bulunamadı.",
+            searchPlaceholder: "Menüde ara...",
+            sortLabel: "Sıralama",
+            sortFeatured: "Öne çıkanlar",
+            sortPriceAsc: "Fiyat: düşükten yükseğe",
+            sortPriceDesc: "Fiyat: yüksekten düşüğe",
+            sortNameAsc: "İsim: A–Z",
+            noSearchResults: "Aramanızla eşleşen ürün bulunamadı.",
             all: "Tümü",
             items: "ürün",
             categories: {
@@ -390,9 +418,13 @@
     const categoryTitle = document.getElementById("categoryTitle");
     const productCount = document.getElementById("productCount");
     const menuEmpty = document.getElementById("menuEmpty");
+    const menuSearch = document.getElementById("menuSearch");
+    const menuSort = document.getElementById("menuSort");
 
     let currentLanguage = window.QMenuFyLanguage?.get() || "en";
     let activeCategory = "all";
+    let searchQuery = "";
+    let sortMode = "featured";
 
     function translatePage() {
         const dictionary = translations[currentLanguage];
@@ -404,6 +436,11 @@
             if (dictionary[key]) {
                 element.textContent = dictionary[key];
             }
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+            const key = element.dataset.i18nPlaceholder;
+            if (dictionary[key]) element.placeholder = dictionary[key];
         });
 
         renderCategories();
@@ -431,13 +468,39 @@
     }
 
     function renderProducts() {
-        const filtered = activeCategory === "all"
-            ? products
-            : products.filter(product => product.category === activeCategory);
+        let filtered = products.filter(product => {
+            const matchesCategory =
+                activeCategory === "all" || product.category === activeCategory;
+
+            const searchableText = [
+                localized(product.name),
+                localized(product.description),
+                getCategoryLabel(product.category)
+            ].join(" ").toLocaleLowerCase(currentLanguage);
+
+            return matchesCategory && searchableText.includes(searchQuery);
+        });
+
+        if (sortMode === "price-asc") {
+            filtered.sort((a, b) => Number(a.price) - Number(b.price));
+        } else if (sortMode === "price-desc") {
+            filtered.sort((a, b) => Number(b.price) - Number(a.price));
+        } else if (sortMode === "name-asc") {
+            filtered.sort((a, b) =>
+                localized(a.name).localeCompare(localized(b.name), currentLanguage)
+            );
+        }
 
         categoryTitle.textContent = getCategoryLabel(activeCategory);
         productCount.textContent = `${filtered.length} ${translations[currentLanguage].items}`;
         menuEmpty.hidden = filtered.length !== 0;
+
+        const emptyText = menuEmpty.querySelector("[data-i18n='empty']");
+        if (emptyText) {
+            emptyText.textContent = searchQuery
+                ? translations[currentLanguage].noSearchResults
+                : translations[currentLanguage].empty;
+        }
 
         grid.innerHTML = filtered.map(product => {
             const name = localized(product.name);
@@ -464,13 +527,8 @@
                         <span class="product-category">
                             ${escapeHTML(getCategoryLabel(product.category))}
                         </span>
-
                         <h4>${escapeHTML(name)}</h4>
-
-                        <p class="product-description">
-                            ${escapeHTML(description)}
-                        </p>
-
+                        <p class="product-description">${escapeHTML(description)}</p>
                         <div class="product-bottom">
                             <span class="product-price">€${Number(product.price).toFixed(2)}</span>
                             ${product.vegetarian
@@ -484,6 +542,16 @@
 
         if (window.lucide) window.lucide.createIcons();
     }
+
+    menuSearch.addEventListener("input", () => {
+        searchQuery = menuSearch.value.trim().toLocaleLowerCase(currentLanguage);
+        renderProducts();
+    });
+
+    menuSort.addEventListener("change", () => {
+        sortMode = menuSort.value;
+        renderProducts();
+    });
 
     window.addEventListener("storage", event => {
         if (event.key !== STORAGE_KEY && event.key !== null) return;
@@ -516,5 +584,5 @@
         window.lucide.createIcons();
     }
 
-    console.info("QMenuFy v0.4.1 Public Menu initialized.");
+    console.info("QMenuFy v0.6.0 Public Menu initialized.");
 })();
