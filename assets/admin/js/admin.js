@@ -1,7 +1,8 @@
 (() => {
     "use strict";
 
-    const STORAGE_KEY = "qmenufy-admin-demo-v1";
+    const STORAGE_KEY = "qmenufy-menu-data-v1";
+    const LEGACY_STORAGE_KEY = "qmenufy-admin-demo-v1";
 
     const defaultData = {
         restaurant: {
@@ -41,13 +42,17 @@
 
     function loadData() {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY);
+            const saved = localStorage.getItem(STORAGE_KEY)
+                || localStorage.getItem(LEGACY_STORAGE_KEY);
+
             if (!saved) return clone(defaultData);
 
             const parsed = JSON.parse(saved);
-            if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.categories) || !parsed.restaurant) {
+            if (!parsed || !Array.isArray(parsed.products) ||
+                !Array.isArray(parsed.categories) || !parsed.restaurant) {
                 return clone(defaultData);
             }
+
             return parsed;
         } catch {
             return clone(defaultData);
@@ -513,6 +518,8 @@
             }
         });
     }
+
+    if (!localStorage.getItem(STORAGE_KEY)) saveData();
 
     bindEvents();
     renderAll();

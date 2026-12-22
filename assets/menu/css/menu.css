@@ -839,3 +839,17 @@ svg {
         top: 56px;
     }
 }
+
+/* v0.4.1 — Admin-managed products without images */
+.product-image-placeholder {
+    display: grid;
+    place-items: center;
+    color: #b69b77;
+    background: linear-gradient(145deg, #eee4d5, #dfd0bc);
+}
+
+.product-image-placeholder svg {
+    width: 42px;
+    height: 42px;
+    stroke-width: 1.4;
+}

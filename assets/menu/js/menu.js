@@ -124,7 +124,7 @@
         }
     };
 
-    const products = [
+    let products = [
         {
             id: 1,
             category: "pizza",
@@ -317,7 +317,96 @@
         }
     ];
 
-    const categoryKeys = ["all", "pizza", "pasta", "salads", "desserts", "drinks"];
+
+    let categoryKeys = ["all", "pizza", "pasta", "salads", "desserts", "drinks"];
+    let adminCategories = [];
+    let adminRestaurant = null;
+
+    const STORAGE_KEY = "qmenufy-menu-data-v1";
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function localized(value) {
+        if (typeof value === "string") return value;
+        if (!value || typeof value !== "object") return "";
+        return value[currentLanguage] || value.en || Object.values(value)[0] || "";
+    }
+
+    function loadAdminMenuData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return false;
+
+            const data = JSON.parse(raw);
+
+            if (!data || !Array.isArray(data.categories) ||
+                !Array.isArray(data.products) || !data.restaurant) {
+                return false;
+            }
+
+            adminCategories = data.categories;
+            adminRestaurant = data.restaurant;
+
+            categoryKeys = [
+                "all",
+                ...adminCategories.map(category => category.id)
+            ];
+
+            products = data.products
+                .filter(product => product.active)
+                .map(product => ({
+                    id: product.id,
+                    category: product.category,
+                    price: Number(product.price) || 0,
+                    image: product.image || "",
+                    vegetarian: false,
+                    name: product.name || "",
+                    description: product.description || ""
+                }));
+
+            return true;
+        } catch (error) {
+            console.warn("Could not load admin menu data:", error);
+            return false;
+        }
+    }
+
+    function getCategoryLabel(id) {
+        if (id === "all") return translations[currentLanguage].all;
+
+        const custom = adminCategories.find(category => category.id === id);
+        if (custom) return custom.name;
+
+        return translations[currentLanguage].categories[id] || id;
+    }
+
+    function applyRestaurantSettings() {
+        if (!adminRestaurant) return;
+
+        const name = adminRestaurant.name || "Bella Restaurant";
+        const description = adminRestaurant.description || "";
+
+        const title = document.querySelector('[data-i18n="restaurantName"]');
+        const footerName = document.getElementById("footerRestaurantName");
+        const descriptionElement = document.querySelector(".restaurant-description");
+
+        if (title) title.textContent = name;
+        if (footerName) footerName.textContent = name;
+        if (descriptionElement && description) {
+            descriptionElement.textContent = description;
+        }
+
+        document.title = `${name} — Digital Menu | QMenuFy`;
+    }
+
 
     const grid = document.getElementById("productGrid");
     const categoryNav = document.getElementById("categoryNav");
@@ -345,15 +434,13 @@
     }
 
     function renderCategories() {
-        const dictionary = translations[currentLanguage];
-
         categoryNav.innerHTML = categoryKeys.map(category => `
             <button
                 class="category-button ${activeCategory === category ? "active" : ""}"
                 type="button"
-                data-category="${category}"
+                data-category="${escapeHTML(category)}"
                 aria-pressed="${activeCategory === category}">
-                ${dictionary.categories[category]}
+                ${escapeHTML(getCategoryLabel(category))}
             </button>
         `).join("");
 
@@ -367,48 +454,74 @@
     }
 
     function renderProducts() {
-        const dictionary = translations[currentLanguage];
-
         const filtered = activeCategory === "all"
             ? products
             : products.filter(product => product.category === activeCategory);
 
-        categoryTitle.textContent = dictionary.categories[activeCategory];
-        productCount.textContent = `${filtered.length} ${dictionary.items}`;
-
+        categoryTitle.textContent = getCategoryLabel(activeCategory);
+        productCount.textContent = `${filtered.length} ${translations[currentLanguage].items}`;
         menuEmpty.hidden = filtered.length !== 0;
 
-        grid.innerHTML = filtered.map(product => `
-            <article class="product-card">
-                <div class="product-image">
-                    <img
-                        src="${product.image}"
-                        alt="${product.name[currentLanguage]}"
-                        loading="lazy"
-                        onerror="this.style.opacity='.2'">
-                </div>
+        grid.innerHTML = filtered.map(product => {
+            const name = localized(product.name);
+            const description = localized(product.description);
+            const image = product.image || "";
 
-                <div class="product-details">
-                    <span class="product-category">
-                        ${dictionary.categories[product.category]}
-                    </span>
+            return `
+                <article class="product-card">
+                    ${image ? `
+                        <div class="product-image">
+                            <img
+                                src="${escapeHTML(image)}"
+                                alt="${escapeHTML(name)}"
+                                loading="lazy"
+                                onerror="this.style.opacity='.2'">
+                        </div>
+                    ` : `
+                        <div class="product-image product-image-placeholder">
+                            <i data-lucide="utensils"></i>
+                        </div>
+                    `}
 
-                    <h4>${product.name[currentLanguage]}</h4>
+                    <div class="product-details">
+                        <span class="product-category">
+                            ${escapeHTML(getCategoryLabel(product.category))}
+                        </span>
 
-                    <p class="product-description">
-                        ${product.description[currentLanguage]}
-                    </p>
+                        <h4>${escapeHTML(name)}</h4>
 
-                    <div class="product-bottom">
-                        <span class="product-price">€${product.price.toFixed(2)}</span>
-                        ${product.vegetarian
-                            ? `<span class="dietary-tag">VEGETARIAN</span>`
-                            : ""}
+                        <p class="product-description">
+                            ${escapeHTML(description)}
+                        </p>
+
+                        <div class="product-bottom">
+                            <span class="product-price">€${Number(product.price).toFixed(2)}</span>
+                            ${product.vegetarian
+                                ? '<span class="dietary-tag">VEGETARIAN</span>'
+                                : ""}
+                        </div>
                     </div>
-                </div>
-            </article>
-        `).join("");
+                </article>
+            `;
+        }).join("");
+
+        if (window.lucide) window.lucide.createIcons();
     }
+
+    window.addEventListener("storage", event => {
+        if (event.key !== STORAGE_KEY && event.key !== null) return;
+
+        if (loadAdminMenuData()) {
+            applyRestaurantSettings();
+
+            if (!categoryKeys.includes(activeCategory)) {
+                activeCategory = "all";
+            }
+
+            renderCategories();
+            renderProducts();
+        }
+    });
 
     document.addEventListener("qmenufy:languagechange", event => {
         currentLanguage = event.detail.language;
@@ -418,11 +531,13 @@
     document.getElementById("currentYear").textContent =
         new Date().getFullYear();
 
+    loadAdminMenuData();
+    applyRestaurantSettings();
     translatePage();
 
     if (window.lucide) {
         window.lucide.createIcons();
     }
 
-    console.info("QMenuFy v0.3.2 Public Menu initialized.");
+    console.info("QMenuFy v0.4.1 Public Menu initialized.");
 })();

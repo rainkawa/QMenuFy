@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.4.0 — Restaurant Admin Panel Frontend
+v0.4.1 — Admin & Public Menu Integration
 
 ## Version History
 
@@ -36,6 +36,17 @@ v0.4.0 — Restaurant Admin Panel Frontend
 - Standard and Professional pricing cards.
 - Final call-to-action section.
 - Responsive layouts.
+
+### v0.4.1 — Admin & Public Menu Integration
+- Connected the restaurant admin panel to the public menu.
+- Added a shared localStorage data source.
+- Added automatic migration from the previous admin storage key.
+- Public menu now displays admin-managed products and categories.
+- Unavailable products are hidden from customers.
+- Restaurant name and description are synchronized.
+- Added live updates when the admin changes data in another browser tab.
+- Added a placeholder for products without images.
+- Still a frontend-only demo; no server-side database yet.
 
 ### v0.4.0 — Restaurant Admin Panel Frontend
 - Added a dedicated restaurant administration panel.
