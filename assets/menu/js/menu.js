@@ -313,7 +313,8 @@
     function localized(value) {
         if (typeof value === "string") return value;
         if (!value || typeof value !== "object") return "";
-        return value[currentLanguage] || value.en || Object.values(value)[0] || "";
+
+        return value[currentLanguage] || value.en || "";
     }
 
     function loadAdminMenuData() {

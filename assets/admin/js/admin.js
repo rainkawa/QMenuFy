@@ -308,12 +308,13 @@
         $("#productForm").reset();
         $("#productId").value = product?.id || "";
         $("#modalTitle").textContent = product ? "Edit menu item" : "Add menu item";
-        const names = translationValues(product?.name || "");
         const descriptions = translationValues(product?.description || "");
 
+        $("#productName").value = primaryText(product?.name || "");
+
         ["sq", "en", "tr", "de"].forEach(language => {
-            $(`#productName${language.charAt(0).toUpperCase() + language.slice(1)}`).value = names[language];
-            $(`#productDescription${language.charAt(0).toUpperCase() + language.slice(1)}`).value = descriptions[language];
+            const suffix = language.charAt(0).toUpperCase() + language.slice(1);
+            $(`#productDescription${suffix}`).value = descriptions[language];
         });
 
         $("#productCategory").value = product?.category || data.categories[0].id;
@@ -323,7 +324,7 @@
         $("#productModal").hidden = false;
         document.body.style.overflow = "hidden";
         refreshIcons();
-        $("#productNameEn").focus();
+        $("#productName").focus();
     }
 
     function closeProductModal() {
@@ -335,19 +336,18 @@
         event.preventDefault();
 
         const id = $("#productId").value;
-        const name = {};
+        const name = $("#productName").value.trim();
         const description = {};
 
         ["sq", "en", "tr", "de"].forEach(language => {
             const suffix = language.charAt(0).toUpperCase() + language.slice(1);
-            name[language] = $(`#productName${suffix}`).value.trim();
             description[language] = $(`#productDescription${suffix}`).value.trim();
         });
 
         const category = $("#productCategory").value;
         const price = Number($("#productPrice").value);
 
-        if (!Object.values(name).some(Boolean) || !category || !Number.isFinite(price) || price < 0) {
+        if (!name || !category || !Number.isFinite(price) || price < 0) {
             showToast("Please complete the required fields.");
             return;
         }
