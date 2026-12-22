@@ -78,7 +78,7 @@
   function renderRestaurants(){
     const search=$("#restaurantSearch").value.trim().toLowerCase();
     const filter=$("#restaurantFilter").value;
-    const list=state.restaurants.filter(r=>(r.name+" "+r.email).toLowerCase().includes(search)&&(filter==="all"||r.status===filter));
+    const list=state.restaurants.filter(r=>[r.name,r.email,r.phone,r.address,r.website].join(" ").toLowerCase().includes(search)&&(filter==="all"||r.status===filter));
     $("#restaurantTable").innerHTML=list.map(r=>`
       <tr>
         <td>${restaurantCell(r)}</td>
@@ -154,9 +154,17 @@
     $("#formPlan").value=record?.plan||"Standard";
     $("#formStatus").value=record?.status||"active";
     $("#restaurantModal").hidden=false;
+    document.body.classList.add("modal-open");
+    $("#restaurantModal").setAttribute("aria-hidden","false");
+    iconRefresh();
     $("#formName").focus();
   }
-  function closeModal(){$("#restaurantModal").hidden=true;editingId=null;}
+  function closeModal(){
+    $("#restaurantModal").hidden=true;
+    $("#restaurantModal").setAttribute("aria-hidden","true");
+    document.body.classList.remove("modal-open");
+    editingId=null;
+  }
   function saveRestaurant(event){
     event.preventDefault();
     const name=$("#formName").value.trim();
@@ -178,7 +186,8 @@
       const index=state.restaurants.findIndex(r=>r.id===editingId);
       if(index!==-1)state.restaurants[index]=record;
     }else state.restaurants.push(record);
-    if(save()){closeModal();renderAll();notify(editingId?"Restaurant updated.":"Restaurant added.");}
+    const wasEditing=Boolean(editingId);
+    if(save()){closeModal();renderAll();notify(wasEditing?"Restaurant updated.":"Restaurant added.");}
   }
 
   $$(".nav-item").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
@@ -189,6 +198,9 @@
   $("#cancelModal").addEventListener("click",closeModal);
   $("#restaurantForm").addEventListener("submit",saveRestaurant);
   $("#restaurantModal").addEventListener("click",e=>{if(e.target===$("#restaurantModal"))closeModal();});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&!$("#restaurantModal").hidden)closeModal();
+  });
   $("#restaurantSearch").addEventListener("input",renderRestaurants);
   $("#restaurantFilter").addEventListener("change",renderRestaurants);
 

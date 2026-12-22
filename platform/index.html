@@ -45,7 +45,7 @@
         <p>This panel currently uses browser storage. No real subscriptions or payments are processed.</p>
       </div>
       <a class="back-link" href="../"><i data-lucide="arrow-left"></i> Back to website</a>
-      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.1</span></div>
+      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.2</span></div>
     </div>
   </aside>
 
@@ -192,7 +192,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <div class="modal-backdrop" id="restaurantModal" hidden>
-  <form class="modal" id="restaurantForm">
+  <form class="modal" id="restaurantForm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-heading"><div><span class="eyebrow">RESTAURANT RECORD</span><h2 id="modalTitle">Add restaurant</h2></div><button type="button" class="icon-btn" id="closeModal" aria-label="Close"><i data-lucide="x"></i></button></div>
     <label>Restaurant name<input id="formName" maxlength="80" required placeholder="e.g. Bella Restaurant"></label>
     <label>Contact email<input id="formEmail" type="email" placeholder="hello@example.com"></label>
@@ -201,7 +201,7 @@
     <label>Website<input id="formWebsite" type="url" maxlength="200" placeholder="https://example.com"></label>
     <label>Plan<select id="formPlan"><option value="Standard">Standard</option><option value="Professional">Professional</option></select></label>
     <label>Status<select id="formStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
-    <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save restaurant</button></div>
+    <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit"><i data-lucide="save"></i> Save restaurant</button></div>
   </form>
 </div>
 
