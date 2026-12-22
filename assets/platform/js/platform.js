@@ -169,7 +169,28 @@
   function renderRestaurants(){
     const search=$("#restaurantSearch").value.trim().toLowerCase();
     const filter=$("#restaurantFilter").value;
-    const list=state.restaurants.filter(r=>[r.name,r.email,r.phone,r.address,r.website].join(" ").toLowerCase().includes(search)&&(filter==="all"||r.status===filter));
+    const sort=$("#restaurantSort").value;
+
+    const list=state.restaurants
+      .filter(r=>
+        [r.name,r.email,r.phone,r.address,r.website,r.menuUrl]
+          .join(" ").toLowerCase().includes(search) &&
+        (filter==="all" || r.status===filter)
+      )
+      .sort((a,b)=>{
+        if(sort==="name-asc")
+          return (a.name||"").localeCompare(b.name||"");
+        if(sort==="name-desc")
+          return (b.name||"").localeCompare(a.name||"");
+        if(sort==="oldest")
+          return String(a.createdAt||"").localeCompare(String(b.createdAt||""));
+        if(sort==="status")
+          return String(a.status||"").localeCompare(String(b.status||"")) ||
+            (a.name||"").localeCompare(b.name||"");
+
+        return String(b.createdAt||"").localeCompare(String(a.createdAt||""));
+      });
+
     $("#restaurantTable").innerHTML=list.map(r=>`
       <tr>
         <td>${restaurantCell(r)}</td>
@@ -183,9 +204,11 @@
           <button class="action-btn" data-delete="${escapeHTML(r.id)}" title="Delete"><i data-lucide="trash-2"></i></button>
         </div></td>
       </tr>`).join("");
+
     $("#restaurantEmpty").hidden=list.length>0;
     iconRefresh();
   }
+
   function renderRestaurantDetail(){
     const r=state.restaurants.find(item=>item.id===selectedRestaurantId);
     if(!r){showView("restaurants");return;}
@@ -294,6 +317,7 @@
   });
   $("#restaurantSearch").addEventListener("input",renderRestaurants);
   $("#restaurantFilter").addEventListener("change",renderRestaurants);
+  $("#restaurantSort").addEventListener("change",renderRestaurants);
 
   $("#restaurantTable").addEventListener("click",e=>{
     const open=e.target.closest("[data-open]");
