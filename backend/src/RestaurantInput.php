@@ -17,7 +17,7 @@ final class RestaurantInput
 
         foreach (array_keys($data) as $key) {
             if (!in_array($key, $allowed, true)) {
-                Response::error('Unsupported restaurant field: ' . $key, 422);
+                Response::error('Unsupported restaurant field.', 422);
             }
         }
 

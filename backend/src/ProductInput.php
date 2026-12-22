@@ -23,7 +23,7 @@ final class ProductInput
 
         foreach (array_keys($input) as $key) {
             if (!in_array($key, $allowed, true)) {
-                Response::error('Unknown product field: ' . $key, 422);
+                Response::error('Unsupported product field.', 422);
             }
         }
 
@@ -44,7 +44,13 @@ final class ProductInput
         }
 
         if (!$partial || array_key_exists('name', $input)) {
-            $name = trim((string) ($input['name'] ?? ''));
+            $rawName = $input['name'] ?? null;
+
+            if (!is_string($rawName)) {
+                Response::error('Product name must be text.', 422);
+            }
+
+            $name = trim($rawName);
 
             if ($name === '' || strlen($name) > 160) {
                 Response::error('Product name must be between 1 and 160 bytes.', 422);

@@ -24,6 +24,16 @@ final class Request
             Response::error('Content-Type must be application/json.', 415);
         }
 
+        $contentLength = $_SERVER['CONTENT_LENGTH'] ?? null;
+
+        if (
+            is_string($contentLength)
+            && ctype_digit($contentLength)
+            && (int) $contentLength > 16384
+        ) {
+            Response::error('Request body is invalid or too large.', 413);
+        }
+
         $raw = file_get_contents('php://input');
 
         if ($raw === false || strlen($raw) > 16384) {

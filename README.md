@@ -6,11 +6,11 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.9 — Platform Admin Backend
+v0.7.10 — Platform Admin Backend
 
 ## Version History
 
-### v0.7.9 — Platform Admin Backend
+### v0.7.10 — Platform Admin Backend
 - Added database-backed platform administrator authorization.
 - Added a CLI command to promote an existing account to platform administrator.
 - Added central platform dashboard statistics.
@@ -320,3 +320,13 @@ Open:
 - v0.8 — Full Integration
 - v0.9 — Business & Security
 - v1.0 — Production Release
+
+
+## v0.7.10 — Security & Data Integrity Audit
+
+- Added centralized HTTP security responsee headers.- Added HTTPS Strict-Transport-Security response header.
+- Hardened JSON request body size validation.
+- Fixed product name validation for non-string JSON values.
+- Removed user-controlled field names from validation errors.
+- Preserved prepared SQL statements and restaurant ownership checks.
+- No database migration required.

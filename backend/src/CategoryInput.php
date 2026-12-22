@@ -12,7 +12,7 @@ final class CategoryInput
 
         foreach (array_keys($data) as $key) {
             if (!in_array($key, $allowed, true)) {
-                Response::error('Unsupported category field: ' . $key, 422);
+                Response::error('Unsupported category field.', 422);
             }
         }
 
