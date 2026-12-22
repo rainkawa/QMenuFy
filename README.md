@@ -6,9 +6,20 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.4 — Menu & Category API
+v0.7.5 — Product Management API
 
 ## Version History
+
+### v0.7.5 — Product Management API
+- Added authenticated product listing and creation endpoints.
+- Added product detail, update and deletion endpoints.
+- Added category assignment validation within each restaurant.
+- Added product prices, image URLs, availability and sorting controls.
+- Added multilingual product descriptions for sq, en, tr and de.
+- Added transactional product and translation updates.
+- Added batch product reordering with restaurant ownership validation.
+- Enforced restaurant membership and owner/admin write permissions.
+- Reused the existing products and product_translations tables; no new migration required.
 
 ### v0.7.4 — Menu & Category API
 - Added authenticated category listing and creation endpoints.
@@ -212,6 +223,7 @@ v0.7.4 — Menu & Category API
 - `api/auth/` — Authentication API endpoints
 - `api/restaurants/` — Restaurant management API endpoints
 - `api/categories/` — Category management API endpoints
+- `api/products/` — Product management API endpoints
 - `backend/` — Private PHP backend
 - `backend/config/` — Private configuration
 - `backend/src/` — Backend classes and access-control helpers
