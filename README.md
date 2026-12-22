@@ -6,11 +6,11 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.10 — Platform Admin Backend
+v0.7.11 — Backend Release Candidate
 
 ## Version History
 
-### v0.7.10 — Platform Admin Backend
+### v0.7.9 — Platform Admin Backend
 - Added database-backed platform administrator authorization.
 - Added a CLI command to promote an existing account to platform administrator.
 - Added central platform dashboard statistics.
@@ -324,9 +324,29 @@ Open:
 
 ## v0.7.10 — Security & Data Integrity Audit
 
-- Added centralized HTTP security responsee headers.- Added HTTPS Strict-Transport-Security response header.
+- Added centralized HTTP security response headers.
+- Added HTTPS Strict-Transport-Security response header.
 - Hardened JSON request body size validation.
 - Fixed product name validation for non-string JSON values.
 - Removed user-controlled field names from validation errors.
 - Preserved prepared SQL statements and restaurant ownership checks.
 - No database migration required.
+
+
+## v0.7.11 — Backend Release Candidate
+
+- Fixed security class bootstrap loading order.
+- Added a CLI release-candidate audit tool.
+- Added checks for PHP version and required backend classes.
+- Added API endpoint and migration structure checks.
+- Added configuration and upload protection checks.
+- Documented local audit limitations when no database is configured.
+- No database migration required.
+
+### Release Candidate Audit
+
+Run:
+
+    php backend/bin/audit.php
+
+This audit checks local code structure and PHP loading. It does not replace live database, authentication, multi-restaurant or browser-based integration testing.
