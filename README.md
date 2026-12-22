@@ -6,9 +6,20 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.2 — Authentication System
+v0.7.3 — Restaurant Management API
 
 ## Version History
+
+### v0.7.3 — Restaurant Management API
+- Added authenticated restaurant listing and detail endpoints.
+- Added restaurant creation with automatic unique slug generation.
+- Added restaurant profile updates and active/inactive status management.
+- Added archive support without deleting restaurant data.
+- Added restaurant membership and owner/admin permission checks.
+- Added validation for restaurant contact and website fields.
+- Added transactional restaurant creation and owner membership assignment.
+- Enforced per-user restaurant access on management endpoints.
+
 
 ### v0.7.2 — Authentication System
 - Added user registration and login API endpoints.
@@ -189,9 +200,10 @@ v0.7.2 — Authentication System
 
 - `api/` — Public API endpoints
 - `api/auth/` — Authentication API endpoints
+- `api/restaurants/` — Restaurant management API endpoints
 - `backend/` — Private PHP backend
 - `backend/config/` — Private configuration
-- `backend/src/` — Backend classes
+- `backend/src/` — Backend classes and access-control helpers
 - `backend/migrations/` — Database migrations
 - `backend/bin/` — Backend CLI tools
 - `assets/` — Frontend assets
