@@ -74,30 +74,6 @@
                 drinks: "Getränke"
             }
         },
-        de: {
-            kicker: "AUTENTIČNA ITALIJANSKA KUHINJA",
-            restaurantDescription: "Frische Zutaten. Traditionelle Rezepte. Unvergesslicher Geschmack.",
-            heroBottom: "PRIPREMLJENO S LJUBAVLJU, POSLUŽENO SA STRAŠĆU",
-            menuEyebrow: "OTKRIJTE NAŠ IZBOR",
-            menuTitle: "Unsere Speisekarte",
-            menuSubtitle: "Nehmen Sie sich Zeit und finden Sie Ihr Lieblingsgericht.",
-            availableNow: "SVEŽE PRIPREMLJENO",
-            noteEyebrow: "PORUKA IZ NAŠE KUHINJE",
-            noteTitle: "Gutes Essen bringt Menschen zusammen.",
-            noteDescription: "Svako jelo pripremamo od pažljivo odabranih sastojaka uz malo italijanske strasti.",
-            poweredBy: "DIGITALNI MENI POKREĆE",
-            empty: "Keine Produkte in dieser Kategorie.",
-            all: "Alle",
-            items: "stavki",
-            categories: {
-                all: "Alle",
-                pizza: "Pizza",
-                pasta: "Pasta",
-                salads: "Salate",
-                desserts: "Desserts",
-                drinks: "Getränke"
-            }
-        },
         tr: {
             kicker: "OTANTİK İTALYAN MUTFAĞI",
             restaurantDescription: "Taze malzemeler. Geleneksel tarifler. Unutulmaz lezzet.",

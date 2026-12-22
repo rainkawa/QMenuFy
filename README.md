@@ -6,9 +6,17 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.4.1 — Admin & Public Menu Integration
+v0.4.2 — Multilingual Menu Management
 
 ## Version History
+
+### v0.4.2 — Multilingual Menu Management
+- Added Albanian, English, Turkish and German product name fields.
+- Added separate multilingual product descriptions.
+- Public menu displays product translations according to the selected language.
+- Added fallback support for missing translations and legacy products.
+- Fixed duplicate German translation dictionary entry.
+
 
 ### v0.1.0 — UI Foundation
 - Initial frontend structure.

@@ -243,10 +243,26 @@
         <form id="productForm">
             <input type="hidden" id="productId">
             <div class="modal-form-grid">
-                <label class="form-field full-field"><span>Item name *</span><input id="productName" maxlength="70" placeholder="e.g. Margherita Pizza" required></label>
+                <div class="form-field full-field">
+                    <span>Product name — translations</span>
+                    <div class="translation-grid">
+                        <label>🇦🇱 Albanian<input id="productNameSq" maxlength="70" placeholder="Emri i produktit"></label>
+                        <label>🇬🇧 English<input id="productNameEn" maxlength="70" placeholder="Product name"></label>
+                        <label>🇹🇷 Turkish<input id="productNameTr" maxlength="70" placeholder="Ürün adı"></label>
+                        <label>🇩🇪 German<input id="productNameDe" maxlength="70" placeholder="Produktname"></label>
+                    </div>
+                </div>
                 <label class="form-field"><span>Category *</span><select id="productCategory" required></select></label>
                 <label class="form-field"><span>Price (€) *</span><input id="productPrice" type="number" min="0" max="99999" step="0.01" placeholder="12.50" required></label>
-                <label class="form-field full-field"><span>Description</span><textarea id="productDescription" rows="3" maxlength="180" placeholder="Describe the dish..."></textarea></label>
+                <div class="form-field full-field">
+                    <span>Product description — translations</span>
+                    <div class="translation-grid">
+                        <label>🇦🇱 Albanian<textarea id="productDescriptionSq" rows="2" maxlength="180"></textarea></label>
+                        <label>🇬🇧 English<textarea id="productDescriptionEn" rows="2" maxlength="180"></textarea></label>
+                        <label>🇹🇷 Turkish<textarea id="productDescriptionTr" rows="2" maxlength="180"></textarea></label>
+                        <label>🇩🇪 German<textarea id="productDescriptionDe" rows="2" maxlength="180"></textarea></label>
+                    </div>
+                </div>
                 <label class="form-field full-field"><span>Image URL</span><input id="productImage" type="url" placeholder="https://example.com/image.jpg"></label>
                 <label class="availability-field full-field"><input id="productAvailable" type="checkbox" checked><span><strong>Available on menu</strong><small>Customers can see this item on your public menu.</small></span></label>
             </div>

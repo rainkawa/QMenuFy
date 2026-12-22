@@ -69,10 +69,26 @@
         }
     }
 
+    function primaryText(value) {
+        if (typeof value === "string") return value;
+        if (!value || typeof value !== "object") return "";
+        return value.en || value.sq || Object.values(value)[0] || "";
+    }
+
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
+        return String(primaryText(value) ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         })[char]);
+    }
+
+    function translationValues(value) {
+        if (typeof value === "string") return { sq: "", en: value, tr: "", de: "" };
+        return {
+            sq: value?.sq || "",
+            en: value?.en || "",
+            tr: value?.tr || "",
+            de: value?.de || ""
+        };
     }
 
     function safeImageUrl(value) {
@@ -180,7 +196,7 @@
         const status = $("#statusFilter").value;
 
         const filtered = data.products.filter(product => {
-            const matchesSearch = `${product.name} ${product.description}`.toLowerCase().includes(search);
+            const matchesSearch = `${primaryText(product.name)} ${JSON.stringify(product.name)} ${JSON.stringify(product.description)}`.toLowerCase().includes(search);
             const matchesCategory = category === "all" || product.category === category;
             const matchesStatus = status === "all" || (status === "active" ? product.active : !product.active);
             return matchesSearch && matchesCategory && matchesStatus;
@@ -292,16 +308,22 @@
         $("#productForm").reset();
         $("#productId").value = product?.id || "";
         $("#modalTitle").textContent = product ? "Edit menu item" : "Add menu item";
-        $("#productName").value = product?.name || "";
+        const names = translationValues(product?.name || "");
+        const descriptions = translationValues(product?.description || "");
+
+        ["sq", "en", "tr", "de"].forEach(language => {
+            $(`#productName${language.charAt(0).toUpperCase() + language.slice(1)}`).value = names[language];
+            $(`#productDescription${language.charAt(0).toUpperCase() + language.slice(1)}`).value = descriptions[language];
+        });
+
         $("#productCategory").value = product?.category || data.categories[0].id;
         $("#productPrice").value = product?.price ?? "";
-        $("#productDescription").value = product?.description || "";
         $("#productImage").value = product?.image || "";
         $("#productAvailable").checked = product ? Boolean(product.active) : true;
         $("#productModal").hidden = false;
         document.body.style.overflow = "hidden";
         refreshIcons();
-        $("#productName").focus();
+        $("#productNameEn").focus();
     }
 
     function closeProductModal() {
@@ -313,11 +335,19 @@
         event.preventDefault();
 
         const id = $("#productId").value;
-        const name = $("#productName").value.trim();
+        const name = {};
+        const description = {};
+
+        ["sq", "en", "tr", "de"].forEach(language => {
+            const suffix = language.charAt(0).toUpperCase() + language.slice(1);
+            name[language] = $(`#productName${suffix}`).value.trim();
+            description[language] = $(`#productDescription${suffix}`).value.trim();
+        });
+
         const category = $("#productCategory").value;
         const price = Number($("#productPrice").value);
 
-        if (!name || !category || !Number.isFinite(price) || price < 0) {
+        if (!Object.values(name).some(Boolean) || !category || !Number.isFinite(price) || price < 0) {
             showToast("Please complete the required fields.");
             return;
         }
@@ -328,7 +358,7 @@
             name,
             category,
             price: Math.round(price * 100) / 100,
-            description: $("#productDescription").value.trim(),
+            description,
             image: safeImageUrl($("#productImage").value.trim()),
             active: $("#productAvailable").checked,
             createdAt: existing?.createdAt || Date.now()
