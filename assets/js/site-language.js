@@ -244,8 +244,9 @@
     const originalLabels = new WeakMap();
 
     function translate(language) {
-        const dictionary = translations[language];
-        if (!dictionary) return;
+        // English is the original HTML language.
+        // An empty dictionary restores the original text instantly.
+        const dictionary = translations[language] || {};
 
         document.documentElement.lang = language;
 
