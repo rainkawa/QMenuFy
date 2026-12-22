@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0a10">
+    <title>Restaurant Admin — QMenuFy</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../assets/admin/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="../index.html">
+            <span class="brand-mark">Q</span>
+            <span>QMenu<span class="brand-accent">Fy</span><small>RESTAURANT PANEL</small></span>
+        </a>
+
+        <div class="restaurant-switch">
+            <div class="restaurant-avatar">B</div>
+            <div class="restaurant-info">
+                <strong id="sidebarRestaurantName">Bella Restaurant</strong>
+                <span>Restaurant account</span>
+            </div>
+            <i data-lucide="chevrons-up-down"></i>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-view="dashboard">
+                <i data-lucide="layout-dashboard"></i><span>Overview</span>
+            </button>
+            <button class="nav-item" data-view="products">
+                <i data-lucide="utensils"></i><span>Menu items</span>
+                <span class="nav-count" id="navProductCount">0</span>
+            </button>
+            <button class="nav-item" data-view="categories">
+                <i data-lucide="folders"></i><span>Categories</span>
+            </button>
+            <button class="nav-item" data-view="qr">
+                <i data-lucide="qr-code"></i><span>QR code</span>
+            </button>
+        </nav>
+
+        <div class="nav-label settings-label">PREFERENCES</div>
+        <nav class="sidebar-nav">
+            <button class="nav-item" data-view="settings">
+                <i data-lucide="settings-2"></i><span>Restaurant settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon"><i data-lucide="life-buoy"></i></div>
+                <strong>Need a hand?</strong>
+                <p>Manage your digital menu with ease.</p>
+                <a href="mailto:hello@qmenufy.com">Contact support <i data-lucide="arrow-up-right"></i></a>
+            </div>
+            <a href="../menu.html" target="_blank" class="sidebar-public-link">
+                <i data-lucide="external-link"></i> View public menu
+            </a>
+            <div class="account-row">
+                <div class="account-avatar">M</div>
+                <div><strong>Restaurant Admin</strong><span>Demo account</span></div>
+                <i data-lucide="more-horizontal"></i>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button mobile-sidebar-toggle" id="sidebarToggle" aria-label="Open menu">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong id="breadcrumbTitle">Overview</strong></div>
+            </div>
+            <div class="topbar-right">
+                <span class="demo-status"><span></span> DEMO MODE</span>
+                <button class="icon-button" id="previewButton" aria-label="Preview menu" title="Preview public menu">
+                    <i data-lucide="external-link"></i>
+                </button>
+                <div class="topbar-avatar">M</div>
+            </div>
+        </header>
+
+        <div class="content-area">
+
+            <section class="view active" id="view-dashboard">
+                <div class="page-heading">
+                    <div>
+                        <div class="eyebrow">YOUR RESTAURANT AT A GLANCE</div>
+                        <h1>Welcome back<span class="heading-period">.</span></h1>
+                        <p>Here's what's happening with your digital menu today.</p>
+                    </div>
+                    <button class="primary-button" data-action="add-product"><i data-lucide="plus"></i> Add menu item</button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Total menu items</span><span class="stat-icon purple"><i data-lucide="utensils"></i></span></div>
+                        <strong id="statProducts">0</strong><small><span class="stat-neutral">Across all categories</span></small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Categories</span><span class="stat-icon blue"><i data-lucide="layers-3"></i></span></div>
+                        <strong id="statCategories">0</strong><small><span class="stat-neutral">Menu organization</span></small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Active items</span><span class="stat-icon green"><i data-lucide="check-circle-2"></i></span></div>
+                        <strong id="statActive">0</strong><small><span class="stat-neutral">Visible on your menu</span></small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Unavailable items</span><span class="stat-icon orange"><i data-lucide="eye-off"></i></span></div>
+                        <strong id="statInactive">0</strong><small><span class="stat-neutral">Hidden from customers</span></small>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <article class="panel recent-panel">
+                        <div class="panel-heading">
+                            <div><h2>Recently added</h2><p>Your latest menu items</p></div>
+                            <button class="text-button" data-view-link="products">View all <i data-lucide="arrow-right"></i></button>
+                        </div>
+                        <div id="recentProducts" class="recent-list"></div>
+                    </article>
+
+                    <article class="panel quick-panel">
+                        <div class="panel-heading"><div><h2>Quick actions</h2><p>Shortcuts for your restaurant</p></div></div>
+                        <button class="quick-action" data-action="add-product">
+                            <span class="quick-icon"><i data-lucide="plus"></i></span>
+                            <span><strong>Add a menu item</strong><small>Create a new dish or drink</small></span>
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                        <button class="quick-action" data-view-link="categories">
+                            <span class="quick-icon"><i data-lucide="folder-plus"></i></span>
+                            <span><strong>Manage categories</strong><small>Organize your menu sections</small></span>
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                        <button class="quick-action" data-view-link="qr">
+                            <span class="quick-icon"><i data-lucide="qr-code"></i></span>
+                            <span><strong>Open QR code</strong><small>View your digital menu QR</small></span>
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    </article>
+                </div>
+
+                <div class="notice-banner">
+                    <span class="notice-icon"><i data-lucide="info"></i></span>
+                    <div><strong>You're using the QMenuFy frontend demo.</strong><p>Your changes are saved in this browser only. Online accounts and database sync will be added in a future release.</p></div>
+                </div>
+            </section>
+
+            <section class="view" id="view-products">
+                <div class="page-heading">
+                    <div><div class="eyebrow">MENU MANAGEMENT</div><h1>Menu items<span class="heading-period">.</span></h1><p>Create, update and organize the dishes on your menu.</p></div>
+                    <button class="primary-button" data-action="add-product"><i data-lucide="plus"></i> Add menu item</button>
+                </div>
+
+                <div class="toolbar panel">
+                    <label class="search-box"><i data-lucide="search"></i><input id="productSearch" type="search" placeholder="Search menu items..."></label>
+                    <select id="categoryFilter" class="filter-select" aria-label="Filter by category"><option value="all">All categories</option></select>
+                    <select id="statusFilter" class="filter-select" aria-label="Filter by status"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Unavailable</option></select>
+                </div>
+
+                <div class="panel table-panel">
+                    <div class="table-heading"><div><h2>Your menu</h2><p id="productResultCount">0 items</p></div><span class="table-label">PRODUCT MANAGEMENT</span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>ITEM</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th><th class="actions-heading">ACTIONS</th></tr></thead>
+                            <tbody id="productsTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="productsEmpty" hidden><span><i data-lucide="utensils"></i></span><strong>No menu items found</strong><p>Try another search or add your first menu item.</p><button class="primary-button" data-action="add-product"><i data-lucide="plus"></i> Add menu item</button></div>
+                </div>
+            </section>
+
+            <section class="view" id="view-categories">
+                <div class="page-heading">
+                    <div><div class="eyebrow">MENU ORGANIZATION</div><h1>Categories<span class="heading-period">.</span></h1><p>Group your dishes into clear, easy-to-browse sections.</p></div>
+                </div>
+                <div class="category-create panel">
+                    <div><h2>Create a category</h2><p>Add a new section to your restaurant menu.</p></div>
+                    <form id="categoryForm" class="category-form">
+                        <input id="newCategoryName" type="text" maxlength="32" placeholder="e.g. Breakfast" required>
+                        <button class="primary-button" type="submit"><i data-lucide="plus"></i> Add category</button>
+                    </form>
+                </div>
+                <div class="category-grid" id="categoryGrid"></div>
+            </section>
+
+            <section class="view" id="view-qr">
+                <div class="page-heading">
+                    <div><div class="eyebrow">YOUR DIGITAL MENU LINK</div><h1>QR code<span class="heading-period">.</span></h1><p>Give customers quick access to your restaurant menu.</p></div>
+                </div>
+                <div class="qr-layout">
+                    <article class="panel qr-card">
+                        <div class="qr-preview" id="qrPreview"><div class="qr-placeholder"><i data-lucide="qr-code"></i><span>QR preview</span></div></div>
+                        <h2>Your menu QR code</h2>
+                        <p>Scan this code to open your public restaurant menu.</p>
+                        <span class="qr-demo-badge">LOCAL DEMO PREVIEW</span>
+                    </article>
+                    <article class="panel qr-details">
+                        <h2>Public menu address</h2>
+                        <p>This is the current demo menu address. A permanent restaurant URL will be assigned when the backend is connected.</p>
+                        <label class="field-label" for="menuUrl">MENU URL</label>
+                        <div class="copy-field"><input id="menuUrl" readonly><button id="copyUrlButton" class="icon-button" title="Copy menu URL"><i data-lucide="copy"></i></button></div>
+                        <div class="qr-info"><i data-lucide="lightbulb"></i><span>For now, this address works on your current local development server. It is not yet a public restaurant URL.</span></div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="view" id="view-settings">
+                <div class="page-heading">
+                    <div><div class="eyebrow">RESTAURANT PROFILE</div><h1>Restaurant settings<span class="heading-period">.</span></h1><p>Keep your restaurant information up to date.</p></div>
+                </div>
+                <form id="settingsForm" class="panel settings-panel">
+                    <div class="panel-heading"><div><h2>Basic information</h2><p>These details are shown on your public menu in a future integration.</p></div></div>
+                    <div class="settings-grid">
+                        <label class="form-field"><span>Restaurant name</span><input id="settingName" maxlength="60" required></label>
+                        <label class="form-field"><span>Contact phone</span><input id="settingPhone" type="tel" placeholder="+383 ..."></label>
+                        <label class="form-field full-field"><span>Short description</span><textarea id="settingDescription" rows="3" maxlength="180" placeholder="Tell customers what makes your restaurant special."></textarea></label>
+                        <label class="form-field"><span>Address</span><input id="settingAddress" maxlength="100" placeholder="Street, city"></label>
+                        <label class="form-field"><span>Website or social link</span><input id="settingWebsite" type="url" placeholder="https://..."></label>
+                        <label class="form-field"><span>Menu language 1</span><select id="settingLanguage1"><option value="sq">Albanian</option><option value="en">English</option><option value="tr">Turkish</option><option value="de">German</option></select></label>
+                        <label class="form-field"><span>Menu language 2</span><select id="settingLanguage2"><option value="en">English</option><option value="sq">Albanian</option><option value="tr">Turkish</option><option value="de">German</option></select></label>
+                    </div>
+                    <div class="form-footer"><span id="settingsMessage" role="status"></span><button class="primary-button" type="submit"><i data-lucide="save"></i> Save changes</button></div>
+                </form>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<div class="modal-backdrop" id="productModal" hidden>
+    <section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-heading"><div><div class="eyebrow">MENU MANAGEMENT</div><h2 id="modalTitle">Add menu item</h2></div><button class="icon-button" id="closeModal" type="button" aria-label="Close"><i data-lucide="x"></i></button></div>
+        <form id="productForm">
+            <input type="hidden" id="productId">
+            <div class="modal-form-grid">
+                <label class="form-field full-field"><span>Item name *</span><input id="productName" maxlength="70" placeholder="e.g. Margherita Pizza" required></label>
+                <label class="form-field"><span>Category *</span><select id="productCategory" required></select></label>
+                <label class="form-field"><span>Price (€) *</span><input id="productPrice" type="number" min="0" max="99999" step="0.01" placeholder="12.50" required></label>
+                <label class="form-field full-field"><span>Description</span><textarea id="productDescription" rows="3" maxlength="180" placeholder="Describe the dish..."></textarea></label>
+                <label class="form-field full-field"><span>Image URL</span><input id="productImage" type="url" placeholder="https://example.com/image.jpg"></label>
+                <label class="availability-field full-field"><input id="productAvailable" type="checkbox" checked><span><strong>Available on menu</strong><small>Customers can see this item on your public menu.</small></span></label>
+            </div>
+            <div class="modal-footer"><button class="secondary-button" id="cancelModal" type="button">Cancel</button><button class="primary-button" type="submit"><i data-lucide="check"></i> Save item</button></div>
+        </form>
+    </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../assets/admin/js/admin.js"></script>
+</body>
+</html>

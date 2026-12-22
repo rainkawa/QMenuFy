@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.3.2 — Mobile Header & Instant Language Switching
+v0.4.0 — Restaurant Admin Panel Frontend
 
 ## Version History
 
@@ -36,6 +36,17 @@ v0.3.2 — Mobile Header & Instant Language Switching
 - Standard and Professional pricing cards.
 - Final call-to-action section.
 - Responsive layouts.
+
+### v0.4.0 — Restaurant Admin Panel Frontend
+- Added a dedicated restaurant administration panel.
+- Added dashboard statistics and recent menu items.
+- Added menu item creation, editing, deletion and availability controls.
+- Added category creation, renaming and deletion.
+- Added restaurant profile settings.
+- Added QR code preview for the local demo menu.
+- Added responsive desktop, tablet and mobile layouts.
+- Added browser-based demo persistence using localStorage.
+- No backend or real user authentication yet.
 
 ### v0.3.2 — Mobile Header & Instant Language Switching
 - Refined mobile header sizing and spacing.
@@ -91,6 +102,9 @@ v0.3.2 — Mobile Header & Instant Language Switching
 - `assets/js/` — JavaScript modules
 - `assets/icons/` — Brand icons
 - `assets/images/` — Images
+- `admin/` — Restaurant admin panel
+- `assets/admin/css/` — Admin panel styles
+- `assets/admin/js/` — Admin panel functionality
 
 ## Development
 
