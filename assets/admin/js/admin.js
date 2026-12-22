@@ -288,6 +288,94 @@
         }
     }
 
+    function getQRDataURL() {
+        const preview = $("#qrPreview");
+        const canvas = preview.querySelector("canvas");
+
+        if (canvas) return canvas.toDataURL("image/png");
+
+        const image = preview.querySelector("img");
+        if (image?.src) return image.src;
+
+        return "";
+    }
+
+    function downloadQR() {
+        const image = getQRDataURL();
+
+        if (!image) {
+            showToast("QR code is not ready yet.");
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = image;
+        link.download = "qmenufy-menu-qr.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        showToast("QR code downloaded.");
+    }
+
+    function printQR() {
+        const image = getQRDataURL();
+
+        if (!image) {
+            showToast("QR code is not ready yet.");
+            return;
+        }
+
+        const printWindow = window.open("", "_blank", "width=600,height=700");
+
+        if (!printWindow) {
+            showToast("Allow pop-ups to print the QR code.");
+            return;
+        }
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <title>QMenuFy - Menu QR Code</title>
+                <style>
+                    body {
+                        margin: 0;
+                        min-height: 100vh;
+                        display: grid;
+                        place-items: center;
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                    }
+                    main { padding: 35px; }
+                    img { width: 280px; height: 280px; }
+                    h1 { font-size: 22px; margin-bottom: 8px; }
+                    p { color: #555; font-size: 13px; }
+                    @media print {
+                        main { padding: 0; }
+                    }
+                </style>
+            </head>
+            <body>
+                <main>
+                    <h1>${escapeHTML(data.restaurant.name)}</h1>
+                    <img src="${image}" alt="Restaurant menu QR code">
+                    <p>Scan to view our digital menu.</p>
+                </main>
+                <script>
+                    window.onload = () => {
+                        const img = document.querySelector("img");
+                        img.onload = () => window.print();
+                        if (img.complete) window.print();
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+
     function renderAll() {
         renderStats();
         renderRecent();
@@ -547,6 +635,9 @@
                 showToast("Select and copy the menu address.");
             }
         });
+
+        $("#downloadQRButton").addEventListener("click", downloadQR);
+        $("#printQRButton").addEventListener("click", printQR);
     }
 
     if (!localStorage.getItem(STORAGE_KEY)) saveData();

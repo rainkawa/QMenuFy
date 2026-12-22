@@ -209,6 +209,10 @@
                         <p>This is the current demo menu address. A permanent restaurant URL will be assigned when the backend is connected.</p>
                         <label class="field-label" for="menuUrl">MENU URL</label>
                         <div class="copy-field"><input id="menuUrl" readonly><button id="copyUrlButton" class="icon-button" title="Copy menu URL"><i data-lucide="copy"></i></button></div>
+                        <div class="qr-actions">
+                            <button id="downloadQRButton" class="primary-button" type="button"><i data-lucide="download"></i> Download PNG</button>
+                            <button id="printQRButton" class="secondary-button" type="button"><i data-lucide="printer"></i> Print QR</button>
+                        </div>
                         <div class="qr-info"><i data-lucide="lightbulb"></i><span>For now, this address works on your current local development server. It is not yet a public restaurant URL.</span></div>
                     </article>
                 </div>

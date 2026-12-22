@@ -314,3 +314,25 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
         grid-template-columns: 1fr;
     }
 }
+
+/* v0.4.3 — QR actions */
+.qr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.qr-actions button {
+    min-height: 38px;
+}
+
+@media (max-width: 540px) {
+    .qr-actions {
+        flex-direction: column;
+    }
+
+    .qr-actions button {
+        width: 100%;
+    }
+}
