@@ -8,3 +8,6 @@ node_modules/
 vendor/
 .idea/
 .vscode/
+# QMenuFy private backend configuration
+/backend/config/config.php
+/backend/storage/logs/

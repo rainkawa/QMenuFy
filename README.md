@@ -6,9 +6,19 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.6.2 — Final Frontend Audit
+v0.7.0 — Backend Foundation
 
 ## Version History
+
+### v0.7.0 — Backend Foundation
+- Added the initial PHP backend structure.
+- Added PDO-based MySQL/MariaDB connection handling.
+- Added environment-variable and private configuration support.
+- Added a centralized JSON response system.
+- Added an API health endpoint.
+- Added private backend directory protection.
+- Added private configuration files to .gitignore.
+
 
 ### v0.6.2 — Final Frontend Audit
 - Added rollback handling when browser storage writes fail.
@@ -147,17 +157,21 @@ v0.6.2 — Final Frontend Audit
 - HTML5
 - CSS3
 - Vanilla JavaScript
+- PHP 8.4+
+- MySQL / MariaDB
+- PDO
+- JSON API
 - Lucide Icons
 
 ## Project Structure
 
-- `assets/css/` — Stylesheets
-- `assets/js/` — JavaScript modules
-- `assets/icons/` — Brand icons
-- `assets/images/` — Images
+- `api/` — Public API endpoints
+- `backend/` — Private PHP backend
+- `backend/config/` — Private configuration
+- `backend/src/` — Backend classes
+- `assets/` — Frontend assets
 - `admin/` — Restaurant admin panel
-- `assets/admin/css/` — Admin panel styles
-- `assets/admin/js/` — Admin panel functionality
+- `platform/` — Platform administration panel
 
 ## Development
 
