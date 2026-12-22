@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#080710">
-    <meta name="description" content="QMenuFy - Smart digital menus for modern restaurants. Your Menu. One Scan.">
+    <meta name="description" content="QMenuFy helps restaurants create beautiful digital menus. One QR code, easy updates and multilingual menus.">
+    <meta name="robots" content="index, follow">
 
-    <title>QMenuFy — Smart Digital Menu Platform</title>
+    <title>QMenuFy — Your Menu. One Scan.</title>
 
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
 
@@ -23,253 +23,455 @@
 </head>
 
 <body>
+<div class="app-shell">
 
-    <div class="app-shell">
+    <header class="site-header">
+        <div class="container header-inner">
 
-        <header class="site-header">
-            <div class="container header-inner">
+            <a href="#home" class="brand" aria-label="QMenuFy home">
+                <span class="brand-icon">QR</span>
+                <span class="brand-name">MenuFy<span class="brand-dot">.</span></span>
+            </a>
 
-                <a href="index.html" class="brand" aria-label="QMenuFy home">
-                    <span class="brand-icon">QR</span>
-                    <span class="brand-name">MenuFy<span class="brand-dot">.</span></span>
+            <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#how-it-works" class="nav-link">How it works</a>
+                <a href="#pricing" class="nav-link">Pricing</a>
+            </nav>
+
+            <div class="header-actions">
+                <a href="#pricing" class="btn btn-primary header-cta">
+                    View packages <span aria-hidden="true">↗</span>
                 </a>
 
-                <nav class="main-nav" id="mainNav">
-                    <a href="#home" class="nav-link active">Home</a>
-                    <a href="#features" class="nav-link">Features</a>
-                    <a href="#how-it-works" class="nav-link">How it works</a>
-                    <a href="#pricing" class="nav-link">Pricing</a>
-                </nav>
+                <button
+                    class="mobile-menu-btn"
+                    id="mobileMenuBtn"
+                    aria-label="Open navigation"
+                    aria-expanded="false"
+                    aria-controls="mainNav">
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
 
-                <div class="header-actions">
-                    <a href="#contact" class="btn btn-primary header-cta">
-                        Get started
-                        <span aria-hidden="true">↗</span>
-                    </a>
+        </div>
+    </header>
 
-                    <button class="mobile-menu-btn" id="mobileMenuBtn"
-                        aria-label="Open navigation"
-                        aria-expanded="false"
-                        aria-controls="mainNav">
-                        <span></span>
-                        <span></span>
-                    </button>
+    <main>
+
+        <!-- HERO -->
+        <section class="hero-section" id="home">
+            <div class="container hero-grid">
+
+                <div class="hero-content">
+                    <div class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        SMART DIGITAL MENU PLATFORM
+                    </div>
+
+                    <h1>
+                        Your Menu.<br>
+                        <span>One Scan.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Give your restaurant a smarter way to serve.
+                        Create a beautiful digital menu, update your
+                        products anytime and let customers explore
+                        everything with one simple QR scan.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#pricing" class="btn btn-primary btn-large">
+                            Explore packages <span aria-hidden="true">→</span>
+                        </a>
+
+                        <a href="#how-it-works" class="btn btn-secondary btn-large">
+                            How it works
+                        </a>
+                    </div>
+
+                    <div class="hero-benefits">
+                        <span><i>✓</i> No app required</span>
+                        <span><i>✓</i> Easy menu updates</span>
+                        <span><i>✓</i> Multiple languages</span>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="visual-glow"></div>
+
+                    <div class="menu-preview">
+                        <div class="preview-top">
+                            <div class="preview-brand">
+                                <div class="preview-logo">B</div>
+                                <div>
+                                    <strong>Bella Restaurant</strong>
+                                    <span>Italian Kitchen</span>
+                                </div>
+                            </div>
+                            <div class="preview-language">EN⌄</div>
+                        </div>
+
+                        <div class="preview-banner">
+                            <span>FRESH & DELICIOUS</span>
+                            <h3>Made with<br>love.</h3>
+                        </div>
+
+                        <div class="preview-content">
+                            <div class="preview-heading">
+                                <div>
+                                    <span>EXPLORE OUR MENU</span>
+                                    <h3>Popular dishes</h3>
+                                </div>
+                                <span class="preview-arrow">↗</span>
+                            </div>
+
+                            <div class="preview-categories">
+                                <span class="category-active">All</span>
+                                <span>Pizza</span>
+                                <span>Pasta</span>
+                                <span>Drinks</span>
+                            </div>
+
+                            <div class="preview-product">
+                                <div class="product-image">
+                                    <span>🍕</span>
+                                </div>
+                                <div class="product-info">
+                                    <strong>Margherita Pizza</strong>
+                                    <span>Fresh mozzarella & basil</span>
+                                    <b>€ 7.50</b>
+                                </div>
+                                <span class="product-add">+</span>
+                            </div>
+
+                            <div class="preview-product">
+                                <div class="product-image product-image-two">
+                                    <span>🍝</span>
+                                </div>
+                                <div class="product-info">
+                                    <strong>Italian Pasta</strong>
+                                    <span>Homemade tomato sauce</span>
+                                    <b>€ 8.90</b>
+                                </div>
+                                <span class="product-add">+</span>
+                            </div>
+                        </div>
+
+                        <div class="preview-footer">
+                            <span>POWERED BY</span>
+                            <strong>QMenuFy.</strong>
+                        </div>
+                    </div>
+
+                    <div class="floating-card">
+                        <div class="floating-check">✓</div>
+                        <div>
+                            <strong>Always up to date</strong>
+                            <span>One menu. Every table.</span>
+                        </div>
+                    </div>
+
+                    <div class="floating-tag">
+                        <span class="tag-icon">⌗</span>
+                        <span>SCAN & EXPLORE</span>
+                    </div>
                 </div>
 
             </div>
-        </header>
+        </section>
 
-        <main>
-
-            <section class="hero-section" id="home">
-                <div class="container hero-grid">
-
-                    <div class="hero-content">
-
-                        <div class="eyebrow">
-                            <span class="eyebrow-dot"></span>
-                            SMART DIGITAL MENU PLATFORM
-                        </div>
-
-                        <h1>
-                            Your Menu.<br>
-                            <span>One Scan.</span>
-                        </h1>
-
-                        <p class="hero-description">
-                            Give your restaurant a smarter way to serve.
-                            Create beautiful digital menus, update them
-                            anytime and let your customers explore with
-                            a simple QR scan.
-                        </p>
-
-                        <div class="hero-actions">
-                            <a href="#pricing" class="btn btn-primary btn-large">
-                                Explore packages
-                                <span aria-hidden="true">→</span>
-                            </a>
-
-                            <a href="#how-it-works" class="btn btn-secondary btn-large">
-                                How it works
-                            </a>
-                        </div>
-
-                        <div class="hero-trust">
-                            <div class="trust-icon">✓</div>
-                            <p>No app required. Just scan and explore.</p>
-                        </div>
-
+        <!-- BENEFIT STRIP -->
+        <section class="benefit-strip">
+            <div class="container benefit-grid">
+                <div class="benefit-item">
+                    <span class="benefit-icon">⌗</span>
+                    <div>
+                        <strong>One QR code</strong>
+                        <span>For your digital menu</span>
                     </div>
-
-                    <div class="hero-visual">
-
-                        <div class="visual-glow"></div>
-
-                        <div class="menu-preview">
-
-                            <div class="preview-top">
-                                <div class="preview-brand">
-                                    <div class="preview-logo">B</div>
-                                    <div>
-                                        <strong>Bella Restaurant</strong>
-                                        <span>Italian Kitchen</span>
-                                    </div>
-                                </div>
-
-                                <div class="preview-language">EN⌄</div>
-                            </div>
-
-                            <div class="preview-banner">
-                                <span>FRESH & DELICIOUS</span>
-                                <h3>Made with<br>love.</h3>
-                            </div>
-
-                            <div class="preview-content">
-
-                                <div class="preview-heading">
-                                    <div>
-                                        <span>EXPLORE OUR MENU</span>
-                                        <h3>Popular dishes</h3>
-                                    </div>
-                                    <span class="preview-arrow">↗</span>
-                                </div>
-
-                                <div class="preview-categories">
-                                    <span class="category-active">All</span>
-                                    <span>Pizza</span>
-                                    <span>Pasta</span>
-                                    <span>Drinks</span>
-                                </div>
-
-                                <div class="preview-product">
-                                    <div class="product-image product-image-one">
-                                        <span>🍕</span>
-                                    </div>
-                                    <div class="product-info">
-                                        <strong>Margherita Pizza</strong>
-                                        <span>Fresh mozzarella & basil</span>
-                                        <b>€ 7.50</b>
-                                    </div>
-                                    <span class="product-add">+</span>
-                                </div>
-
-                                <div class="preview-product">
-                                    <div class="product-image product-image-two">
-                                        <span>🍝</span>
-                                    </div>
-                                    <div class="product-info">
-                                        <strong>Italian Pasta</strong>
-                                        <span>Homemade tomato sauce</span>
-                                        <b>€ 8.90</b>
-                                    </div>
-                                    <span class="product-add">+</span>
-                                </div>
-
-                            </div>
-
-                            <div class="preview-footer">
-                                <span>POWERED BY</span>
-                                <strong>QMenuFy.</strong>
-                            </div>
-
-                        </div>
-
-                        <div class="floating-card">
-                            <div class="floating-check">✓</div>
-                            <div>
-                                <strong>Always up to date</strong>
-                                <span>One menu. Every table.</span>
-                            </div>
-                        </div>
-
-                    </div>
-
                 </div>
-            </section>
 
-            <section class="foundation-section" id="features">
-                <div class="container">
+                <div class="benefit-item">
+                    <span class="benefit-icon">↻</span>
+                    <div>
+                        <strong>Update anytime</strong>
+                        <span>Keep your menu current</span>
+                    </div>
+                </div>
 
-                    <div class="section-heading">
-                        <span class="section-label">THE PLATFORM</span>
-                        <h2>Everything your menu needs.</h2>
+                <div class="benefit-item">
+                    <span class="benefit-icon">文</span>
+                    <div>
+                        <strong>Multiple languages</strong>
+                        <span>Reach more customers</span>
+                    </div>
+                </div>
+
+                <div class="benefit-item">
+                    <span class="benefit-icon">▣</span>
+                    <div>
+                        <strong>Mobile friendly</strong>
+                        <span>Works in a browser</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="foundation-section" id="features">
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="section-label">WHY QMENUFY</span>
+                    <h2>A better menu experience starts here.</h2>
+                    <p>
+                        Everything your restaurant needs to present
+                        its menu in a clean, modern and accessible way.
+                    </p>
+                </div>
+
+                <div class="feature-grid">
+
+                    <article class="feature-card">
+                        <div class="feature-icon">⌗</div>
+                        <h3>Smart QR Menus</h3>
                         <p>
-                            A simple and modern digital menu experience
-                            designed for restaurants of every size.
+                            Give every table access to your digital menu
+                            through a QR code.
                         </p>
-                    </div>
+                    </article>
 
-                    <div class="feature-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon">✎</div>
+                        <h3>Easy Management</h3>
+                        <p>
+                            Manage your menu items, descriptions,
+                            categories and prices from one place.
+                        </p>
+                    </article>
 
-                        <article class="feature-card">
-                            <div class="feature-icon">⌘</div>
-                            <h3>Digital Menus</h3>
-                            <p>Beautiful menus that work on every smartphone.</p>
-                        </article>
+                    <article class="feature-card">
+                        <div class="feature-icon">文</div>
+                        <h3>Multiple Languages</h3>
+                        <p>
+                            Make your menu accessible to customers
+                            who speak different languages.
+                        </p>
+                    </article>
 
-                        <article class="feature-card">
-                            <div class="feature-icon">▦</div>
-                            <h3>Smart QR Codes</h3>
-                            <p>One permanent QR code for your restaurant.</p>
-                        </article>
+                    <article class="feature-card">
+                        <div class="feature-icon">◈</div>
+                        <h3>Modern Design</h3>
+                        <p>
+                            Present your dishes in a clean layout
+                            designed for a great browsing experience.
+                        </p>
+                    </article>
 
-                        <article class="feature-card">
-                            <div class="feature-icon">✎</div>
-                            <h3>Easy Management</h3>
-                            <p>Manage products, prices and categories in one place.</p>
-                        </article>
+                    <article class="feature-card">
+                        <div class="feature-icon">↻</div>
+                        <h3>Quick Updates</h3>
+                        <p>
+                            Change prices or menu items without
+                            needing to replace your printed QR code.
+                        </p>
+                    </article>
 
-                    </div>
+                    <article class="feature-card">
+                        <div class="feature-icon">▣</div>
+                        <h3>Works on Phones</h3>
+                        <p>
+                            Customers can open your menu directly
+                            in their mobile browser. No app needed.
+                        </p>
+                    </article>
 
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="placeholder-section" id="how-it-works">
-                <div class="container">
-                    <span class="section-label">SIMPLE BY DESIGN</span>
-                    <h2>Three steps. One smarter menu.</h2>
-                    <p>This section will be developed in v0.2.</p>
+        <!-- HOW IT WORKS -->
+        <section class="how-section" id="how-it-works">
+            <div class="container">
+
+                <div class="section-heading centered-heading">
+                    <span class="section-label">HOW IT WORKS</span>
+                    <h2>Three steps to a smarter menu.</h2>
+                    <p>
+                        Getting started is simple. Your customers
+                        only need their phone camera.
+                    </p>
                 </div>
-            </section>
 
-            <section class="placeholder-section pricing-placeholder" id="pricing">
-                <div class="container">
-                    <span class="section-label">SIMPLE PRICING</span>
-                    <h2>Choose your package.</h2>
-                    <p>Standard €29 · Professional €39</p>
-                    <p>This section will be completed in v0.2.</p>
+                <div class="steps-grid">
+
+                    <article class="step-card">
+                        <div class="step-number">01</div>
+                        <div class="step-icon">▤</div>
+                        <h3>Set up your menu</h3>
+                        <p>
+                            Add your restaurant details, categories,
+                            dishes, descriptions and prices.
+                        </p>
+                    </article>
+
+                    <article class="step-card">
+                        <div class="step-number">02</div>
+                        <div class="step-icon">⌗</div>
+                        <h3>Get your QR code</h3>
+                        <p>
+                            Receive a QR code that directs customers
+                            to your restaurant's digital menu.
+                        </p>
+                    </article>
+
+                    <article class="step-card">
+                        <div class="step-number">03</div>
+                        <div class="step-icon">↗</div>
+                        <h3>Let customers explore</h3>
+                        <p>
+                            Customers scan, open the menu in their
+                            browser and browse your offerings.
+                        </p>
+                    </article>
+
                 </div>
-            </section>
-
-            <section class="placeholder-section" id="contact">
-                <div class="container">
-                    <span class="section-label">GET STARTED</span>
-                    <h2>Your restaurant deserves a better menu.</h2>
-                    <p>Contact section will be developed in a later version.</p>
-                </div>
-            </section>
-
-        </main>
-
-        <footer class="site-footer">
-            <div class="container footer-inner">
-
-                <a href="index.html" class="brand footer-brand">
-                    <span class="brand-icon">QR</span>
-                    <span class="brand-name">MenuFy<span class="brand-dot">.</span></span>
-                </a>
-
-                <p>© <span id="currentYear"></span> QMenuFy. All rights reserved.</p>
-
-                <span class="footer-version">v0.1.2</span>
 
             </div>
-        </footer>
+        </section>
 
-    </div>
+        <!-- PRICING -->
+        <section class="pricing-section" id="pricing">
+            <div class="container">
 
-    <script src="assets/js/navigation.js"></script>
-    <script src="assets/js/app.js"></script>
+                <div class="section-heading centered-heading">
+                    <span class="section-label">SIMPLE PRICING</span>
+                    <h2>Choose what works for you.</h2>
+                    <p>
+                        Start with the tools you need.
+                        Choose the setup that suits your restaurant.
+                    </p>
+                </div>
+
+                <div class="pricing-grid">
+
+                    <article class="price-card">
+                        <div class="price-top">
+                            <span class="plan-label">DO IT YOURSELF</span>
+                            <h3>Standard</h3>
+                            <p>For restaurants that want to manage their own menu.</p>
+                        </div>
+
+                        <div class="price-value">
+                            <span class="currency">€</span>
+                            <strong>29</strong>
+                        </div>
+
+                        <p class="price-caption">Standard package</p>
+
+                        <a href="#contact" class="btn btn-secondary price-button">
+                            Choose Standard <span>→</span>
+                        </a>
+
+                        <div class="price-divider"></div>
+
+                        <ul class="price-features">
+                            <li><span>✓</span> Custom digital menu</li>
+                            <li><span>✓</span> Restaurant admin panel</li>
+                            <li><span>✓</span> 4 language support</li>
+                            <li><span>✓</span> Dynamic QR menu</li>
+                            <li><span>✓</span> Mobile-friendly design</li>
+                            <li><span>✓</span> Manage your own products</li>
+                        </ul>
+                    </article>
+
+                    <article class="price-card price-card-featured">
+                        <div class="popular-label">MOST CONVENIENT</div>
+
+                        <div class="price-top">
+                            <span class="plan-label">WE SET IT UP FOR YOU</span>
+                            <h3>Professional</h3>
+                            <p>For restaurants that want a ready-to-use menu.</p>
+                        </div>
+
+                        <div class="price-value">
+                            <span class="currency">€</span>
+                            <strong>39</strong>
+                        </div>
+
+                        <p class="price-caption">Professional package</p>
+
+                        <a href="#contact" class="btn btn-primary price-button">
+                            Choose Professional <span>→</span>
+                        </a>
+
+                        <div class="price-divider"></div>
+
+                        <ul class="price-features">
+                            <li><span>✓</span> Everything in Standard</li>
+                            <li><span>✓</span> Menu setup by QMenuFy</li>
+                            <li><span>✓</span> Product and category entry</li>
+                            <li><span>✓</span> Initial menu configuration</li>
+                            <li><span>✓</span> 4 language support</li>
+                            <li><span>✓</span> Ready-to-use digital menu</li>
+                        </ul>
+                    </article>
+
+                </div>
+
+                <div class="pricing-note">
+                    <span>＋</span>
+                    <p>
+                        Optional QR sticker pack: 10 stickers for €5.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FINAL CTA -->
+        <section class="cta-section" id="contact">
+            <div class="container cta-inner">
+                <div>
+                    <span class="section-label">READY FOR A CHANGE?</span>
+                    <h2>Your restaurant deserves a smarter menu.</h2>
+                    <p>
+                        Explore the packages and find the right
+                        starting point for your restaurant.
+                    </p>
+                </div>
+
+                <a href="#pricing" class="btn btn-primary btn-large">
+                    Explore packages <span>↗</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+
+            <a href="#home" class="brand footer-brand">
+                <span class="brand-icon">QR</span>
+                <span class="brand-name">MenuFy<span class="brand-dot">.</span></span>
+            </a>
+
+            <p>© <span id="currentYear"></span> QMenuFy. All rights reserved.</p>
+
+            <span class="footer-version">v0.2.0</span>
+
+        </div>
+    </footer>
+
+</div>
+
+<script src="assets/js/navigation.js"></script>
+<script src="assets/js/app.js"></script>
 
 </body>
 </html>

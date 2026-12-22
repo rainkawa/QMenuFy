@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.1.2 — Main Design Refinement
+v0.2.0 — Landing Page
 
 ## Version History
 
@@ -27,7 +27,15 @@ v0.1.2 — Main Design Refinement
 - Improved mobile navigation.
 - Added keyboard accessibility.
 - Added reduced-motion support.
-- Updated application version.
+
+### v0.2.0 — Landing Page
+- Complete landing page structure.
+- Product hero section.
+- Platform benefits and features.
+- Three-step how-it-works section.
+- Standard and Professional pricing cards.
+- Final call-to-action section.
+- Responsive layouts.
 
 ## Technology
 

@@ -1,32 +1,31 @@
-/* =========================================
-   QMenuFy - Responsive Layout
-   ========================================= */
+/* TABLET */
 
-/* Tablet */
 @media (max-width: 950px) {
     .hero-grid {
-        grid-template-columns: 1fr 0.85fr;
-        gap: 30px;
+        grid-template-columns: 1fr .85fr;
+        gap: 25px;
     }
 
     .hero-content h1 {
         font-size: 58px;
     }
 
-    .floating-card {
-        right: -5px;
+    .main-nav { gap: 18px; }
+
+    .benefit-grid {
+        grid-template-columns: repeat(2,1fr);
+        row-gap: 22px;
     }
 
-    .main-nav {
-        gap: 20px;
-    }
+    .feature-grid { grid-template-columns: repeat(2,1fr); }
+
+    .floating-card { right: -8px; }
 }
 
-/* Mobile */
+/* MOBILE */
+
 @media (max-width: 760px) {
-    .site-header {
-        height: 72px;
-    }
+    .site-header { height: 72px; }
 
     .main-nav {
         display: none;
@@ -38,14 +37,12 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 22px;
-        background: #0d0a15;
-        border-bottom: 1px solid var(--color-border);
-        box-shadow: 0 15px 30px rgba(0,0,0,.4);
+        background: rgba(13,10,21,.98);
+        border-bottom: 1px solid #342744;
+        box-shadow: 0 18px 30px rgba(0,0,0,.4);
     }
 
-    .main-nav.is-open {
-        display: flex;
-    }
+    .main-nav.is-open { display: flex; }
 
     .main-nav .nav-link {
         color: #c0b4cc;
@@ -53,13 +50,9 @@
     }
 
     .main-nav .nav-link:hover,
-    .main-nav .nav-link.active {
-        color: #c39cff;
-    }
+    .main-nav .nav-link.active { color: #c39cff; }
 
-    .mobile-menu-btn {
-        display: flex;
-    }
+    .mobile-menu-btn { display: flex; }
 
     .header-cta {
         min-height: 40px;
@@ -67,21 +60,17 @@
         font-size: 11px;
     }
 
-    .hero-section {
-        padding: 70px 0 75px;
-    }
+    .hero-section { padding: 65px 0 55px; }
 
     .hero-grid {
         grid-template-columns: 1fr;
-        gap: 25px;
+        gap: 20px;
     }
 
-    .hero-content {
-        max-width: 100%;
-    }
+    .hero-content { max-width: 100%; }
 
     .hero-content h1 {
-        font-size: clamp(49px, 12vw, 68px);
+        font-size: clamp(49px,12vw,68px);
         letter-spacing: -3px;
     }
 
@@ -90,12 +79,10 @@
         line-height: 1.85;
     }
 
-    .hero-visual {
-        min-height: 480px;
-    }
+    .hero-visual { min-height: 470px; }
 
     .menu-preview {
-        width: min(340px, 90%);
+        width: min(340px,90%);
     }
 
     .floating-card {
@@ -103,50 +90,71 @@
         bottom: 15px;
     }
 
-    .feature-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
+    .floating-tag {
+        top: 5px;
+        right: 0;
     }
 
+    .benefit-strip { padding: 24px 0; }
+
+    .benefit-grid {
+        grid-template-columns: repeat(2,1fr);
+        gap: 20px 12px;
+    }
+
+    .foundation-section,
+    .how-section,
+    .pricing-section { padding: 70px 0; }
+
+    .section-heading { margin-bottom: 32px; }
+
+    .feature-grid { gap: 13px; }
+
     .feature-card {
+        min-height: 205px;
+        padding: 22px;
+    }
+
+    .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .step-card {
+        min-height: 205px;
         padding: 24px;
     }
 
-    .foundation-section {
-        padding: 70px 0;
+    .pricing-grid {
+        max-width: 480px;
+        grid-template-columns: 1fr;
+        gap: 25px;
     }
 
-    .section-heading {
-        margin-bottom: 30px;
+    .price-card { padding: 27px; }
+
+    .cta-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 25px;
     }
 
-    .placeholder-section {
-        padding: 65px 0;
-    }
-
-    .footer-inner {
-        flex-wrap: wrap;
-    }
+    .footer-inner { flex-wrap: wrap; }
 }
 
-/* Small Mobile */
-@media (max-width: 420px) {
-    .container {
-        width: calc(100% - 32px);
-    }
+/* SMALL MOBILE */
 
-    .brand-name {
-        font-size: 19px;
-    }
+@media (max-width: 420px) {
+    .container { width: calc(100% - 32px); }
+
+    .brand-name { font-size: 19px; }
 
     .brand-icon {
         width: 40px;
         height: 35px;
     }
 
-    .header-actions {
-        gap: 9px;
-    }
+    .header-actions { gap: 9px; }
 
     .header-cta {
         padding: 0 10px;
@@ -163,13 +171,14 @@
         align-items: stretch;
     }
 
-    .hero-actions .btn {
-        width: 100%;
+    .hero-actions .btn { width: 100%; }
+
+    .hero-benefits {
+        flex-direction: column;
+        gap: 10px;
     }
 
-    .hero-visual {
-        min-height: 445px;
-    }
+    .hero-visual { min-height: 440px; }
 
     .menu-preview {
         width: 94%;
@@ -177,37 +186,32 @@
     }
 
     .floating-card {
-        right: -4px;
-        bottom: 5px;
+        right: -3px;
+        bottom: 3px;
     }
+
+    .floating-tag {
+        right: -3px;
+        top: 0;
+    }
+
+    .benefit-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .feature-grid { grid-template-columns: 1fr; }
+
+    .feature-card { min-height: auto; }
+
+    .section-heading h2,
+    .cta-inner h2 { letter-spacing: -1px; }
+
+    .price-card { padding: 24px; }
 
     .footer-inner {
         justify-content: center;
+        flex-direction: column;
         text-align: center;
-    }
-}
-
-/* Accessibility and interaction */
-@media (hover: hover) {
-    .feature-card,
-    .btn,
-    .nav-link {
-        transition-duration: .25s;
-    }
-}
-
-:focus-visible {
-    outline: 2px solid #bd91ff;
-    outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
     }
 }

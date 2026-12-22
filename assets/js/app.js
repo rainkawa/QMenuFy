@@ -7,5 +7,5 @@
         yearElement.textContent = new Date().getFullYear();
     }
 
-    console.info("QMenuFy v0.1.2 initialized.");
+    console.info("QMenuFy v0.2.0 initialized.");
 })();
