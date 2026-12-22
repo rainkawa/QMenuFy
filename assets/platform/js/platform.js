@@ -111,6 +111,13 @@
 
   function importBackupFile(file){
     if(!file)return;
+
+    const MAX_BACKUP_SIZE=5*1024*1024;
+    if(file.size>MAX_BACKUP_SIZE){
+      notify("Backup is too large. Maximum file size is 5 MB.");
+      return;
+    }
+
     const reader=new FileReader();
 
     reader.onload=()=>{
@@ -142,7 +149,18 @@
           Array.isArray(p.features)
         );
 
-        if(!validRestaurants || !validPlans || typeof incoming.settings.name!=="string"){
+        const restaurantIds=incoming.restaurants.map(r=>r.id);
+        const planIds=incoming.plans.map(p=>p.id);
+        const uniqueRestaurantIds=new Set(restaurantIds).size===restaurantIds.length;
+        const uniquePlanIds=new Set(planIds).size===planIds.length;
+
+        if(
+          !validRestaurants ||
+          !validPlans ||
+          !uniqueRestaurantIds ||
+          !uniquePlanIds ||
+          typeof incoming.settings.name!=="string"
+        ){
           notify("Backup data is incomplete or invalid.");
           return;
         }
@@ -203,6 +221,7 @@
         <td>${escapeHTML(new Date(entry.createdAt).toLocaleString())}</td>
         <td><strong>${escapeHTML(entry.action)}</strong></td>
         <td>${escapeHTML(entry.details||"—")}</td>
+        <td><code>${escapeHTML(entry.id||"legacy-event")}</code></td>
         <td>${escapeHTML(entry.restaurantId||"—")}</td>
       </tr>
     `).join("");
@@ -219,6 +238,8 @@
     $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
     $("#breadcrumb").textContent=({overview:"Overview",restaurants:"Restaurants","restaurant-detail":"Restaurant Details",activity:"Activity Log",plans:"Plans & Pricing",settings:"Platform Settings"})[name]||"Overview";
     $("#sidebar").classList.remove("open");
+    $("#mobileToggle").setAttribute("aria-expanded","false");
+    $("#mobileToggle").setAttribute("aria-label","Open menu");
     if(name==="restaurants")renderRestaurants();
     if(name==="restaurant-detail")renderRestaurantDetail();
     if(name==="activity")renderActivityLog();
@@ -331,7 +352,7 @@
 
     const list=state.restaurants
       .filter(r=>
-        [r.name,r.email,r.phone,r.address,r.website,r.menuUrl]
+        [r.name,r.email,r.phone,r.address,r.website,r.menuUrl,r.notes]
           .join(" ").toLowerCase().includes(search) &&
         (filter==="all" || r.status===filter) &&
         (planFilter==="all" || r.plan===planFilter)
@@ -399,6 +420,11 @@
   }
 
   function renderPlans(){
+    if(!state.plans.length){
+      $("#planGrid").innerHTML='<div class="empty plan-empty">No plans configured yet.</div>';
+      return;
+    }
+
     $("#planGrid").innerHTML=state.plans.map((p,i)=>`
       <article class="plan-card ${i===1?"featured":""}">
         <div class="plan-top"><h2>${escapeHTML(p.name)}</h2><span class="plan-tag">${i===1?"POPULAR":"PACKAGE"}</span></div>
@@ -415,7 +441,7 @@
     $("#settingCurrency").value=state.settings.currency||"EUR";
   }
   function renderAll(){
-    renderOverview();renderRestaurants();renderPlans();renderSettings();
+    renderOverview();renderRestaurants();renderPlans();renderSettings();renderActivityLog();
     $("#today").textContent=new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(new Date());
     iconRefresh();
   }
@@ -446,7 +472,30 @@
   function saveRestaurant(event){
     event.preventDefault();
     const name=$("#formName").value.trim();
-    if(!name){notify("Restaurant name is required.");return;}
+    const websiteInput=$("#formWebsite").value.trim();
+    const menuUrlInput=$("#formMenuUrl").value.trim();
+
+    if(!name){
+      notify("Restaurant name is required.");
+      $("#formName").focus();
+      return;
+    }
+
+    const website=validHttpUrl(websiteInput);
+    const menuUrl=validHttpUrl(menuUrlInput);
+
+    if(websiteInput&&!website){
+      notify("Website must be a valid HTTP or HTTPS URL.");
+      $("#formWebsite").focus();
+      return;
+    }
+
+    if(menuUrlInput&&!menuUrl){
+      notify("QR menu URL must be a valid HTTP or HTTPS URL.");
+      $("#formMenuUrl").focus();
+      return;
+    }
+
     const previous=editingId?state.restaurants.find(r=>r.id===editingId):null;
     const record={
       ...previous,
@@ -455,8 +504,8 @@
       email:$("#formEmail").value.trim(),
       phone:$("#formPhone").value.trim(),
       address:$("#formAddress").value.trim(),
-      website:$("#formWebsite").value.trim(),
-      menuUrl:$("#formMenuUrl").value.trim(),
+      website,
+      menuUrl,
       notes:$("#formNotes").value.trim(),
       plan:$("#formPlan").value,
       status:$("#formStatus").value,
@@ -474,14 +523,41 @@
 
   $$(".nav-item").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
   $$("[data-go]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.go)));
-  $("#mobileToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+  $("#mobileToggle").addEventListener("click",()=>{
+    const isOpen=$("#sidebar").classList.toggle("open");
+    $("#mobileToggle").setAttribute("aria-expanded",String(isOpen));
+    $("#mobileToggle").setAttribute("aria-label",isOpen?"Close menu":"Open menu");
+  });
+
+  document.addEventListener("click",event=>{
+    const sidebar=$("#sidebar");
+    const toggle=$("#mobileToggle");
+    if(
+      sidebar.classList.contains("open") &&
+      !sidebar.contains(event.target) &&
+      !toggle.contains(event.target)
+    ){
+      sidebar.classList.remove("open");
+      toggle.setAttribute("aria-expanded","false");
+      toggle.setAttribute("aria-label","Open menu");
+    }
+  });
   $("#addRestaurant").addEventListener("click",()=>openModal());
   $("#closeModal").addEventListener("click",closeModal);
   $("#cancelModal").addEventListener("click",closeModal);
   $("#restaurantForm").addEventListener("submit",saveRestaurant);
   $("#restaurantModal").addEventListener("click",e=>{if(e.target===$("#restaurantModal"))closeModal();});
   document.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&!$("#restaurantModal").hidden)closeModal();
+    if(e.key==="Escape"){
+      if(!$("#restaurantModal").hidden)closeModal();
+
+      const sidebar=$("#sidebar");
+      if(sidebar.classList.contains("open")){
+        sidebar.classList.remove("open");
+        $("#mobileToggle").setAttribute("aria-expanded","false");
+        $("#mobileToggle").setAttribute("aria-label","Open menu");
+      }
+    }
   });
   $("#restaurantSearch").addEventListener("input",renderRestaurants);
   $("#restaurantFilter").addEventListener("change",renderRestaurants);
@@ -518,7 +594,12 @@
     }
     if(del){
       const record=state.restaurants.find(r=>r.id===del.dataset.delete);
-      if(record&&confirm(`Delete "${record.name}" from demo records?`)){
+      if(record&&confirm(
+        `DELETE RESTAURANT?\n\n`+
+        `${record.name}\nID: ${record.id}\n\n`+
+        `This removes the restaurant from the local demo records. `+
+        `Its previous Activity Log entries will remain.\n\nContinue?`
+      )){
         state.restaurants=state.restaurants.filter(r=>r.id!==record.id);
         logActivity("Restaurant deleted",record.name,record.id);
         if(save()){renderAll();notify("Restaurant deleted.");}
@@ -552,7 +633,12 @@
   $("#detailDelete").addEventListener("click",()=>{
     const record=state.restaurants.find(r=>r.id===selectedRestaurantId);
     if(!record)return;
-    if(confirm(`Delete "${record.name}" from demo records?`)){
+    if(confirm(
+      `DELETE RESTAURANT?\n\n`+
+      `${record.name}\nID: ${record.id}\n\n`+
+      `This removes the restaurant from local demo records. `+
+      `Its previous Activity Log entries will remain.\n\nContinue?`
+    )){
       state.restaurants=state.restaurants.filter(r=>r.id!==record.id);
       logActivity("Restaurant deleted",record.name,record.id);
       if(save()){selectedRestaurantId=null;renderAll();showView("restaurants");notify("Restaurant deleted.");}
@@ -564,8 +650,9 @@
     const plan=state.plans.find(p=>p.id===button.dataset.editPlan);if(!plan)return;
     const value=prompt(`Set ${plan.name} one-time price in EUR:`,String(plan.price));
     if(value===null)return;
+    if(!value.trim()){notify("Price cannot be empty.");return;}
     const price=Number(value);
-    if(!Number.isFinite(price)||price<0||price>9999){notify("Enter a valid price.");return;}
+    if(!Number.isFinite(price)||price<0||price>9999){notify("Enter a valid price between 0 and 9999.");return;}
     const previousPrice=plan.price;
     plan.price=price;
     logActivity("Plan price changed",plan.name+": €"+previousPrice+" → €"+price);
@@ -588,7 +675,9 @@
       "Export a JSON backup first if you want to keep your current records.\\n\\n"+
       "This action cannot be undone."
     ))return;
+    const previousActivity=Array.isArray(state.activityLog)?state.activityLog:[];
     state=clone(defaults);
+    state.activityLog=previousActivity;
     logActivity("Demo data reset","Sample restaurants, plans and settings restored.");
     if(save()){renderAll();showView("overview");notify("Demo data restored.");}
   });

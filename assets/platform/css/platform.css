@@ -195,3 +195,71 @@ body.modal-open{overflow:hidden}
   color:#aaa5b4;
 }
 #clearActivityLog:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* v0.5.7 — UX, Validation & Mobile Refinements */
+
+/* Activity Log: distinguish event IDs from restaurant IDs. */
+.activity-table{
+  min-width:900px;
+}
+.activity-table td:nth-child(4),
+.activity-table td:nth-child(5){
+  font-family:monospace;
+  font-size:9px;
+  color:#c4b5fd;
+}
+.activity-table td:nth-child(4) code{
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+
+/* Keep empty states clear and readable. */
+.plan-empty{
+  grid-column:1/-1;
+  min-height:120px;
+  display:grid;
+  place-items:center;
+  border:1px dashed var(--border);
+  border-radius:12px;
+  background:var(--surface);
+}
+
+/* Improve mobile action targets and horizontal tables. */
+@media(max-width:700px){
+  .activity-table{min-width:900px}
+  .action-btn{
+    width:36px;
+    height:36px;
+  }
+  .primary-btn,
+  .secondary-btn,
+  .danger-btn{
+    min-height:42px;
+  }
+  .page-heading{
+    gap:14px;
+  }
+  .page-heading>.primary-btn,
+  .page-heading>.danger-btn,
+  .page-heading>.secondary-btn{
+    width:100%;
+  }
+  .detail-header-actions{
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .detail-header-actions button{
+    min-height:40px;
+  }
+}
+
+/* Clear focus indication for keyboard users. */
+.nav-item:focus-visible,
+.action-btn:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible,
+.danger-btn:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
