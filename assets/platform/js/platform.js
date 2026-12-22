@@ -67,6 +67,43 @@
     notify("JSON backup downloaded.");
   }
 
+
+  function exportRestaurantsCSV(){
+    const search=$("#restaurantSearch").value.trim().toLowerCase();
+    const filter=$("#restaurantFilter").value;
+    const planFilter=$("#restaurantPlanFilter").value;
+    const sort=$("#restaurantSort").value;
+
+    const list=state.restaurants.filter(r=>
+      [r.name,r.email,r.phone,r.address,r.website,r.menuUrl,r.notes]
+        .join(" ").toLowerCase().includes(search) &&
+      (filter==="all" || r.status===filter) &&
+      (planFilter==="all" || r.plan===planFilter)
+    ).sort((a,b)=>{
+      if(sort==="name-asc")return (a.name||"").localeCompare(b.name||"");
+      if(sort==="name-desc")return (b.name||"").localeCompare(a.name||"");
+      if(sort==="oldest")return String(a.createdAt||"").localeCompare(String(b.createdAt||""));
+      if(sort==="status")return String(a.status||"").localeCompare(String(b.status||"")) || (a.name||"").localeCompare(b.name||"");
+      return String(b.createdAt||"").localeCompare(String(a.createdAt||""));
+    });
+
+    const headers=["ID","Restaurant","Email","Phone","Address","Website","QR Menu URL","Plan","Status","Created At","Updated At","Internal Note"];
+    const fields=["id","name","email","phone","address","website","menuUrl","plan","status","createdAt","updatedAt","notes"];
+    const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+    const rows=list.map(r=>fields.map(key=>quote(r[key])).join(","));
+    const csv="\uFEFF"+[headers.map(quote).join(","),...rows].join("\r\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="qmenufy-restaurants-"+new Date().toISOString().slice(0,10)+".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    notify("CSV exported: "+list.length+" restaurant records.");
+  }
+
   function importBackupFile(file){
     if(!file)return;
     const reader=new FileReader();
@@ -249,13 +286,15 @@
   function renderRestaurants(){
     const search=$("#restaurantSearch").value.trim().toLowerCase();
     const filter=$("#restaurantFilter").value;
+    const planFilter=$("#restaurantPlanFilter").value;
     const sort=$("#restaurantSort").value;
 
     const list=state.restaurants
       .filter(r=>
         [r.name,r.email,r.phone,r.address,r.website,r.menuUrl]
           .join(" ").toLowerCase().includes(search) &&
-        (filter==="all" || r.status===filter)
+        (filter==="all" || r.status===filter) &&
+        (planFilter==="all" || r.plan===planFilter)
       )
       .sort((a,b)=>{
         if(sort==="name-asc")
@@ -301,6 +340,9 @@
     set("#detailPhone",r.phone);
     set("#detailAddress",r.address);
     set("#detailWebsite",r.website);
+    set("#detailMenuUrl",r.menuUrl);
+    set("#detailUpdated",r.updatedAt ? new Date(r.updatedAt).toLocaleString() : "Not recorded");
+    set("#detailNotes",r.notes);
     set("#detailPlan",r.plan);
     set("#detailStatusText",r.status==="active"?"Active":"Inactive");
     set("#detailCreated",r.createdAt||"Not recorded");
@@ -345,6 +387,8 @@
     $("#formPhone").value=record?.phone||"";
     $("#formAddress").value=record?.address||"";
     $("#formWebsite").value=record?.website||"";
+    $("#formMenuUrl").value=record?.menuUrl||"";
+    $("#formNotes").value=record?.notes||"";
     $("#formPlan").value=record?.plan||"Standard";
     $("#formStatus").value=record?.status||"active";
     $("#restaurantModal").hidden=false;
@@ -372,9 +416,12 @@
       phone:$("#formPhone").value.trim(),
       address:$("#formAddress").value.trim(),
       website:$("#formWebsite").value.trim(),
+      menuUrl:$("#formMenuUrl").value.trim(),
+      notes:$("#formNotes").value.trim(),
       plan:$("#formPlan").value,
       status:$("#formStatus").value,
-      createdAt:previous?.createdAt||new Date().toISOString().slice(0,10)
+      createdAt:previous?.createdAt||new Date().toISOString().slice(0,10),
+      updatedAt:new Date().toISOString()
     };
     if(editingId){
       const index=state.restaurants.findIndex(r=>r.id===editingId);
@@ -397,7 +444,17 @@
   });
   $("#restaurantSearch").addEventListener("input",renderRestaurants);
   $("#restaurantFilter").addEventListener("change",renderRestaurants);
+  $("#restaurantPlanFilter").addEventListener("change",renderRestaurants);
   $("#restaurantSort").addEventListener("change",renderRestaurants);
+
+  $("#exportRestaurantsCSV").addEventListener("click",exportRestaurantsCSV);
+  $("#exportBackup").addEventListener("click",exportBackup);
+  $("#importBackupButton").addEventListener("click",()=>$("#importBackupFile").click());
+  $("#importBackupFile").addEventListener("change",event=>{
+    const file=event.target.files?.[0];
+    if(file)importBackupFile(file);
+    event.target.value="";
+  });
 
   $("#restaurantTable").addEventListener("click",e=>{
     const open=e.target.closest("[data-open]");
@@ -411,7 +468,11 @@
     }
     if(toggle){
       const record=state.restaurants.find(r=>r.id===toggle.dataset.toggle);
-      if(record){record.status=record.status==="active"?"inactive":"active";if(save()){renderAll();notify("Restaurant status updated.");}}
+      if(record){
+        record.status=record.status==="active"?"inactive":"active";
+        record.updatedAt=new Date().toISOString();
+        if(save()){renderAll();notify("Restaurant status updated.");}
+      }
     }
     if(del){
       const record=state.restaurants.find(r=>r.id===del.dataset.delete);
@@ -433,6 +494,7 @@
     const record=state.restaurants.find(r=>r.id===selectedRestaurantId);
     if(!record)return;
     record.status=record.status==="active"?"inactive":"active";
+    record.updatedAt=new Date().toISOString();
     if(save()){renderAll();renderRestaurantDetail();notify("Restaurant status updated.");}
   });
 
