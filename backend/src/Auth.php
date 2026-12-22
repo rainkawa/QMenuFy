@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace QMenuFy;
 
-use PDO;
-
 final class Auth
 {
     public static function startSession(): void
@@ -66,15 +64,15 @@ final class Auth
         }
     }
 
-    public static function isLoginRateLimited(
-        string $email
+    public static function isRateLimited(
+        string $action,
+        string $identifier,
+        int $limit = 5
     ): bool {
-        $db = Database::connection();
-
-        $statement = $db->prepare(
+        $statement = Database::connection()->prepare(
             "SELECT COUNT(*)
              FROM auth_attempts
-             WHERE action = 'login'
+             WHERE action = :action
                AND succeeded = 0
                AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
                AND (
@@ -84,26 +82,35 @@ final class Auth
         );
 
         $statement->execute([
-            'identifier' => hash('sha256', strtolower(trim($email))),
+            'action' => $action,
+            'identifier' => hash(
+                'sha256',
+                strtolower(trim($identifier))
+            ),
             'ip' => self::ipHash(),
         ]);
 
-        return (int) $statement->fetchColumn() >= 5;
+        return (int) $statement->fetchColumn() >= $limit;
     }
 
-    public static function recordLoginAttempt(
-        string $email,
+    public static function recordAttempt(
+        string $action,
+        string $identifier,
         bool $succeeded
     ): void {
         $statement = Database::connection()->prepare(
             "INSERT INTO auth_attempts
                 (action, identifier_hash, ip_hash, succeeded)
              VALUES
-                ('login', :identifier, :ip, :succeeded)"
+                (:action, :identifier, :ip, :succeeded)"
         );
 
         $statement->execute([
-            'identifier' => hash('sha256', strtolower(trim($email))),
+            'action' => $action,
+            'identifier' => hash(
+                'sha256',
+                strtolower(trim($identifier))
+            ),
             'ip' => self::ipHash(),
             'succeeded' => $succeeded ? 1 : 0,
         ]);

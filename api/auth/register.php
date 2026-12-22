@@ -33,9 +33,19 @@ if (
 if (
     !is_string($password)
     || strlen($password) < 12
-    || strlen($password) > 200
+    || strlen($password) > 72
 ) {
-    Response::error('Password must be between 12 and 200 bytes.', 422);
+    Response::error(
+        'Password must be between 12 and 72 bytes.',
+        422
+    );
+}
+
+if (Auth::isRateLimited('register', $email)) {
+    Response::error(
+        'Too many registration attempts. Try again in 15 minutes.',
+        429
+    );
 }
 
 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -55,13 +65,20 @@ try {
         'email' => $email,
         'password_hash' => $passwordHash,
     ]);
-} catch (PDOException $exception) {
+} catch (\PDOException $exception) {
     if ($exception->getCode() === '23000') {
-        Response::error('An account with this email already exists.', 409);
+        Auth::recordAttempt('register', $email, false);
+
+        Response::error(
+            'An account with this email already exists.',
+            409
+        );
     }
 
     throw $exception;
 }
+
+Auth::recordAttempt('register', $email, true);
 
 Response::success([
     'message' => 'Account created. You can now log in.',

@@ -23,12 +23,12 @@ if (
     || !filter_var($email, FILTER_VALIDATE_EMAIL)
     || !is_string($password)
     || $password === ''
-    || strlen($password) > 200
+    || strlen($password) > 72
 ) {
     Response::error('Invalid email or password.', 401);
 }
 
-if (Auth::isLoginRateLimited($email)) {
+if (Auth::isRateLimited('login', $email)) {
     Response::error(
         'Too many login attempts. Try again in 15 minutes.',
         429
@@ -49,7 +49,7 @@ $valid = is_array($user)
     && $user['status'] === 'active'
     && password_verify($password, $user['password_hash']);
 
-Auth::recordLoginAttempt($email, $valid);
+Auth::recordAttempt('login', $email, $valid);
 
 if (!$valid) {
     Response::error('Invalid email or password.', 401);
@@ -60,7 +60,9 @@ $userId = (int) $user['id'];
 Auth::establishSession($userId);
 
 $update = Database::connection()->prepare(
-    "UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = :id"
+    "UPDATE users
+     SET last_login_at = UTC_TIMESTAMP()
+     WHERE id = :id"
 );
 
 $update->execute(['id' => $userId]);
