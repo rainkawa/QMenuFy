@@ -387,6 +387,41 @@
         refreshIcons();
     }
 
+    function updateProductImagePreview() {
+        const input = $("#productImage");
+        const preview = $("#productImagePreview");
+        const image = $("#productImagePreviewImg");
+        const status = $("#productImagePreviewStatus");
+        const raw = input.value.trim();
+        const url = safeImageUrl(raw);
+
+        if (!raw) {
+            preview.hidden = true;
+            image.removeAttribute("src");
+            return;
+        }
+
+        preview.hidden = false;
+        image.hidden = true;
+        image.onload = () => {
+            image.hidden = false;
+            status.textContent = "Image preview ready.";
+        };
+        image.onerror = () => {
+            image.hidden = true;
+            status.textContent = "Image could not be loaded. Check the URL.";
+        };
+
+        if (!url) {
+            image.removeAttribute("src");
+            status.textContent = "Enter a valid HTTP or HTTPS image URL.";
+            return;
+        }
+
+        status.textContent = "Loading image preview...";
+        image.src = url;
+    }
+
     function openProductModal(product = null) {
         if (!data.categories.length) {
             showView("categories");
@@ -409,6 +444,7 @@
         $("#productCategory").value = product?.category || data.categories[0].id;
         $("#productPrice").value = product?.price ?? "";
         $("#productImage").value = product?.image || "";
+        updateProductImagePreview();
         $("#productAvailable").checked = product ? Boolean(product.active) : true;
         $("#productModal").hidden = false;
         document.body.style.overflow = "hidden";
@@ -602,6 +638,7 @@
         });
 
         $("#productForm").addEventListener("submit", saveProduct);
+        $("#productImage").addEventListener("input", updateProductImagePreview);
         $("#closeModal").addEventListener("click", closeProductModal);
         $("#cancelModal").addEventListener("click", closeProductModal);
 

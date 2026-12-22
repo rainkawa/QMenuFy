@@ -336,3 +336,33 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
         width: 100%;
     }
 }
+
+
+/* v0.6.1 — Product image preview */
+.image-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px;
+    margin-top: 9px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,.025);
+}
+.image-preview[hidden] {
+    display: none;
+}
+.image-preview img {
+    width: 76px;
+    height: 64px;
+    flex: 0 0 76px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #0e0d14;
+}
+.image-preview span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}

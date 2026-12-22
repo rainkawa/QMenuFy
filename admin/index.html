@@ -262,7 +262,14 @@
                         <label>🇩🇪 German<textarea id="productDescriptionDe" rows="2" maxlength="180" placeholder="Beschreibung"></textarea></label>
                     </div>
                 </div>
-                <label class="form-field full-field"><span>Image URL</span><input id="productImage" type="url" placeholder="https://example.com/image.jpg"></label>
+                <div class="form-field full-field">
+                    <label for="productImage">Image URL</label>
+                    <input id="productImage" type="url" placeholder="https://example.com/image.jpg">
+                    <div id="productImagePreview" class="image-preview" hidden>
+                        <img id="productImagePreviewImg" alt="Product image preview" hidden>
+                        <span id="productImagePreviewStatus" role="status"></span>
+                    </div>
+                </div>
                 <label class="availability-field full-field"><input id="productAvailable" type="checkbox" checked><span><strong>Available on menu</strong><small>Customers can see this item on your public menu.</small></span></label>
             </div>
             <div class="modal-footer"><button class="secondary-button" id="cancelModal" type="button">Cancel</button><button class="primary-button" type="submit"><i data-lucide="check"></i> Save item</button></div>

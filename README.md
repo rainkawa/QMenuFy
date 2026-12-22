@@ -6,9 +6,17 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.6.0 — Interactive Frontend
+v0.6.1 — Product Image Preview
 
 ## Version History
+
+### v0.6.1 — Product Image Preview
+- Added live product image previews in the restaurant admin panel.
+- Added HTTP/HTTPS image URL feedback.
+- Added image loading and error states.
+- Preserved the existing product data structure.
+
+
 
 ### v0.6.0 — Interactive Frontend
 - Added public menu search.
