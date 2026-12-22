@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.2.1 — Icon System & Pricing Clarity
+v0.2.2 — UI Alignment & Navigation Fixes
 
 ## Version History
 
@@ -36,6 +36,12 @@ v0.2.1 — Icon System & Pricing Clarity
 - Standard and Professional pricing cards.
 - Final call-to-action section.
 - Responsive layouts.
+
+### v0.2.2 — UI Alignment & Navigation Fixes
+- Fixed benefit icon alignment inside icon containers.
+- Restored sticky header behavior while scrolling.
+- Made the full mobile navigation row clickable.
+- Improved mobile navigation spacing and touch targets.
 
 ### v0.2.1 — Icon System & Pricing Clarity
 - Integrated Lucide SVG icon library.
@@ -82,6 +88,7 @@ Open:
 - v0.1.2 — Main Design Refinement
 - v0.2 — Landing Page
 - v0.2.1 — Icon System & Pricing Clarity
+- v0.2.2 — UI Alignment & Navigation Fixes
 - v0.3 — Public Restaurant Menu
 - v0.4 — Restaurant Admin Frontend
 - v0.5 — Main Admin Frontend

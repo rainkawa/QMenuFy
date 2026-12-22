@@ -215,3 +215,33 @@
         text-align: center;
     }
 }
+
+
+/* v0.2.2 MOBILE MENU FULL-ROW TARGET */
+
+@media (max-width: 760px) {
+    .main-nav {
+        align-items: stretch;
+        gap: 4px;
+        padding: 14px 16px 18px;
+    }
+
+    .main-nav .nav-link {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 9px;
+        box-sizing: border-box;
+        transition:
+            color .2s ease,
+            background .2s ease;
+    }
+
+    .main-nav .nav-link:hover,
+    .main-nav .nav-link:focus-visible,
+    .main-nav .nav-link.active {
+        background: rgba(153, 105, 226, .12);
+    }
+}

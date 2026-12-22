@@ -52,7 +52,7 @@ img {
 
 .app-shell {
     min-height: 100vh;
-    overflow: hidden;
+    overflow: clip;
 }
 
 section {

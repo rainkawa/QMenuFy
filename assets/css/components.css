@@ -988,3 +988,25 @@
     color: #c29aff;
 }
 
+
+
+/* v0.2.2 BENEFIT ICON ALIGNMENT */
+
+.benefit-item > .benefit-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    line-height: 1;
+}
+
+.benefit-item > .benefit-icon svg,
+.benefit-item > .benefit-icon [data-lucide] {
+    display: block;
+    width: 21px;
+    height: 21px;
+    margin: 0;
+    flex: none;
+}
