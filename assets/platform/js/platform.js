@@ -40,6 +40,97 @@
   function escapeHTML(value){
     return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   }
+  function validHttpUrl(value){
+    if(!value)return "";
+    try{
+      const url=new URL(value);
+      return url.protocol==="http:"||url.protocol==="https:"?url.href:"";
+    }catch{return "";}
+  }
+
+  function exportBackup(){
+    const payload={
+      app:"QMenuFy",
+      formatVersion:1,
+      exportedAt:new Date().toISOString(),
+      data:state
+    };
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="qmenufy-backup-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    notify("JSON backup downloaded.");
+  }
+
+  function importBackupFile(file){
+    if(!file)return;
+    const reader=new FileReader();
+
+    reader.onload=()=>{
+      try{
+        const payload=JSON.parse(String(reader.result||""));
+        const incoming=payload?.data;
+        const valid=incoming &&
+          Array.isArray(incoming.restaurants) &&
+          Array.isArray(incoming.plans) &&
+          incoming.settings &&
+          typeof incoming.settings==="object";
+
+        if(payload?.app!=="QMenuFy" || payload?.formatVersion!==1 || !valid){
+          notify("Invalid QMenuFy backup file.");
+          return;
+        }
+
+        const validRestaurants=incoming.restaurants.every(r=>
+          r && typeof r==="object" &&
+          typeof r.id==="string" &&
+          typeof r.name==="string"
+        );
+
+        const validPlans=incoming.plans.every(p=>
+          p && typeof p==="object" &&
+          typeof p.id==="string" &&
+          typeof p.name==="string" &&
+          Number.isFinite(Number(p.price)) &&
+          Array.isArray(p.features)
+        );
+
+        if(!validRestaurants || !validPlans || typeof incoming.settings.name!=="string"){
+          notify("Backup data is incomplete or invalid.");
+          return;
+        }
+
+        if(!confirm("Import this backup? Current demo data will be replaced."))return;
+
+        state={
+          restaurants:incoming.restaurants.map(r=>({
+            ...r,
+            menuUrl:typeof r.menuUrl==="string"?r.menuUrl:""
+          })),
+          plans:incoming.plans,
+          settings:{...incoming.settings}
+        };
+
+        if(save()){
+          selectedRestaurantId=null;
+          renderAll();
+          showView("overview");
+          notify("Backup imported successfully.");
+        }
+      }catch{
+        notify("Could not read this JSON backup.");
+      }
+    };
+
+    reader.onerror=()=>notify("Could not read the selected file.");
+    reader.readAsText(file);
+  }
+
   function iconRefresh(){if(window.lucide)window.lucide.createIcons();}
   function notify(message){
     const toast=$("#toast");toast.textContent=message;toast.classList.add("show");

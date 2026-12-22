@@ -105,7 +105,19 @@
         </div>
         <div class="toolbar panel">
           <label class="search"><i data-lucide="search"></i><input id="restaurantSearch" type="search" placeholder="Search restaurants..."></label>
-          <select id="restaurantFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+          <select id="restaurantFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+          <select id="restaurantSort" aria-label="Sort restaurants">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name-asc">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="status">Status</option>
+          </select>
+          <div class="backup-actions">
+            <button class="secondary-btn" id="exportBackup" type="button"><i data-lucide="download"></i> Export JSON</button>
+            <button class="secondary-btn" id="importBackupButton" type="button"><i data-lucide="upload"></i> Import JSON</button>
+            <input id="importBackupFile" type="file" accept=".json,application/json" hidden>
+          </div>
         </div>
         <section class="panel">
           <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>CONTACT</th><th>PLAN</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="restaurantTable"></tbody></table></div>
@@ -146,6 +158,7 @@
               <div><span>Phone number</span><strong id="detailPhone">—</strong></div>
               <div><span>Address</span><strong id="detailAddress">—</strong></div>
               <div><span>Website</span><strong id="detailWebsite">—</strong></div>
+              <div><span>QR menu URL</span><strong id="detailMenuUrl">—</strong></div>
             </div>
           </section>
           <section class="panel">
@@ -199,6 +212,7 @@
     <label>Phone number<input id="formPhone" type="tel" maxlength="30" placeholder="+383 ..."></label>
     <label>Business address<input id="formAddress" maxlength="160" placeholder="Street, city"></label>
     <label>Website<input id="formWebsite" type="url" maxlength="200" placeholder="https://example.com"></label>
+    <label>QR menu URL<input id="formMenuUrl" type="url" maxlength="500" placeholder="https://example.com/restaurant-menu"></label>
     <label>Plan<select id="formPlan"><option value="Standard">Standard</option><option value="Professional">Professional</option></select></label>
     <label>Status<select id="formStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
     <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit"><i data-lucide="save"></i> Save restaurant</button></div>
