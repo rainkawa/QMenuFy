@@ -1,0 +1,869 @@
+(() => {
+    "use strict";
+
+    const API = "../api";
+    const state = {
+        user: null,
+        csrf: "",
+        restaurants: [],
+        restaurant: null,
+        categories: [],
+        products: [],
+        busy: false
+    };
+
+    const $ = (selector, parent = document) => parent.querySelector(selector);
+    const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
+
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    const localeNames = {
+        sq: "Albanian",
+        en: "English",
+        tr: "Turkish",
+        de: "German"
+    };
+
+    function toast(message) {
+        const element = $("#toast");
+        if (!element) return;
+        element.textContent = message;
+        element.classList.add("show");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => element.classList.remove("show"), 3500);
+    }
+
+    async function request(path, options = {}) {
+        const headers = {
+            "Accept": "application/json",
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...(options.csrf && state.csrf ? { "X-CSRF-Token": state.csrf } : {}),
+            ...(options.headers || {})
+        };
+
+        const response = await fetch(`${API}${path}`, {
+            method: options.method || "GET",
+            credentials: "same-origin",
+            headers,
+            body: options.body ? JSON.stringify(options.body) : undefined
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error(`Server returned an invalid response (${response.status}).`);
+        }
+
+        if (!response.ok || result.success !== true) {
+            if (response.status === 401) {
+                showLogin("Your session has expired. Please sign in again.");
+            }
+
+            throw new Error(result.error?.message || `Request failed (${response.status}).`);
+        }
+
+        return result.data || {};
+    }
+
+    function injectStyles() {
+        if ($("#qmfApiStyles")) return;
+
+        const style = document.createElement("style");
+        style.id = "qmfApiStyles";
+        style.textContent = `
+            .qmf-login-backdrop {
+                position:fixed; inset:0; z-index:10000; display:grid;
+                place-items:center; padding:20px; background:rgba(8,7,13,.96);
+                backdrop-filter:blur(14px);
+            }
+            .qmf-login-card {
+                width:min(100%,420px); padding:30px; border:1px solid rgba(255,255,255,.1);
+                border-radius:20px; background:#15121e; color:#fff;
+                box-shadow:0 25px 90px rgba(0,0,0,.5);
+            }
+            .qmf-login-card h2 { margin:0 0 8px; font-size:25px; }
+            .qmf-login-card p { color:#aaa; line-height:1.5; margin:0 0 22px; }
+            .qmf-login-card label { display:block; margin:14px 0 7px; color:#ccc; font-size:13px; }
+            .qmf-login-card input {
+                width:100%; min-height:46px; padding:11px 13px; border-radius:10px;
+                border:1px solid rgba(255,255,255,.14); background:#0d0b13; color:#fff;
+                box-sizing:border-box;
+            }
+            .qmf-login-card button {
+                width:100%; min-height:46px; margin-top:20px; border:0; border-radius:10px;
+                background:#8b5cf6; color:white; font-weight:700; cursor:pointer;
+            }
+            .qmf-login-error { min-height:20px; margin-top:12px; color:#fb7185; font-size:13px; }
+            .qmf-login-brand { color:#a78bfa; font-weight:800; margin-bottom:24px; letter-spacing:.4px; }
+            .qmf-restaurant-select {
+                max-width:190px; min-width:110px; padding:8px; border-radius:8px;
+                border:1px solid rgba(255,255,255,.15); background:#17131f; color:inherit;
+            }
+            .qmf-account-button {
+                border:0; background:transparent; color:inherit; cursor:pointer;
+                padding:8px; border-radius:8px; font:inherit;
+            }
+            .qmf-loading { opacity:.6; pointer-events:none; }
+            .qmf-api-note {
+                margin:12px 0; padding:12px 14px; border-radius:10px;
+                background:rgba(139,92,246,.1); color:#c4b5fd; font-size:13px;
+            }
+            @media(max-width:600px) {
+                .qmf-login-card { padding:23px; }
+                .qmf-restaurant-select { max-width:130px; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function showLogin(message = "") {
+        let backdrop = $("#qmfLogin");
+        if (!backdrop) {
+            backdrop = document.createElement("div");
+            backdrop.id = "qmfLogin";
+            backdrop.className = "qmf-login-backdrop";
+            backdrop.innerHTML = `
+                <form class="qmf-login-card" id="qmfLoginForm">
+                    <div class="qmf-login-brand">QMenuFy</div>
+                    <h2>Restaurant panel</h2>
+                    <p>Sign in to manage your restaurant menu.</p>
+                    <label for="qmfEmail">Email address</label>
+                    <input id="qmfEmail" type="email" autocomplete="username"
+                        placeholder="you@example.com" required maxlength="190">
+                    <label for="qmfPassword">Password</label>
+                    <input id="qmfPassword" type="password" autocomplete="current-password"
+                        placeholder="Your password" required maxlength="72">
+                    <div class="qmf-login-error" id="qmfLoginError" role="alert"></div>
+                    <button type="submit" id="qmfLoginSubmit">Sign in</button>
+                </form>
+            `;
+            document.body.appendChild(backdrop);
+
+            $("#qmfLoginForm").addEventListener("submit", async event => {
+                event.preventDefault();
+                const button = $("#qmfLoginSubmit");
+                const error = $("#qmfLoginError");
+                button.disabled = true;
+                button.textContent = "Signing in...";
+                error.textContent = "";
+
+                try {
+                    const email = $("#qmfEmail").value.trim();
+                    const password = $("#qmfPassword").value;
+
+                    await request("/auth/login.php", {
+                        method: "POST",
+                        csrf: true,
+                        body: { email, password }
+                    });
+
+                    backdrop.remove();
+                    await initializeAuthenticatedPanel();
+                } catch (exception) {
+                    error.textContent = exception.message;
+                } finally {
+                    button.disabled = false;
+                    button.textContent = "Sign in";
+                }
+            });
+        }
+
+        $("#qmfLoginError").textContent = message;
+        backdrop.hidden = false;
+    }
+
+    function hideLogin() {
+        const backdrop = $("#qmfLogin");
+        if (backdrop) backdrop.hidden = true;
+    }
+
+    async function initializeSession() {
+        await request("/auth/csrf.php").then(data => {
+            state.csrf = data.csrf_token || "";
+        });
+
+        try {
+            const data = await request("/auth/me.php");
+            state.user = data.user;
+            state.csrf = data.csrf_token || state.csrf;
+            return true;
+        } catch (error) {
+            if (error.message.includes("Authentication required")) return false;
+            throw error;
+        }
+    }
+
+    async function loadRestaurants() {
+        const data = await request("/restaurants/");
+        state.restaurants = data.restaurants || [];
+
+        const available = state.restaurants.filter(item => item.status === "active");
+
+        if (!available.length) {
+            state.restaurant = null;
+            state.categories = [];
+            state.products = [];
+            renderAll();
+            toast("No active restaurant is assigned to this account.");
+            return;
+        }
+
+        const previousId = state.restaurant?.id;
+        state.restaurant = available.find(item => Number(item.id) === Number(previousId))
+            || available[0];
+
+        await loadRestaurantData();
+        renderRestaurantSwitcher();
+    }
+
+    async function loadRestaurantData() {
+        if (!state.restaurant) return;
+
+        const id = Number(state.restaurant.id);
+
+        const [restaurantData, categoryData, productData] = await Promise.all([
+            request(`/restaurants/item.php?id=${id}`),
+            request(`/categories/?restaurant_id=${id}`),
+            request(`/products/?restaurant_id=${id}`)
+        ]);
+
+        state.restaurant = restaurantData.restaurant;
+        state.categories = categoryData.categories || [];
+        state.products = productData.products || [];
+
+        renderAll();
+        renderRestaurantSwitcher();
+    }
+
+    function mapProduct(product) {
+        return {
+            id: String(product.id),
+            name: product.name,
+            category: String(product.category_id),
+            price: Number(product.price),
+            description: product.translations || {
+                sq: product.description || "",
+                en: "",
+                tr: "",
+                de: ""
+            },
+            image: product.image_url || "",
+            active: Boolean(product.is_available),
+            createdAt: Date.parse(product.created_at || "") || 0
+        };
+    }
+
+    function categoryName(id) {
+        return state.categories.find(item => String(item.id) === String(id))?.name
+            || "Uncategorized";
+    }
+
+    function renderStats() {
+        const active = state.products.filter(item => item.is_available).length;
+        $("#statProducts").textContent = state.products.length;
+        $("#statCategories").textContent = state.categories.length;
+        $("#statActive").textContent = active;
+        $("#statInactive").textContent = state.products.length - active;
+        $("#navProductCount").textContent = state.products.length;
+    }
+
+    function renderCategoryOptions() {
+        const options = state.categories.map(category =>
+            `<option value="${category.id}">${escapeHTML(category.name)}</option>`
+        ).join("");
+
+        $("#productCategory").innerHTML = options || '<option value="">Create a category first</option>';
+
+        const filter = $("#categoryFilter");
+        const current = filter.value;
+        filter.innerHTML = '<option value="all">All categories</option>' + options;
+        if ([...filter.options].some(option => option.value === current)) {
+            filter.value = current;
+        }
+    }
+
+    function productThumb(product) {
+        const image = safeImage(product.image_url);
+        return `<div class="product-thumb">${image
+            ? `<img src="${escapeHTML(image)}" alt="" loading="lazy">`
+            : '<span>🍽️</span>'}</div>`;
+    }
+
+    function safeImage(value) {
+        try {
+            const url = new URL(value);
+            return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+        } catch {
+            return "";
+        }
+    }
+
+    function renderProducts() {
+        const search = $("#productSearch").value.trim().toLowerCase();
+        const category = $("#categoryFilter").value;
+        const status = $("#statusFilter").value;
+
+        const filtered = state.products.filter(product => {
+            const matchesSearch = `${product.name} ${product.description || ""} ${JSON.stringify(product.translations || {})}`
+                .toLowerCase().includes(search);
+            const matchesCategory = category === "all" || String(product.category_id) === category;
+            const matchesStatus = status === "all"
+                || (status === "active" ? Boolean(product.is_available) : !product.is_available);
+            return matchesSearch && matchesCategory && matchesStatus;
+        });
+
+        $("#productResultCount").textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+        $("#productsEmpty").hidden = filtered.length !== 0;
+
+        $("#productsTable").innerHTML = filtered.map(product => `
+            <tr>
+                <td><div class="table-product">
+                    ${productThumb(product)}
+                    <div><strong>${escapeHTML(product.name)}</strong>
+                    <small>${escapeHTML(product.description || "No description")}</small></div>
+                </div></td>
+                <td>${escapeHTML(categoryName(product.category_id))}</td>
+                <td><strong>${new Intl.NumberFormat("en-IE", {
+                    style: "currency", currency: "EUR"
+                }).format(Number(product.price) || 0)}</strong></td>
+                <td><span class="status-pill ${product.is_available ? "active" : "inactive"}">
+                    ${product.is_available ? "Active" : "Unavailable"}
+                </span></td>
+                <td><div class="row-actions">
+                    <button class="row-action" data-edit-product="${product.id}" title="Edit item"><i data-lucide="pencil"></i></button>
+                    <button class="row-action" data-duplicate-product="${product.id}" title="Duplicate item"><i data-lucide="copy"></i></button>
+                    <button class="row-action" data-toggle-product="${product.id}" title="Toggle availability"><i data-lucide="${product.is_available ? "eye-off" : "eye"}"></i></button>
+                    <button class="row-action delete" data-delete-product="${product.id}" title="Delete item"><i data-lucide="trash-2"></i></button>
+                </div></td>
+            </tr>
+        `).join("");
+
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderRecent() {
+        const recent = [...state.products]
+            .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+            .slice(0, 4);
+
+        $("#recentProducts").innerHTML = recent.length ? recent.map(product => `
+            <div class="recent-row">
+                ${productThumb(product)}
+                <div class="recent-meta">
+                    <strong>${escapeHTML(product.name)}</strong>
+                    <span>${escapeHTML(categoryName(product.category_id))}</span>
+                </div>
+                <span class="recent-price">${Number(product.price).toFixed(2)} €</span>
+            </div>
+        `).join("") : '<div class="empty-state"><strong>No items yet</strong><p>Add your first menu item.</p></div>';
+    }
+
+    function renderCategories() {
+        $("#categoryGrid").innerHTML = state.categories.length
+            ? state.categories.map(category => {
+                const count = state.products.filter(product =>
+                    Number(product.category_id) === Number(category.id)).length;
+                return `
+                    <article class="category-card">
+                        <div class="category-card-top">
+                            <span class="category-symbol"><i data-lucide="folder"></i></span>
+                            <span class="nav-count">${count} ${count === 1 ? "item" : "items"}</span>
+                        </div>
+                        <h3>${escapeHTML(category.name)}</h3>
+                        <p>Menu category</p>
+                        <div class="category-card-actions">
+                            <button type="button" data-edit-category="${category.id}">
+                                <i data-lucide="pencil"></i> Rename
+                            </button>
+                            <button type="button" data-delete-category="${category.id}">
+                                <i data-lucide="trash-2"></i> Delete
+                            </button>
+                        </div>
+                    </article>`;
+            }).join("")
+            : '<div class="panel empty-state"><strong>No categories yet</strong><p>Create your first category.</p></div>';
+
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderSettings() {
+        const restaurant = state.restaurant || {};
+        $("#settingName").value = restaurant.name || "";
+        $("#settingPhone").value = restaurant.phone || "";
+        $("#settingDescription").value = restaurant.description || "";
+        $("#settingAddress").value = restaurant.address || "";
+        $("#settingWebsite").value = restaurant.website || "";
+        $("#sidebarRestaurantName").textContent = restaurant.name || "Your Restaurant";
+        $(".restaurant-avatar").textContent = (restaurant.name || "R").trim().charAt(0).toUpperCase();
+    }
+
+    function renderRestaurantSwitcher() {
+        const holder = $(".restaurant-switch");
+        if (!holder) return;
+
+        if (state.restaurants.length <= 1) {
+            holder.innerHTML = `
+                <div class="restaurant-avatar">${escapeHTML((state.restaurant?.name || "R").charAt(0))}</div>
+                <div class="restaurant-info">
+                    <strong>${escapeHTML(state.restaurant?.name || "No restaurant")}</strong>
+                    <span>${escapeHTML(state.user?.email || "Restaurant account")}</span>
+                </div>`;
+        } else {
+            holder.innerHTML = `
+                <div class="restaurant-avatar">R</div>
+                <div class="restaurant-info">
+                    <strong>Choose restaurant</strong>
+                    <select class="qmf-restaurant-select" id="qmfRestaurantSelect">
+                        ${state.restaurants.filter(item => item.status === "active").map(item =>
+                            `<option value="${item.id}" ${Number(item.id) === Number(state.restaurant?.id) ? "selected" : ""}>
+                                ${escapeHTML(item.name)}
+                            </option>`
+                        ).join("")}
+                    </select>
+                </div>`;
+            $("#qmfRestaurantSelect").addEventListener("change", async event => {
+                try {
+                    state.restaurant = state.restaurants.find(item =>
+                        Number(item.id) === Number(event.target.value));
+                    await loadRestaurantData();
+                } catch (error) {
+                    toast(error.message);
+                }
+            });
+        }
+
+        const account = $(".account-row");
+        if (account) {
+            account.innerHTML = `
+                <div class="account-avatar">${escapeHTML((state.user?.name || "U").charAt(0).toUpperCase())}</div>
+                <div><strong>${escapeHTML(state.user?.name || "User")}</strong>
+                <span>${escapeHTML(state.user?.email || "")}</span></div>
+                <button type="button" class="qmf-account-button" id="qmfLogout">Sign out</button>`;
+            $("#qmfLogout").addEventListener("click", logout);
+        }
+
+        const status = $(".demo-status");
+        if (status) {
+            status.innerHTML = "<span></span> CONNECTED";
+            status.title = "Connected to QMenuFy API";
+        }
+
+        const notice = $(".notice-banner");
+        if (notice) {
+            notice.innerHTML = `
+                <span class="notice-icon"><i data-lucide="cloud-check"></i></span>
+                <div><strong>Live database connection</strong>
+                <p>Your menu changes are synchronized with the QMenuFy backend.</p></div>`;
+        }
+
+        const publicLink = $(".sidebar-public-link");
+        if (publicLink && state.restaurant?.slug) {
+            publicLink.href = `../${encodeURIComponent(state.restaurant.slug)}`;
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderAll() {
+        renderStats();
+        renderRecent();
+        renderCategoryOptions();
+        renderProducts();
+        renderCategories();
+        renderSettings();
+        renderRestaurantSwitcher();
+    }
+
+    function openProductModal(product = null) {
+        if (!state.categories.length) {
+            showView("categories");
+            toast("Create a category before adding menu items.");
+            return;
+        }
+
+        $("#productForm").reset();
+        $("#productId").value = product?.id || "";
+        $("#modalTitle").textContent = product ? "Edit menu item" : "Add menu item";
+        $("#productName").value = product?.name || "";
+        $("#productCategory").value = product?.category_id || state.categories[0].id;
+        $("#productPrice").value = product?.price ?? "";
+        $("#productImage").value = product?.image_url || "";
+
+        const translations = product?.translations || {};
+        for (const locale of ["sq", "en", "tr", "de"]) {
+            const suffix = locale[0].toUpperCase() + locale.slice(1);
+            $(`#productDescription${suffix}`).value = translations[locale] || "";
+        }
+
+        $("#productAvailable").checked = product ? Boolean(product.is_available) : true;
+        $("#productModal").hidden = false;
+        document.body.style.overflow = "hidden";
+        $("#productName").focus();
+    }
+
+    function closeProductModal() {
+        $("#productModal").hidden = true;
+        document.body.style.overflow = "";
+    }
+
+    async function saveProduct(event) {
+        event.preventDefault();
+
+        const id = $("#productId").value;
+        const translations = {};
+
+        for (const locale of ["sq", "en", "tr", "de"]) {
+            const suffix = locale[0].toUpperCase() + locale.slice(1);
+            const value = $(`#productDescription${suffix}`).value.trim();
+            if (value) translations[locale] = value;
+        }
+
+        const payload = {
+            category_id: Number($("#productCategory").value),
+            name: $("#productName").value.trim(),
+            description: translations.sq || translations.en || null,
+            price: $("#productPrice").value,
+            image_url: $("#productImage").value.trim() || null,
+            is_available: $("#productAvailable").checked,
+            translations
+        };
+
+        if (!payload.name || !payload.category_id) {
+            toast("Enter a product name and select a category.");
+            return;
+        }
+
+        try {
+            if (id) {
+                await request(`/products/item.php?id=${encodeURIComponent(id)}`, {
+                    method: "PATCH", csrf: true, body: payload
+                });
+            } else {
+                await request("/products/", {
+                    method: "POST", csrf: true,
+                    body: { restaurant_id: Number(state.restaurant.id), ...payload }
+                });
+            }
+
+            closeProductModal();
+            await loadRestaurantData();
+            toast(id ? "Menu item updated." : "Menu item added.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function deleteProduct(id) {
+        const product = state.products.find(item => Number(item.id) === Number(id));
+        if (!product || !confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
+
+        try {
+            await request(`/products/item.php?id=${id}`, { method: "DELETE", csrf: true });
+            await loadRestaurantData();
+            toast("Product deleted.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function toggleProduct(id) {
+        const product = state.products.find(item => Number(item.id) === Number(id));
+        if (!product) return;
+
+        try {
+            await request(`/products/item.php?id=${id}`, {
+                method: "PATCH",
+                csrf: true,
+                body: { is_available: !product.is_available }
+            });
+            await loadRestaurantData();
+            toast("Product availability updated.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function duplicateProduct(id) {
+        const product = state.products.find(item => Number(item.id) === Number(id));
+        if (!product) return;
+
+        try {
+            await request("/products/", {
+                method: "POST",
+                csrf: true,
+                body: {
+                    restaurant_id: Number(state.restaurant.id),
+                    category_id: Number(product.category_id),
+                    name: `${product.name} (Copy)`,
+                    description: product.description,
+                    price: product.price,
+                    image_url: product.image_url,
+                    is_available: product.is_available,
+                    translations: product.translations || {}
+                }
+            });
+            await loadRestaurantData();
+            toast("Product duplicated.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function addCategory(event) {
+        event.preventDefault();
+        const name = $("#newCategoryName").value.trim();
+        if (!name) return;
+
+        try {
+            await request("/categories/", {
+                method: "POST",
+                csrf: true,
+                body: { restaurant_id: Number(state.restaurant.id), name }
+            });
+            $("#newCategoryName").value = "";
+            await loadRestaurantData();
+            toast("Category created.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function renameCategory(id) {
+        const category = state.categories.find(item => Number(item.id) === Number(id));
+        if (!category) return;
+
+        const name = prompt("Enter the new category name:", category.name);
+        if (name === null) return;
+        if (!name.trim()) return toast("Category name cannot be empty.");
+
+        try {
+            await request(`/categories/item.php?id=${id}`, {
+                method: "PATCH", csrf: true, body: { name: name.trim() }
+            });
+            await loadRestaurantData();
+            toast("Category renamed.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function deleteCategory(id) {
+        const category = state.categories.find(item => Number(item.id) === Number(id));
+        if (!category || !confirm(`Delete the "${category.name}" category?`)) return;
+
+        try {
+            await request(`/categories/item.php?id=${id}`, {
+                method: "DELETE", csrf: true
+            });
+            await loadRestaurantData();
+            toast("Category deleted.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function saveSettings(event) {
+        event.preventDefault();
+
+        const payload = {
+            name: $("#settingName").value.trim(),
+            phone: $("#settingPhone").value.trim() || null,
+            description: $("#settingDescription").value.trim() || null,
+            address: $("#settingAddress").value.trim() || null,
+            website: $("#settingWebsite").value.trim() || null
+        };
+
+        if (!payload.name) return toast("Restaurant name is required.");
+
+        try {
+            await request(`/restaurants/item.php?id=${state.restaurant.id}`, {
+                method: "PATCH", csrf: true, body: payload
+            });
+            await loadRestaurants();
+            $("#settingsMessage").textContent = "Changes saved successfully.";
+            toast("Restaurant settings saved.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function logout() {
+        try {
+            await request("/auth/logout.php", { method: "POST", csrf: true });
+        } catch (error) {
+            console.warn("Logout request:", error.message);
+        }
+
+        state.user = null;
+        state.restaurant = null;
+        state.csrf = "";
+        state.products = [];
+        state.categories = [];
+        showLogin("You have signed out.");
+    }
+
+    function showView(name) {
+        const target = $(`#view-${name}`);
+        if (!target) return;
+
+        $$(".view").forEach(view => view.classList.toggle("active", view === target));
+        $$(".nav-item").forEach(button =>
+            button.classList.toggle("active", button.dataset.view === name));
+
+        const activeButton = $(`.nav-item[data-view="${name}"]`);
+        $("#breadcrumbTitle").textContent =
+            activeButton?.querySelector("span")?.textContent || "Overview";
+
+        $("#sidebar").classList.remove("open");
+        if (name === "qr" && window.QRCode) {
+            const url = state.restaurant?.slug
+                ? new URL(`../${state.restaurant.slug}`, window.location.href).href
+                : new URL("../menu.html", window.location.href).href;
+            $("#menuUrl").value = url;
+            $("#qrPreview").innerHTML = "";
+            new QRCode($("#qrPreview"), { text: url, width: 190, height: 190 });
+        }
+    }
+
+    function bindEvents() {
+        // Capture handlers prevent the old localStorage demo handlers from running.
+        $("#productForm").addEventListener("submit", event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            saveProduct(event);
+        }, true);
+
+        $("#categoryForm").addEventListener("submit", event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            addCategory(event);
+        }, true);
+
+        $("#settingsForm").addEventListener("submit", event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            saveSettings(event);
+        }, true);
+
+        $("#productsTable").addEventListener("click", event => {
+            const edit = event.target.closest("[data-edit-product]");
+            const duplicate = event.target.closest("[data-duplicate-product]");
+            const remove = event.target.closest("[data-delete-product]");
+            const toggle = event.target.closest("[data-toggle-product]");
+
+            if (!edit && !duplicate && !remove && !toggle) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            if (edit) {
+                const product = state.products.find(item =>
+                    Number(item.id) === Number(edit.dataset.editProduct));
+                openProductModal(product);
+            }
+            if (duplicate) duplicateProduct(duplicate.dataset.duplicateProduct);
+            if (remove) deleteProduct(remove.dataset.deleteProduct);
+            if (toggle) toggleProduct(toggle.dataset.toggleProduct);
+        }, true);
+
+        $("#categoryGrid").addEventListener("click", event => {
+            const edit = event.target.closest("[data-edit-category]");
+            const remove = event.target.closest("[data-delete-category]");
+            if (!edit && !remove) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (edit) renameCategory(edit.dataset.editCategory);
+            if (remove) deleteCategory(remove.dataset.deleteCategory);
+        }, true);
+
+        $("#productSearch").addEventListener("input", renderProducts);
+        $("#categoryFilter").addEventListener("change", renderProducts);
+        $("#statusFilter").addEventListener("change", renderProducts);
+
+        $("#closeModal").addEventListener("click", closeProductModal, true);
+        $("#cancelModal").addEventListener("click", closeProductModal, true);
+
+        $("#productModal").addEventListener("click", event => {
+            if (event.target === $("#productModal")) closeProductModal();
+        }, true);
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && !$("#productModal").hidden) closeProductModal();
+        });
+
+        $$(".nav-item").forEach(button => {
+            button.addEventListener("click", event => {
+                event.stopImmediatePropagation();
+                showView(button.dataset.view);
+            }, true);
+        });
+
+        $$("[data-view-link]").forEach(button => {
+            button.addEventListener("click", event => {
+                event.stopImmediatePropagation();
+                showView(button.dataset.viewLink);
+            }, true);
+        });
+
+        $$("[data-action='add-product']").forEach(button => {
+            button.addEventListener("click", event => {
+                event.stopImmediatePropagation();
+                openProductModal();
+            }, true);
+        });
+
+        $("#sidebarToggle").addEventListener("click", () =>
+            $("#sidebar").classList.toggle("open"));
+
+        $("#previewButton").addEventListener("click", event => {
+            event.stopImmediatePropagation();
+            const url = state.restaurant?.slug
+                ? `../${encodeURIComponent(state.restaurant.slug)}`
+                : "../menu.html";
+            window.open(url, "_blank", "noopener");
+        }, true);
+    }
+
+    async function initializeAuthenticatedPanel() {
+        hideLogin();
+
+        try {
+            await loadRestaurants();
+            if (!state.restaurant) {
+                toast("This account has no active restaurant.");
+            }
+        } catch (error) {
+            toast(error.message);
+            if (error.message.includes("Authentication required")) {
+                showLogin("Please sign in to continue.");
+            }
+        }
+    }
+
+    async function start() {
+        injectStyles();
+        bindEvents();
+
+        // Never show demo records as if they were live server data.
+        document.querySelector(".content-area").classList.add("qmf-loading");
+
+        try {
+            const authenticated = await initializeSession();
+
+            if (!authenticated) {
+                showLogin();
+                return;
+            }
+
+            await initializeAuthenticatedPanel();
+        } catch (error) {
+            showLogin(error.message);
+        } finally {
+            document.querySelector(".content-area").classList.remove("qmf-loading");
+        }
+    }
+
+    start();
+})();

@@ -6,9 +6,21 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.5 — Product Management API
+v0.7.6 — Admin Panel Integration
 
 ## Version History
+
+### v0.7.6 — Admin Panel Integration
+- Connected the restaurant admin panel to the PHP JSON API.
+- Added session-aware login and logout.
+- Added CSRF-protected write requests.
+- Added authenticated restaurant selection.
+- Connected product listing, creation, editing, duplication, deletion and availability.
+- Connected category listing, creation, renaming and deletion.
+- Connected restaurant profile settings.
+- Added API error handling and session-expiration handling.
+- Removed automatic demo-data seeding from the admin panel.
+- Preserved the existing admin panel layout and interactions.
 
 ### v0.7.5 — Product Management API
 - Added authenticated product listing and creation endpoints.

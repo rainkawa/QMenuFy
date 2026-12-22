@@ -776,7 +776,7 @@
         $("#printQRButton").addEventListener("click", printQR);
     }
 
-    if (!localStorage.getItem(STORAGE_KEY)) saveData();
+    // API integration owns persistence; do not seed demo data into localStorage.
 
     bindEvents();
     renderAll();
