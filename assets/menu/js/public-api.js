@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const API_URL = "api/public/menu.php";
+    const API_URL = new URL("/api/public/menu.php", window.location.origin).toString();
 
     function showError(message) {
         const grid = document.getElementById("productGrid");

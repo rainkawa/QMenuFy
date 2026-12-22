@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const API = "../api";
+    const API = new URL("/api", window.location.origin).toString();
     const state = {
         user: null,
         csrf: "",

@@ -6,9 +6,17 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.11 — Backend Release Candidate
+v0.8.0 — Integration Foundation
 
 ## Version History
+
+### v0.8.0 — Integration Foundation
+- Standardized the restaurant admin API base URL.
+- Standardized the public menu API endpoint URL.
+- Added a root base URL to support clean restaurant routes with trailing slashes.
+- Updated backend release metadata to v0.8.0.
+- Updated the release audit version check.
+- No database migration required.
 
 ### v0.7.9 — Platform Admin Backend
 - Added database-backed platform administrator authorization.
