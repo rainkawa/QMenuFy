@@ -6,9 +6,18 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.6.1 — Product Image Preview
+v0.6.2 — Final Frontend Audit
 
 ## Version History
+
+### v0.6.2 — Final Frontend Audit
+- Added rollback handling when browser storage writes fail.
+- Strengthened product name, category, price and image URL validation.
+- Added website URL validation to restaurant settings.
+- Protected category and product operations against failed saves.
+- Improved asynchronous product image preview handling.
+
+
 
 ### v0.6.1 — Product Image Preview
 - Added live product image previews in the restaurant admin panel.

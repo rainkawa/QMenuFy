@@ -32,6 +32,7 @@
 
     let data = loadData();
     let toastTimeout;
+    let imagePreviewRequest = 0;
 
     const $ = (selector, parent = document) => parent.querySelector(selector);
     const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
@@ -388,6 +389,7 @@
     }
 
     function updateProductImagePreview() {
+        const requestId = ++imagePreviewRequest;
         const input = $("#productImage");
         const preview = $("#productImagePreview");
         const image = $("#productImagePreviewImg");
@@ -397,6 +399,8 @@
 
         if (!raw) {
             preview.hidden = true;
+            image.onload = null;
+            image.onerror = null;
             image.removeAttribute("src");
             return;
         }
@@ -404,10 +408,12 @@
         preview.hidden = false;
         image.hidden = true;
         image.onload = () => {
+            if (requestId !== imagePreviewRequest) return;
             image.hidden = false;
             status.textContent = "Image preview ready.";
         };
         image.onerror = () => {
+            if (requestId !== imagePreviewRequest) return;
             image.hidden = true;
             status.textContent = "Image could not be loaded. Check the URL.";
         };
@@ -470,13 +476,27 @@
         });
 
         const category = $("#productCategory").value;
-        const price = Number($("#productPrice").value);
+        const priceValue = $("#productPrice").value.trim();
+        const price = Number(priceValue);
+        const imageValue = $("#productImage").value.trim();
+        const image = imageValue ? safeImageUrl(imageValue) : "";
 
-        if (!name || !category || !Number.isFinite(price) || price < 0) {
-            showToast("Please complete the required fields.");
+        if (!name || !category || !data.categories.some(item => item.id === category)) {
+            showToast("Enter a product name and select a valid category.");
             return;
         }
 
+        if (!priceValue || !Number.isFinite(price) || price < 0 || price > 99999) {
+            showToast("Enter a valid price between 0 and 99,999.");
+            return;
+        }
+
+        if (imageValue && !image) {
+            showToast("Image URL must use HTTP or HTTPS.");
+            return;
+        }
+
+        const snapshot = clone(data);
         const existing = data.products.find(product => product.id === id);
         const product = {
             id: existing?.id || makeId("product"),
@@ -484,7 +504,7 @@
             category,
             price: Math.round(price * 100) / 100,
             description,
-            image: safeImageUrl($("#productImage").value.trim()),
+            image,
             active: $("#productAvailable").checked,
             createdAt: existing?.createdAt || Date.now()
         };
@@ -495,7 +515,12 @@
             data.products.unshift(product);
         }
 
-        saveData();
+        if (!saveData()) {
+            data = snapshot;
+            renderAll();
+            return;
+        }
+
         closeProductModal();
         renderAll();
         showToast(existing ? "Menu item updated." : "Menu item added.");
@@ -505,8 +530,15 @@
         const product = data.products.find(item => item.id === id);
         if (!product || !confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
 
+        const snapshot = clone(data);
         data.products = data.products.filter(item => item.id !== id);
-        saveData();
+
+        if (!saveData()) {
+            data = snapshot;
+            renderAll();
+            return;
+        }
+
         renderAll();
         showToast("Menu item deleted.");
     }
@@ -535,8 +567,15 @@
         const product = data.products.find(item => item.id === id);
         if (!product) return;
 
+        const snapshot = clone(data);
         product.active = !product.active;
-        saveData();
+
+        if (!saveData()) {
+            data = snapshot;
+            renderAll();
+            return;
+        }
+
         renderAll();
         showToast(product.active ? "Item is now visible on the menu." : "Item is now unavailable.");
     }
@@ -552,9 +591,16 @@
             return;
         }
 
+        const snapshot = clone(data);
         data.categories.push({ id: makeId("category"), name });
+
+        if (!saveData()) {
+            data = snapshot;
+            renderAll();
+            return;
+        }
+
         input.value = "";
-        saveData();
         renderAll();
         showToast("Category created.");
     }
@@ -576,8 +622,15 @@
             return;
         }
 
+        const snapshot = clone(data);
         category.name = cleanName;
-        saveData();
+
+        if (!saveData()) {
+            data = snapshot;
+            renderAll();
+            return;
+        }
+
         renderAll();
         showToast("Category renamed.");
     }
@@ -593,8 +646,16 @@
         }
 
         if (!confirm(`Delete the "${category.name}" category?`)) return;
+
+        const snapshot = clone(data);
         data.categories = data.categories.filter(item => item.id !== id);
-        saveData();
+
+        if (!saveData()) {
+            data = snapshot;
+            renderAll();
+            return;
+        }
+
         renderAll();
         showToast("Category deleted.");
     }
@@ -602,22 +663,37 @@
     function saveSettings(event) {
         event.preventDefault();
 
-        data.restaurant = {
-            name: $("#settingName").value.trim(),
-            phone: $("#settingPhone").value.trim(),
-            description: $("#settingDescription").value.trim(),
-            address: $("#settingAddress").value.trim(),
-            website: $("#settingWebsite").value.trim(),
-            language1: $("#settingLanguage1").value,
-            language2: $("#settingLanguage2").value
-        };
+        const name = $("#settingName").value.trim();
+        const websiteValue = $("#settingWebsite").value.trim();
+        const website = websiteValue ? safeImageUrl(websiteValue) : "";
 
-        if (!data.restaurant.name) {
+        if (!name) {
             showToast("Restaurant name is required.");
             return;
         }
 
-        saveData();
+        if (websiteValue && !website) {
+            showToast("Website must use a valid HTTP or HTTPS address.");
+            return;
+        }
+
+        const snapshot = clone(data);
+        data.restaurant = {
+            name,
+            phone: $("#settingPhone").value.trim(),
+            description: $("#settingDescription").value.trim(),
+            address: $("#settingAddress").value.trim(),
+            website,
+            language1: $("#settingLanguage1").value,
+            language2: $("#settingLanguage2").value
+        };
+
+        if (!saveData()) {
+            data = snapshot;
+            renderSettings();
+            return;
+        }
+
         renderSettings();
         $("#settingsMessage").textContent = "Changes saved successfully.";
         showToast("Restaurant settings saved.");
