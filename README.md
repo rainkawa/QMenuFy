@@ -6,9 +6,20 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.1 — Database Architecture
+v0.7.2 — Authentication System
 
 ## Version History
+
+### v0.7.2 — Authentication System
+- Added user registration and login API endpoints.
+- Added secure password hashing and verification.
+- Added PHP session management with HttpOnly and SameSite cookies.
+- Added CSRF token protection for state-changing authentication requests.
+- Added login and registration rate limiting.
+- Added authenticated user session endpoint.
+- Added logout endpoint and session ID regeneration.
+- Added hashed identifier and IP tracking for authentication attempts.
+
 
 ### v0.7.1 — Database Architecture
 - Added the initial MySQL database schema.
@@ -177,6 +188,7 @@ v0.7.1 — Database Architecture
 ## Project Structure
 
 - `api/` — Public API endpoints
+- `api/auth/` — Authentication API endpoints
 - `backend/` — Private PHP backend
 - `backend/config/` — Private configuration
 - `backend/src/` — Backend classes
