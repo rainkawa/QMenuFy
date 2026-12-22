@@ -179,7 +179,7 @@ if (is_file($root . '/uploads/product-images/.htaccess')) {
     checkFail('Upload directory protection missing.');
 }
 
-if (Database::isConfigured()) {
+if (\QMenuFy\Database::isConfigured()) {
     checkWarn('Database credentials detected; live database connectivity is not tested by this audit.');
 } else {
     checkWarn('Database is not configured in this local environment; live API tests require hosting DB.');
