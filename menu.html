@@ -13,6 +13,7 @@
 
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="assets/menu/css/menu.css">
+    <link rel="stylesheet" href="assets/shared/css/language-switcher.css">
 </head>
 <body>
 
@@ -24,16 +25,7 @@
 
     <div class="header-right">
         <span class="demo-label"><span></span> DEMO MENU</span>
-        <label class="language-control">
-            <i data-lucide="languages"></i>
-            <select id="languageSelect" aria-label="Select language">
-                <option value="en">English</option>
-                <option value="sq">Shqip</option>
-                <option value="sr">Srpski</option>
-                <option value="tr">Türkçe</option>
-            </select>
-            <i data-lucide="chevron-down"></i>
-        </label>
+        <div data-language-switcher></div>
     </div>
 </header>
 
@@ -121,6 +113,7 @@
     <p class="footer-copy">© <span id="currentYear"></span> Bella Restaurant</p>
 </footer>
 
+<script src="assets/shared/js/language-switcher.js"></script>
 <script src="assets/menu/js/menu.js"></script>
 </body>
 </html>

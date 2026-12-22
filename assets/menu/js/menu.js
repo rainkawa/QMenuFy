@@ -43,35 +43,59 @@
             items: "produkte",
             categories: {
                 all: "Të gjitha",
-                pizza: "Pica",
+                pizza: "Pizza",
                 pasta: "Makarona",
                 salads: "Sallata",
                 desserts: "Ëmbëlsira",
                 drinks: "Pije"
             }
         },
-        sr: {
-            kicker: "AUTENTIČNA ITALIJANSKA KUHINJA",
-            restaurantDescription: "Sveži sastojci. Tradicionalni recepti. Nezaboravan ukus.",
-            heroBottom: "PRIPREMLJENO S LJUBAVLJU, POSLUŽENO SA STRAŠĆU",
-            menuEyebrow: "OTKRIJTE NAŠ IZBOR",
-            menuTitle: "Naš Meni",
-            menuSubtitle: "Uživajte u izboru. Pronađite omiljeno jelo.",
-            availableNow: "SVEŽE PRIPREMLJENO",
-            noteEyebrow: "PORUKA IZ NAŠE KUHINJE",
-            noteTitle: "Dobra hrana spaja ljude.",
-            noteDescription: "Svako jelo pripremamo od pažljivo odabranih sastojaka uz malo italijanske strasti.",
-            poweredBy: "DIGITALNI MENI POKREĆE",
-            empty: "Nema proizvoda u ovoj kategoriji.",
-            all: "Sve",
-            items: "stavki",
+        de: {
+            kicker: "AUTHENTISCHE ITALIENISCHE KÜCHE",
+            restaurantDescription: "Frische Zutaten. Traditionelle Rezepte. Unvergesslicher Geschmack.",
+            heroBottom: "MIT LIEBE ZUBEREITET, MIT LEIDENSCHAFT SERVIERT",
+            menuEyebrow: "ENTDECKEN SIE UNSERE AUSWAHL",
+            menuTitle: "Unsere Speisekarte",
+            menuSubtitle: "Nehmen Sie sich Zeit und finden Sie Ihren Favoriten.",
+            availableNow: "FRISCH ZUBEREITET",
+            noteEyebrow: "EINE NACHRICHT AUS UNSERER KÜCHE",
+            noteTitle: "Gutes Essen bringt Menschen zusammen.",
+            noteDescription: "Jedes Gericht wird mit sorgfältig ausgewählten Zutaten und italienischer Leidenschaft zubereitet.",
+            poweredBy: "DIGITALES MENÜ VON",
+            empty: "Keine Produkte in dieser Kategorie.",
+            all: "Alle",
+            items: "Artikel",
             categories: {
-                all: "Sve",
-                pizza: "Pica",
+                all: "Alle",
+                pizza: "Pizza",
                 pasta: "Pasta",
                 salads: "Salate",
-                desserts: "Deserti",
-                drinks: "Pića"
+                desserts: "Desserts",
+                drinks: "Getränke"
+            }
+        },
+        de: {
+            kicker: "AUTENTIČNA ITALIJANSKA KUHINJA",
+            restaurantDescription: "Frische Zutaten. Traditionelle Rezepte. Unvergesslicher Geschmack.",
+            heroBottom: "PRIPREMLJENO S LJUBAVLJU, POSLUŽENO SA STRAŠĆU",
+            menuEyebrow: "OTKRIJTE NAŠ IZBOR",
+            menuTitle: "Unsere Speisekarte",
+            menuSubtitle: "Nehmen Sie sich Zeit und finden Sie Ihr Lieblingsgericht.",
+            availableNow: "SVEŽE PRIPREMLJENO",
+            noteEyebrow: "PORUKA IZ NAŠE KUHINJE",
+            noteTitle: "Gutes Essen bringt Menschen zusammen.",
+            noteDescription: "Svako jelo pripremamo od pažljivo odabranih sastojaka uz malo italijanske strasti.",
+            poweredBy: "DIGITALNI MENI POKREĆE",
+            empty: "Keine Produkte in dieser Kategorie.",
+            all: "Alle",
+            items: "stavki",
+            categories: {
+                all: "Alle",
+                pizza: "Pizza",
+                pasta: "Pasta",
+                salads: "Salate",
+                desserts: "Desserts",
+                drinks: "Getränke"
             }
         },
         tr: {
@@ -110,13 +134,13 @@
             name: {
                 en: "Margherita",
                 sq: "Margherita",
-                sr: "Margherita",
+                de: "Margherita",
                 tr: "Margherita"
             },
             description: {
                 en: "Tomato sauce, mozzarella, fresh basil.",
                 sq: "Salcë domatesh, mozzarella dhe borzilok i freskët.",
-                sr: "Paradajz sos, mocarela i svež bosiljak.",
+                de: "Paradajz sos, mocarela i allež bosiljak.",
                 tr: "Domates sosu, mozzarella ve taze fesleğen."
             }
         },
@@ -129,13 +153,13 @@
             name: {
                 en: "Pepperoni",
                 sq: "Pepperoni",
-                sr: "Pepperoni",
+                de: "Pepperoni",
                 tr: "Pepperoni"
             },
             description: {
                 en: "Mozzarella, tomato sauce and spicy pepperoni.",
                 sq: "Mozzarella, salcë domatesh dhe pepperoni pikant.",
-                sr: "Mocarela, paradajz sos i ljuti pepperoni.",
+                de: "Mocarela, paradajz sos i ljuti pepperoni.",
                 tr: "Mozzarella, domates sosu ve acılı pepperoni."
             }
         },
@@ -148,13 +172,13 @@
             name: {
                 en: "Four Cheese",
                 sq: "Katër Djathërat",
-                sr: "Četiri Sira",
+                de: "Vier Käse",
                 tr: "Dört Peynirli"
             },
             description: {
                 en: "Mozzarella, parmesan, gorgonzola and ricotta.",
                 sq: "Mozzarella, parmesan, gorgonzola dhe ricotta.",
-                sr: "Mocarela, parmezan, gorgonzola i rikota.",
+                de: "Mocarela, parmezan, gorgonzola i rikota.",
                 tr: "Mozzarella, parmesan, gorgonzola ve ricotta."
             }
         },
@@ -167,13 +191,13 @@
             name: {
                 en: "Carbonara",
                 sq: "Carbonara",
-                sr: "Carbonara",
+                de: "Carbonara",
                 tr: "Carbonara"
             },
             description: {
                 en: "Creamy sauce, parmesan, egg and crispy pancetta.",
                 sq: "Salcë kremoze, parmesan, vezë dhe pancetta.",
-                sr: "Kremasti sos, parmezan, jaje i hrskava panceta.",
+                de: "Kremasti sos, parmezan, jaje i hrskava panceta.",
                 tr: "Kremalı sos, parmesan, yumurta ve çıtır pancetta."
             }
         },
@@ -186,13 +210,13 @@
             name: {
                 en: "Pesto Pasta",
                 sq: "Makarona Pesto",
-                sr: "Pesto Pasta",
+                de: "Pesto Pasta",
                 tr: "Pesto Makarna"
             },
             description: {
                 en: "Fresh basil pesto, parmesan and olive oil.",
                 sq: "Pesto me borzilok të freskët, parmesan dhe vaj ulliri.",
-                sr: "Sveži pesto od bosiljka, parmezan i maslinovo ulje.",
+                de: "Alleži pesto od bosiljka, parmezan i maslinovo ulje.",
                 tr: "Taze fesleğenli pesto, parmesan ve zeytinyağı."
             }
         },
@@ -205,13 +229,13 @@
             name: {
                 en: "Garden Salad",
                 sq: "Sallatë Kopshti",
-                sr: "Baštenska Salata",
+                de: "Gartensalat",
                 tr: "Bahçe Salatası"
             },
             description: {
                 en: "Fresh greens, cherry tomatoes, cucumber and feta.",
                 sq: "Sallatë e freskët, domate qershi, kastravec dhe feta.",
-                sr: "Sveže zeleno povrće, čeri paradajz, krastavac i feta.",
+                de: "Alleže zeleno povrće, čeri paradajz, krastavac i feta.",
                 tr: "Taze yeşillikler, cherry domates, salatalık ve feta."
             }
         },
@@ -224,13 +248,13 @@
             name: {
                 en: "Tiramisu",
                 sq: "Tiramisu",
-                sr: "Tiramisu",
+                de: "Tiramisu",
                 tr: "Tiramisu"
             },
             description: {
                 en: "Classic Italian dessert with coffee and mascarpone.",
                 sq: "Ëmbëlsirë italiane me kafe dhe mascarpone.",
-                sr: "Klasični italijanski desert sa kafom i maskarponeom.",
+                de: "Klasični italijanski desert sa kafom i maskarponeom.",
                 tr: "Kahve ve mascarpone ile klasik İtalyan tatlısı."
             }
         },
@@ -243,13 +267,13 @@
             name: {
                 en: "Gelato",
                 sq: "Gelato",
-                sr: "Gelato",
+                de: "Gelato",
                 tr: "Gelato"
             },
             description: {
                 en: "Italian-style ice cream. Ask for today's flavors.",
                 sq: "Akullore italiane. Pyesni për shijet e ditës.",
-                sr: "Italijanski sladoled. Pitajte za današnje ukuse.",
+                de: "Italijanski sladoled. Pitajte za današnje ukuse.",
                 tr: "İtalyan usulü dondurma. Günün çeşitlerini sorabilirsiniz."
             }
         },
@@ -262,13 +286,13 @@
             name: {
                 en: "Fresh Lemonade",
                 sq: "Limonadë e Freskët",
-                sr: "Sveža Limunada",
+                de: "Frische Limonade",
                 tr: "Taze Limonata"
             },
             description: {
                 en: "Freshly squeezed lemons, mint and sparkling water.",
                 sq: "Limon i freskët, nenexhik dhe ujë mineral.",
-                sr: "Sveže ceđeni limun, nana i gazirana voda.",
+                de: "Alleže ceđeni limun, nana i gazirana voda.",
                 tr: "Taze sıkılmış limon, nane ve soda."
             }
         },
@@ -281,13 +305,13 @@
             name: {
                 en: "Iced Tea",
                 sq: "Çaj i Ftohtë",
-                sr: "Ledeni Čaj",
+                de: "Eistee",
                 tr: "Soğuk Çay"
             },
             description: {
                 en: "Refreshing homemade iced tea.",
                 sq: "Çaj i ftohtë freskues i përgatitur në shtëpi.",
-                sr: "Osvežavajući domaći ledeni čaj.",
+                de: "Oalležavajući domaći ledeni čaj.",
                 tr: "Ferahlatıcı ev yapımı soğuk çay."
             }
         }
@@ -302,7 +326,7 @@
     const productCount = document.getElementById("productCount");
     const menuEmpty = document.getElementById("menuEmpty");
 
-    let currentLanguage = "en";
+    let currentLanguage = window.QMenuFyLanguage?.get() || "en";
     let activeCategory = "all";
 
     function translatePage() {
@@ -401,5 +425,5 @@
         window.lucide.createIcons();
     }
 
-    console.info("QMenuFy v0.3.0 Public Menu initialized.");
+    console.info("QMenuFy v0.3.1 Public Menu initialized.");
 })();

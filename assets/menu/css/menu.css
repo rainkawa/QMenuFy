@@ -733,3 +733,40 @@ svg {
         animation-duration: .01ms !important;
     }
 }
+
+/* v0.3.1 — Shared flag-only language selector */
+.menu-header .language-switcher {
+    --border: rgba(231,202,164,.18);
+    --surface: #211b15;
+    color: var(--text);
+}
+
+.menu-header .language-trigger {
+    width: 44px;
+    height: 38px;
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--accent);
+}
+
+.menu-header .language-dropdown {
+    width: 155px;
+    border-color: var(--border);
+    background: #211b15;
+}
+
+.menu-header .language-option {
+    color: var(--text);
+}
+
+.menu-header .language-option:hover,
+.menu-header .language-option[aria-checked="true"] {
+    background: rgba(215,169,107,.13);
+}
+
+@media (max-width: 420px) {
+    .menu-header .language-trigger {
+        width: 39px;
+        height: 36px;
+    }
+}

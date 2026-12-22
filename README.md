@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.3.0 — Public Restaurant Menu
+v0.3.1 — Unified Four-Language System
 
 ## Version History
 
@@ -37,12 +37,21 @@ v0.3.0 — Public Restaurant Menu
 - Final call-to-action section.
 - Responsive layouts.
 
+### v0.3.1 — Unified Four-Language System
+- Removed Serbian language support.
+- Added German language support.
+- Standardized Albanian, English, Turkish and German across the website and demo menu.
+- Added a shared flag-only language selector.
+- Language dropdown displays flags and language names.
+- Language preference is shared between website and demo menu.
+- Added persistent language selection.
+
 ### v0.3.0 — Public Restaurant Menu
 - Added a separate public restaurant menu page.
 - Added responsive restaurant header and branding.
 - Added product cards with images, descriptions and prices.
 - Added interactive category filtering.
-- Added Albanian, English, Serbian and Turkish translations.
+- Added Albanian, English, Turkish and German translations.
 - Added responsive mobile layout.
 - Added sample Bella Restaurant menu data.
 
@@ -99,6 +108,7 @@ Open:
 - v0.2.1 — Icon System & Pricing Clarity
 - v0.2.2 — UI Alignment & Navigation Fixes
 - v0.3.0 — Public Restaurant Menu
+- v0.3.1 — Unified Four-Language System
 - v0.3 — Public Restaurant Menu
 - v0.4 — Restaurant Admin Frontend
 - v0.5 — Main Admin Frontend
