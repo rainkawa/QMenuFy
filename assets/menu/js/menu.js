@@ -140,7 +140,7 @@
             description: {
                 en: "Tomato sauce, mozzarella, fresh basil.",
                 sq: "Salcë domatesh, mozzarella dhe borzilok i freskët.",
-                de: "Paradajz sos, mocarela i allež bosiljak.",
+                de: "Tomatensauce, Mozzarella und frisches Basilikum.",
                 tr: "Domates sosu, mozzarella ve taze fesleğen."
             }
         },
@@ -159,7 +159,7 @@
             description: {
                 en: "Mozzarella, tomato sauce and spicy pepperoni.",
                 sq: "Mozzarella, salcë domatesh dhe pepperoni pikant.",
-                de: "Mocarela, paradajz sos i ljuti pepperoni.",
+                de: "Mozzarella, Tomatensauce und würzige Pepperoni.",
                 tr: "Mozzarella, domates sosu ve acılı pepperoni."
             }
         },
@@ -178,7 +178,7 @@
             description: {
                 en: "Mozzarella, parmesan, gorgonzola and ricotta.",
                 sq: "Mozzarella, parmesan, gorgonzola dhe ricotta.",
-                de: "Mocarela, parmezan, gorgonzola i rikota.",
+                de: "Mozzarella, Parmesan, Gorgonzola und Ricotta.",
                 tr: "Mozzarella, parmesan, gorgonzola ve ricotta."
             }
         },
@@ -197,7 +197,7 @@
             description: {
                 en: "Creamy sauce, parmesan, egg and crispy pancetta.",
                 sq: "Salcë kremoze, parmesan, vezë dhe pancetta.",
-                de: "Kremasti sos, parmezan, jaje i hrskava panceta.",
+                de: "Cremige Sauce, Parmesan, Ei und knusprige Pancetta.",
                 tr: "Kremalı sos, parmesan, yumurta ve çıtır pancetta."
             }
         },
@@ -216,7 +216,7 @@
             description: {
                 en: "Fresh basil pesto, parmesan and olive oil.",
                 sq: "Pesto me borzilok të freskët, parmesan dhe vaj ulliri.",
-                de: "Alleži pesto od bosiljka, parmezan i maslinovo ulje.",
+                de: "Frisches Basilikumpesto, Parmesan und Olivenöl.",
                 tr: "Taze fesleğenli pesto, parmesan ve zeytinyağı."
             }
         },
@@ -235,7 +235,7 @@
             description: {
                 en: "Fresh greens, cherry tomatoes, cucumber and feta.",
                 sq: "Sallatë e freskët, domate qershi, kastravec dhe feta.",
-                de: "Alleže zeleno povrće, čeri paradajz, krastavac i feta.",
+                de: "Frisches Blattgemüse, Kirschtomaten, Gurke und Feta.",
                 tr: "Taze yeşillikler, cherry domates, salatalık ve feta."
             }
         },
@@ -254,7 +254,7 @@
             description: {
                 en: "Classic Italian dessert with coffee and mascarpone.",
                 sq: "Ëmbëlsirë italiane me kafe dhe mascarpone.",
-                de: "Klasični italijanski desert sa kafom i maskarponeom.",
+                de: "Klassisches italienisches Dessert mit Kaffee und Mascarpone.",
                 tr: "Kahve ve mascarpone ile klasik İtalyan tatlısı."
             }
         },
@@ -273,7 +273,7 @@
             description: {
                 en: "Italian-style ice cream. Ask for today's flavors.",
                 sq: "Akullore italiane. Pyesni për shijet e ditës.",
-                de: "Italijanski sladoled. Pitajte za današnje ukuse.",
+                de: "Italienisches Eis. Fragen Sie nach den heutigen Sorten.",
                 tr: "İtalyan usulü dondurma. Günün çeşitlerini sorabilirsiniz."
             }
         },
@@ -292,7 +292,7 @@
             description: {
                 en: "Freshly squeezed lemons, mint and sparkling water.",
                 sq: "Limon i freskët, nenexhik dhe ujë mineral.",
-                de: "Alleže ceđeni limun, nana i gazirana voda.",
+                de: "Frisch gepresste Zitronen, Minze und Mineralwasser.",
                 tr: "Taze sıkılmış limon, nane ve soda."
             }
         },
@@ -311,7 +311,7 @@
             description: {
                 en: "Refreshing homemade iced tea.",
                 sq: "Çaj i ftohtë freskues i përgatitur në shtëpi.",
-                de: "Oalležavajući domaći ledeni čaj.",
+                de: "Erfrischender hausgemachter Eistee.",
                 tr: "Ferahlatıcı ev yapımı soğuk çay."
             }
         }
@@ -321,7 +321,6 @@
 
     const grid = document.getElementById("productGrid");
     const categoryNav = document.getElementById("categoryNav");
-    const languageSelect = document.getElementById("languageSelect");
     const categoryTitle = document.getElementById("categoryTitle");
     const productCount = document.getElementById("productCount");
     const menuEmpty = document.getElementById("menuEmpty");
@@ -411,8 +410,8 @@
         `).join("");
     }
 
-    languageSelect.addEventListener("change", event => {
-        currentLanguage = event.target.value;
+    document.addEventListener("qmenufy:languagechange", event => {
+        currentLanguage = event.detail.language;
         translatePage();
     });
 
@@ -425,5 +424,5 @@
         window.lucide.createIcons();
     }
 
-    console.info("QMenuFy v0.3.1 Public Menu initialized.");
+    console.info("QMenuFy v0.3.2 Public Menu initialized.");
 })();

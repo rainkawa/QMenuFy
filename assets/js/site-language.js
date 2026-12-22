@@ -238,6 +238,11 @@
         return value.replace(/\s+/g, " ").trim();
     }
 
+    // Keep the original text permanently so language changes
+    // always translate from the same source language.
+    const originalTexts = new WeakMap();
+    const originalLabels = new WeakMap();
+
     function translate(language) {
         const dictionary = translations[language];
         if (!dictionary) return;
@@ -253,21 +258,33 @@
         while (walker.nextNode()) nodes.push(walker.currentNode);
 
         nodes.forEach(node => {
-            const original = normalize(node.nodeValue);
+            if (!originalTexts.has(node)) {
+                originalTexts.set(node, node.nodeValue);
+            }
+
+            const sourceText = originalTexts.get(node);
+            const original = normalize(sourceText);
+
             if (!original) return;
 
-            const translated = dictionary[original];
-            if (translated) {
-                const leading = node.nodeValue.match(/^\s*/)?.[0] || "";
-                const trailing = node.nodeValue.match(/\s*$/)?.[0] || "";
-                node.nodeValue = leading + translated + trailing;
-            }
+            const translated = dictionary[original] || original;
+            const leading = sourceText.match(/^\s*/)?.[0] || "";
+            const trailing = sourceText.match(/\s*$/)?.[0] || "";
+
+            node.nodeValue = leading + translated + trailing;
         });
 
         document.querySelectorAll("[aria-label]").forEach(element => {
-            const value = element.getAttribute("aria-label");
-            if (dictionary[value]) {
-                element.setAttribute("aria-label", dictionary[value]);
+            if (!originalLabels.has(element)) {
+                originalLabels.set(element, element.getAttribute("aria-label"));
+            }
+
+            const original = originalLabels.get(element);
+            if (original) {
+                element.setAttribute(
+                    "aria-label",
+                    dictionary[original] || original
+                );
             }
         });
 

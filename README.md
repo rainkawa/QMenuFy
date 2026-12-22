@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.3.1 — Unified Four-Language System
+v0.3.2 — Mobile Header & Instant Language Switching
 
 ## Version History
 
@@ -36,6 +36,15 @@ v0.3.1 — Unified Four-Language System
 - Standard and Professional pricing cards.
 - Final call-to-action section.
 - Responsive layouts.
+
+### v0.3.2 — Mobile Header & Instant Language Switching
+- Refined mobile header sizing and spacing.
+- Prevented overlap between logo, language selector, CTA and hamburger menu.
+- Added compact responsive layout for small mobile screens.
+- Fixed instant language switching on the main website.
+- Preserved original text to support switching between languages repeatedly.
+- Fixed demo menu language selector integration.
+- Corrected German product descriptions.
 
 ### v0.3.1 — Unified Four-Language System
 - Removed Serbian language support.

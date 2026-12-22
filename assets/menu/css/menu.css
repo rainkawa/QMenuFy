@@ -770,3 +770,72 @@ svg {
         height: 36px;
     }
 }
+
+/* v0.3.2 — Compact demo header */
+@media (max-width: 760px) {
+    .menu-header {
+        height: 60px;
+        gap: 8px;
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .menu-header .brand {
+        gap: 6px;
+        font-size: 15px;
+        min-width: 0;
+    }
+
+    .menu-header .brand-mark {
+        width: 29px;
+        height: 29px;
+        flex-shrink: 0;
+        font-size: 19px;
+    }
+
+    .menu-header .header-right {
+        gap: 9px;
+        flex-shrink: 0;
+    }
+
+    .menu-header .language-trigger {
+        width: 36px;
+        height: 35px;
+    }
+
+    .category-nav {
+        top: 60px;
+    }
+}
+
+@media (max-width: 420px) {
+    .menu-header {
+        height: 56px;
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .menu-header .brand {
+        font-size: 14px;
+        gap: 5px;
+    }
+
+    .menu-header .brand-mark {
+        width: 27px;
+        height: 27px;
+        font-size: 17px;
+    }
+
+    .menu-header .header-right {
+        gap: 7px;
+    }
+
+    .menu-header .language-trigger {
+        width: 34px;
+        height: 34px;
+    }
+
+    .category-nav {
+        top: 56px;
+    }
+}
