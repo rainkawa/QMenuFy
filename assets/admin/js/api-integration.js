@@ -111,6 +111,22 @@
                 margin:12px 0; padding:12px 14px; border-radius:10px;
                 background:rgba(139,92,246,.1); color:#c4b5fd; font-size:13px;
             }
+            .qmf-restaurant-actions {
+                display:flex; flex-wrap:wrap; gap:6px;
+                margin-top:10px; width:100%;
+            }
+            .qmf-restaurant-actions button {
+                border:1px solid rgba(255,255,255,.14);
+                background:rgba(139,92,246,.12); color:#c4b5fd;
+                border-radius:7px; padding:7px 10px;
+                font:inherit; font-size:12px; cursor:pointer;
+            }
+            .qmf-restaurant-actions button.danger {
+                color:#fda4af; background:rgba(244,63,94,.08);
+            }
+            .qmf-restaurant-actions button:disabled {
+                opacity:.5; cursor:not-allowed;
+            }
             @media(max-width:600px) {
                 .qmf-login-card { padding:23px; }
                 .qmf-restaurant-select { max-width:130px; }
@@ -424,6 +440,7 @@
                         ).join("")}
                     </select>
                 </div>`;
+
             $("#qmfRestaurantSelect").addEventListener("change", async event => {
                 try {
                     state.restaurant = state.restaurants.find(item =>
@@ -433,6 +450,23 @@
                     toast(error.message);
                 }
             });
+        }
+
+        holder.insertAdjacentHTML("beforeend", `
+            <div class="qmf-restaurant-actions">
+                <button type="button" id="qmfAddRestaurant">+ Add restaurant</button>
+                ${state.restaurant ? `
+                    <button type="button" class="danger" id="qmfArchiveRestaurant">
+                        Archive current
+                    </button>` : ""}
+            </div>
+        `);
+
+        $("#qmfAddRestaurant").addEventListener("click", createRestaurant);
+
+        const archiveButton = $("#qmfArchiveRestaurant");
+        if (archiveButton) {
+            archiveButton.addEventListener("click", archiveRestaurant);
         }
 
         const account = $(".account-row");
@@ -465,6 +499,49 @@
         }
 
         if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function createRestaurant() {
+        const name = prompt("Enter the new restaurant name:");
+        if (name === null || !name.trim()) return;
+
+        try {
+            const result = await request("/restaurants/", {
+                method: "POST",
+                csrf: true,
+                body: { name: name.trim() }
+            });
+
+            state.restaurant = result.restaurant;
+            await loadRestaurants();
+            toast("Restaurant created successfully.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function archiveRestaurant() {
+        const restaurant = state.restaurant;
+        if (!restaurant) return;
+
+        const confirmed = confirm(
+            `Archive "${restaurant.name}"? Its data will be preserved, but its public menu will become unavailable.`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await request(
+                `/restaurants/item.php?id=${encodeURIComponent(restaurant.id)}`,
+                { method: "DELETE", csrf: true }
+            );
+
+            state.restaurant = null;
+            await loadRestaurants();
+            toast("Restaurant archived.");
+        } catch (error) {
+            toast(error.message);
+        }
     }
 
     function renderAll() {

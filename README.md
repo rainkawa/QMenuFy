@@ -6,9 +6,36 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.0 — Integration Foundation
+v0.8.3 — Restaurant Admin Integration
 
 ## Version History
+
+### v0.8.3 — Restaurant Admin Integration
+- Added restaurant creation directly from the restaurant admin panel.
+- Added restaurant switching for accounts managing multiple restaurants.
+- Added restaurant archiving from the admin panel.
+- Preserved restaurant data when archiving.
+- Added integration tests for multiple restaurants and unique slugs.
+- Added cross-user isolation tests for restaurants, categories and products.
+- Added role-permission tests for staff memberships.
+- Updated backend release metadata and audit version to v0.8.3.
+- No database migration required.
+
+### v0.8.2 — Authentication Integration
+- Added automated authentication integration tests against MariaDB.
+- Verified registration, duplicate registration and login.
+- Verified session persistence and logout invalidation.
+- Verified CSRF rejection and session preservation.
+- Verified inactive account login rejection.
+- Verified unauthorized API access is blocked.
+
+### v0.8.1 — Database Integration
+- Installed and configured a local MariaDB development database.
+- Verified the PHP PDO MySQL connection.
+- Applied the initial database migrations.
+- Verified database tables, indexes and foreign-key relationships.
+- Verified migration repeatability.
+
 
 ### v0.8.0 — Integration Foundation
 - Standardized the restaurant admin API base URL.
