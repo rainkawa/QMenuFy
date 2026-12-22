@@ -128,199 +128,7 @@
         }
     };
 
-    let products = [
-        {
-            id: 1,
-            category: "pizza",
-            price: 9.50,
-            image: "https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Margherita",
-                sq: "Margherita",
-                de: "Margherita",
-                tr: "Margherita"
-            },
-            description: {
-                en: "Tomato sauce, mozzarella, fresh basil.",
-                sq: "Salcë domatesh, mozzarella dhe borzilok i freskët.",
-                de: "Tomatensauce, Mozzarella und frisches Basilikum.",
-                tr: "Domates sosu, mozzarella ve taze fesleğen."
-            }
-        },
-        {
-            id: 2,
-            category: "pizza",
-            price: 12.00,
-            image: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=500&q=80",
-            vegetarian: false,
-            name: {
-                en: "Pepperoni",
-                sq: "Pepperoni",
-                de: "Pepperoni",
-                tr: "Pepperoni"
-            },
-            description: {
-                en: "Mozzarella, tomato sauce and spicy pepperoni.",
-                sq: "Mozzarella, salcë domatesh dhe pepperoni pikant.",
-                de: "Mozzarella, Tomatensauce und würzige Pepperoni.",
-                tr: "Mozzarella, domates sosu ve acılı pepperoni."
-            }
-        },
-        {
-            id: 3,
-            category: "pizza",
-            price: 11.50,
-            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Four Cheese",
-                sq: "Katër Djathërat",
-                de: "Vier Käse",
-                tr: "Dört Peynirli"
-            },
-            description: {
-                en: "Mozzarella, parmesan, gorgonzola and ricotta.",
-                sq: "Mozzarella, parmesan, gorgonzola dhe ricotta.",
-                de: "Mozzarella, Parmesan, Gorgonzola und Ricotta.",
-                tr: "Mozzarella, parmesan, gorgonzola ve ricotta."
-            }
-        },
-        {
-            id: 4,
-            category: "pasta",
-            price: 10.50,
-            image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=500&q=80",
-            vegetarian: false,
-            name: {
-                en: "Carbonara",
-                sq: "Carbonara",
-                de: "Carbonara",
-                tr: "Carbonara"
-            },
-            description: {
-                en: "Creamy sauce, parmesan, egg and crispy pancetta.",
-                sq: "Salcë kremoze, parmesan, vezë dhe pancetta.",
-                de: "Cremige Sauce, Parmesan, Ei und knusprige Pancetta.",
-                tr: "Kremalı sos, parmesan, yumurta ve çıtır pancetta."
-            }
-        },
-        {
-            id: 5,
-            category: "pasta",
-            price: 9.00,
-            image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Pesto Pasta",
-                sq: "Makarona Pesto",
-                de: "Pesto Pasta",
-                tr: "Pesto Makarna"
-            },
-            description: {
-                en: "Fresh basil pesto, parmesan and olive oil.",
-                sq: "Pesto me borzilok të freskët, parmesan dhe vaj ulliri.",
-                de: "Frisches Basilikumpesto, Parmesan und Olivenöl.",
-                tr: "Taze fesleğenli pesto, parmesan ve zeytinyağı."
-            }
-        },
-        {
-            id: 6,
-            category: "salads",
-            price: 7.50,
-            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Garden Salad",
-                sq: "Sallatë Kopshti",
-                de: "Gartensalat",
-                tr: "Bahçe Salatası"
-            },
-            description: {
-                en: "Fresh greens, cherry tomatoes, cucumber and feta.",
-                sq: "Sallatë e freskët, domate qershi, kastravec dhe feta.",
-                de: "Frisches Blattgemüse, Kirschtomaten, Gurke und Feta.",
-                tr: "Taze yeşillikler, cherry domates, salatalık ve feta."
-            }
-        },
-        {
-            id: 7,
-            category: "desserts",
-            price: 5.50,
-            image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Tiramisu",
-                sq: "Tiramisu",
-                de: "Tiramisu",
-                tr: "Tiramisu"
-            },
-            description: {
-                en: "Classic Italian dessert with coffee and mascarpone.",
-                sq: "Ëmbëlsirë italiane me kafe dhe mascarpone.",
-                de: "Klassisches italienisches Dessert mit Kaffee und Mascarpone.",
-                tr: "Kahve ve mascarpone ile klasik İtalyan tatlısı."
-            }
-        },
-        {
-            id: 8,
-            category: "desserts",
-            price: 6.00,
-            image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Gelato",
-                sq: "Gelato",
-                de: "Gelato",
-                tr: "Gelato"
-            },
-            description: {
-                en: "Italian-style ice cream. Ask for today's flavors.",
-                sq: "Akullore italiane. Pyesni për shijet e ditës.",
-                de: "Italienisches Eis. Fragen Sie nach den heutigen Sorten.",
-                tr: "İtalyan usulü dondurma. Günün çeşitlerini sorabilirsiniz."
-            }
-        },
-        {
-            id: 9,
-            category: "drinks",
-            price: 2.50,
-            image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Fresh Lemonade",
-                sq: "Limonadë e Freskët",
-                de: "Frische Limonade",
-                tr: "Taze Limonata"
-            },
-            description: {
-                en: "Freshly squeezed lemons, mint and sparkling water.",
-                sq: "Limon i freskët, nenexhik dhe ujë mineral.",
-                de: "Frisch gepresste Zitronen, Minze und Mineralwasser.",
-                tr: "Taze sıkılmış limon, nane ve soda."
-            }
-        },
-        {
-            id: 10,
-            category: "drinks",
-            price: 2.00,
-            image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=500&q=80",
-            vegetarian: true,
-            name: {
-                en: "Iced Tea",
-                sq: "Çaj i Ftohtë",
-                de: "Eistee",
-                tr: "Soğuk Çay"
-            },
-            description: {
-                en: "Refreshing homemade iced tea.",
-                sq: "Çaj i ftohtë freskues i përgatitur në shtëpi.",
-                de: "Erfrischender hausgemachter Eistee.",
-                tr: "Ferahlatıcı ev yapımı soğuk çay."
-            }
-        }
-    ];
-
+    let products = [];
 
     let categoryKeys = ["all", "pizza", "pasta", "salads", "desserts", "drinks"];
     let adminCategories = [];
@@ -346,48 +154,14 @@
     }
 
     function loadAdminMenuData() {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return false;
-
-            const data = JSON.parse(raw);
-
-            if (!data || !Array.isArray(data.categories) ||
-                !Array.isArray(data.products) || !data.restaurant) {
-                return false;
-            }
-
-            adminCategories = data.categories;
-            adminRestaurant = data.restaurant;
-
-            categoryKeys = [
-                "all",
-                ...adminCategories.map(category => category.id)
-            ];
-
-            products = data.products
-                .filter(product => product.active)
-                .map(product => ({
-                    id: product.id,
-                    category: product.category,
-                    price: Number(product.price) || 0,
-                    image: product.image || "",
-                    vegetarian: false,
-                    name: product.name || "",
-                    description: product.description || ""
-                }));
-
-            return true;
-        } catch (error) {
-            console.warn("Could not load admin menu data:", error);
-            return false;
-        }
+        return false;
     }
+
 
     function getCategoryLabel(id) {
         if (id === "all") return translations[currentLanguage].all;
 
-        const custom = adminCategories.find(category => category.id === id);
+        const custom = adminCategories.find(category => String(category.id) === String(id));
         if (custom) return custom.name;
 
         return translations[currentLanguage].categories[id] || id;
@@ -553,36 +327,36 @@
         renderProducts();
     });
 
-    window.addEventListener("storage", event => {
-        if (event.key !== STORAGE_KEY && event.key !== null) return;
-
-        if (loadAdminMenuData()) {
-            applyRestaurantSettings();
-
-            if (!categoryKeys.includes(activeCategory)) {
-                activeCategory = "all";
-            }
-
-            renderCategories();
-            renderProducts();
-        }
-    });
 
     document.addEventListener("qmenufy:languagechange", event => {
         currentLanguage = event.detail.language;
         translatePage();
     });
 
+    window.QMenuFySetPublicMenu = function (data) {
+        adminRestaurant = data.restaurant || null;
+        adminCategories = Array.isArray(data.categories) ? data.categories : [];
+        products = Array.isArray(data.products) ? data.products : [];
+
+        categoryKeys = ["all", ...adminCategories.map(category => String(category.id))];
+
+        if (!categoryKeys.includes(activeCategory)) {
+            activeCategory = "all";
+        }
+
+        applyRestaurantSettings();
+        renderCategories();
+        renderProducts();
+    };
+
     document.getElementById("currentYear").textContent =
         new Date().getFullYear();
 
-    loadAdminMenuData();
-    applyRestaurantSettings();
     translatePage();
 
     if (window.lucide) {
         window.lucide.createIcons();
     }
 
-    console.info("QMenuFy v0.6.0 Public Menu initialized.");
+    console.info("QMenuFy v0.7.7 Public Menu initialized.");
 })();

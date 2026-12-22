@@ -6,9 +6,21 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.7.6 — Admin Panel Integration
+v0.7.7 — Public Menu Integration
 
 ## Version History
+
+### v0.7.7 — Public Menu Integration
+- Added a public restaurant menu endpoint using restaurant slugs.
+- Added public category and available product retrieval.
+- Added multilingual product description retrieval.
+- Hidden inactive categories and unavailable products from public menus.
+- Prevented access to inactive or archived restaurant menus.
+- Connected the public menu frontend to the database API.
+- Removed hardcoded sample products and localStorage menu loading.
+- Added restaurant-specific public menu titles and details.
+- Added clean restaurant slug routing through Apache rewrite rules.
+- Preserved the existing four-language menu interface, search and sorting.
 
 ### v0.7.6 — Admin Panel Integration
 - Connected the restaurant admin panel to the PHP JSON API.
@@ -236,6 +248,7 @@ v0.7.6 — Admin Panel Integration
 - `api/restaurants/` — Restaurant management API endpoints
 - `api/categories/` — Category management API endpoints
 - `api/products/` — Product management API endpoints
+- `api/public/` — Public restaurant menu endpoints
 - `backend/` — Private PHP backend
 - `backend/config/` — Private configuration
 - `backend/src/` — Backend classes and access-control helpers
