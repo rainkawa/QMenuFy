@@ -1,0 +1,200 @@
+(() => {
+  "use strict";
+
+  const KEY = "qmenufy-platform-demo-v1";
+  const $ = (s, p = document) => p.querySelector(s);
+  const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+
+  const defaults = {
+    restaurants: [
+      {id:"r-001",name:"Bella Restaurant",email:"hello@bella.example",plan:"Professional",status:"active"},
+      {id:"r-002",name:"Urban Coffee",email:"contact@urban.example",plan:"Standard",status:"active"},
+      {id:"r-003",name:"Green Garden",email:"info@green.example",plan:"Standard",status:"inactive"}
+    ],
+    plans: [
+      {id:"standard",name:"Standard",price:29,description:"A simple digital menu for growing restaurants.",features:["Digital QR menu","Menu management","Multilingual descriptions","Mobile-friendly design"]},
+      {id:"professional",name:"Professional",price:39,description:"More flexibility for restaurants that need more.",features:["Everything in Standard","Advanced menu options","Priority support","Professional package"]}
+    ],
+    settings:{name:"QMenuFy",email:"",currency:"EUR"}
+  };
+
+  let state = load();
+  let editingId = null;
+  let toastTimer;
+
+  function clone(value){return JSON.parse(JSON.stringify(value));}
+  function load(){
+    try{
+      const saved=localStorage.getItem(KEY);
+      if(!saved)return clone(defaults);
+      const parsed=JSON.parse(saved);
+      if(!parsed || !Array.isArray(parsed.restaurants) || !Array.isArray(parsed.plans) || !parsed.settings) return clone(defaults);
+      return parsed;
+    }catch{return clone(defaults);}
+  }
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
+    catch{notify("Could not save. Browser storage may be unavailable.");return false;}
+  }
+  function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function iconRefresh(){if(window.lucide)window.lucide.createIcons();}
+  function notify(message){
+    const toast=$("#toast");toast.textContent=message;toast.classList.add("show");
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
+  }
+  function id(){return "r-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6);}
+  function showView(name){
+    const target=$("#view-"+name);if(!target)return;
+    $$(".view").forEach(v=>v.classList.toggle("active",v===target));
+    $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+    $("#breadcrumb").textContent=({overview:"Overview",restaurants:"Restaurants",plans:"Plans & Pricing",settings:"Platform Settings"})[name]||"Overview";
+    $("#sidebar").classList.remove("open");
+    if(name==="restaurants")renderRestaurants();
+    if(name==="plans")renderPlans();
+    iconRefresh();
+  }
+  function statusPill(status){
+    return `<span class="status-pill ${status==="active"?"active":"inactive"}">${status==="active"?"Active":"Inactive"}</span>`;
+  }
+  function restaurantCell(r){
+    const initial=escapeHTML((r.name||"R").trim().charAt(0).toUpperCase());
+    return `<div class="restaurant-cell"><span class="restaurant-symbol">${initial}</span><div><strong>${escapeHTML(r.name)}</strong><small>${escapeHTML(r.id)}</small></div></div>`;
+  }
+  function renderOverview(){
+    const list=state.restaurants;
+    $("#statRestaurants").textContent=list.length;
+    $("#statActive").textContent=list.filter(r=>r.status==="active").length;
+    $("#statQR").textContent=list.length;
+    $("#statPlans").textContent=state.plans.length;
+    $("#restaurantCount").textContent=list.length;
+    const recent=[...list].slice(-4).reverse();
+    $("#recentRestaurants").innerHTML=recent.map(r=>`<tr><td>${restaurantCell(r)}</td><td>${escapeHTML(r.plan)}</td><td>${statusPill(r.status)}</td></tr>`).join("");
+    $("#recentEmpty").hidden=recent.length>0;
+  }
+  function renderRestaurants(){
+    const search=$("#restaurantSearch").value.trim().toLowerCase();
+    const filter=$("#restaurantFilter").value;
+    const list=state.restaurants.filter(r=>(r.name+" "+r.email).toLowerCase().includes(search)&&(filter==="all"||r.status===filter));
+    $("#restaurantTable").innerHTML=list.map(r=>`
+      <tr>
+        <td>${restaurantCell(r)}</td>
+        <td>${escapeHTML(r.email||"—")}</td>
+        <td>${escapeHTML(r.plan)}</td>
+        <td>${statusPill(r.status)}</td>
+        <td><div class="action-group">
+          <button class="action-btn" data-edit="${escapeHTML(r.id)}" title="Edit"><i data-lucide="pencil"></i></button>
+          <button class="action-btn" data-toggle="${escapeHTML(r.id)}" title="Toggle status"><i data-lucide="${r.status==="active"?"pause":"play"}"></i></button>
+          <button class="action-btn" data-delete="${escapeHTML(r.id)}" title="Delete"><i data-lucide="trash-2"></i></button>
+        </div></td>
+      </tr>`).join("");
+    $("#restaurantEmpty").hidden=list.length>0;
+    iconRefresh();
+  }
+  function renderPlans(){
+    $("#planGrid").innerHTML=state.plans.map((p,i)=>`
+      <article class="plan-card ${i===1?"featured":""}">
+        <div class="plan-top"><h2>${escapeHTML(p.name)}</h2><span class="plan-tag">${i===1?"POPULAR":"PACKAGE"}</span></div>
+        <div class="plan-price">€${Number(p.price).toFixed(0)}<small> / one-time</small></div>
+        <p>${escapeHTML(p.description)}</p>
+        <ul class="plan-features">${p.features.map(f=>`<li><i data-lucide="check-circle-2"></i>${escapeHTML(f)}</li>`).join("")}</ul>
+        <button class="secondary-btn plan-edit" data-edit-plan="${escapeHTML(p.id)}"><i data-lucide="pencil"></i> Edit price</button>
+      </article>`).join("");
+    iconRefresh();
+  }
+  function renderSettings(){
+    $("#settingName").value=state.settings.name||"";
+    $("#settingEmail").value=state.settings.email||"";
+    $("#settingCurrency").value=state.settings.currency||"EUR";
+  }
+  function renderAll(){
+    renderOverview();renderRestaurants();renderPlans();renderSettings();
+    $("#today").textContent=new Intl.DateTimeFormat("en",{dateStyle:"medium"}).format(new Date());
+    iconRefresh();
+  }
+  function openModal(record=null){
+    editingId=record?.id||null;
+    $("#modalTitle").textContent=record?"Edit restaurant":"Add restaurant";
+    $("#formName").value=record?.name||"";
+    $("#formEmail").value=record?.email||"";
+    $("#formPlan").value=record?.plan||"Standard";
+    $("#formStatus").value=record?.status||"active";
+    $("#restaurantModal").hidden=false;
+    $("#formName").focus();
+  }
+  function closeModal(){$("#restaurantModal").hidden=true;editingId=null;}
+  function saveRestaurant(event){
+    event.preventDefault();
+    const name=$("#formName").value.trim();
+    if(!name){notify("Restaurant name is required.");return;}
+    const record={id:editingId||id(),name,email:$("#formEmail").value.trim(),plan:$("#formPlan").value,status:$("#formStatus").value};
+    if(editingId){
+      const index=state.restaurants.findIndex(r=>r.id===editingId);
+      if(index!==-1)state.restaurants[index]=record;
+    }else state.restaurants.push(record);
+    if(save()){closeModal();renderAll();notify(editingId?"Restaurant updated.":"Restaurant added.");}
+  }
+
+  $$(".nav-item").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+  $$("[data-go]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.go)));
+  $("#mobileToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+  $("#addRestaurant").addEventListener("click",()=>openModal());
+  $("#closeModal").addEventListener("click",closeModal);
+  $("#cancelModal").addEventListener("click",closeModal);
+  $("#restaurantForm").addEventListener("submit",saveRestaurant);
+  $("#restaurantModal").addEventListener("click",e=>{if(e.target===$("#restaurantModal"))closeModal();});
+  $("#restaurantSearch").addEventListener("input",renderRestaurants);
+  $("#restaurantFilter").addEventListener("change",renderRestaurants);
+
+  $("#restaurantTable").addEventListener("click",e=>{
+    const edit=e.target.closest("[data-edit]");
+    const toggle=e.target.closest("[data-toggle]");
+    const del=e.target.closest("[data-delete]");
+    if(edit){
+      const record=state.restaurants.find(r=>r.id===edit.dataset.edit);
+      if(record)openModal(record);
+    }
+    if(toggle){
+      const record=state.restaurants.find(r=>r.id===toggle.dataset.toggle);
+      if(record){record.status=record.status==="active"?"inactive":"active";if(save()){renderAll();notify("Restaurant status updated.");}}
+    }
+    if(del){
+      const record=state.restaurants.find(r=>r.id===del.dataset.delete);
+      if(record&&confirm(`Delete "${record.name}" from demo records?`)){
+        state.restaurants=state.restaurants.filter(r=>r.id!==record.id);
+        if(save()){renderAll();notify("Restaurant deleted.");}
+      }
+    }
+  });
+
+  $("#planGrid").addEventListener("click",e=>{
+    const button=e.target.closest("[data-edit-plan]");if(!button)return;
+    const plan=state.plans.find(p=>p.id===button.dataset.editPlan);if(!plan)return;
+    const value=prompt(`Set ${plan.name} one-time price in EUR:`,String(plan.price));
+    if(value===null)return;
+    const price=Number(value);
+    if(!Number.isFinite(price)||price<0||price>9999){notify("Enter a valid price.");return;}
+    plan.price=price;
+    if(save()){renderPlans();notify("Demo plan price updated.");}
+  });
+
+  $("#settingsForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    state.settings={name:$("#settingName").value.trim(),email:$("#settingEmail").value.trim(),currency:$("#settingCurrency").value};
+    if(!state.settings.name){notify("Platform name is required.");return;}
+    if(save())notify("Settings saved.");
+  });
+
+  $("#resetDemo").addEventListener("click",()=>{
+    if(!confirm("Restore all original demo restaurants, plans and settings?"))return;
+    state=clone(defaults);
+    if(save()){renderAll();showView("overview");notify("Demo data restored.");}
+  });
+
+  window.addEventListener("storage",e=>{
+    if(e.key===KEY){state=load();renderAll();}
+  });
+
+  renderAll();
+})();

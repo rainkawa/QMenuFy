@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0a10">
+  <meta name="robots" content="noindex,nofollow">
+  <title>QMenuFy — Platform Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../assets/platform/css/platform.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="./">
+      <span class="brand-mark">Q</span>
+      <span>QMenuFy<small>PLATFORM CONTROL</small></span>
+    </a>
+
+    <div class="admin-card">
+      <div class="avatar">M</div>
+      <div><strong>Platform Admin</strong><small>Administrator</small></div>
+      <span class="online-dot"></span>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview"><i data-lucide="layout-dashboard"></i> Overview</button>
+      <button class="nav-item" data-view="restaurants"><i data-lucide="store"></i> Restaurants <span id="restaurantCount">0</span></button>
+      <button class="nav-item" data-view="plans"><i data-lucide="layers"></i> Plans & Pricing</button>
+    </nav>
+
+    <div class="nav-label nav-settings-label">SYSTEM</div>
+    <nav class="nav">
+      <button class="nav-item" data-view="settings"><i data-lucide="settings"></i> Platform Settings</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="demo-note">
+        <i data-lucide="info"></i>
+        <strong>Demo environment</strong>
+        <p>This panel currently uses browser storage. No real subscriptions or payments are processed.</p>
+      </div>
+      <a class="back-link" href="../"><i data-lucide="arrow-left"></i> Back to website</a>
+      <div class="sidebar-footer">QMenuFy Platform <span>v0.5.0</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-toggle" id="mobileToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="breadcrumb">QMenuFy <i data-lucide="chevron-right"></i> <strong id="breadcrumb">Overview</strong></div>
+      <div class="top-actions">
+        <span class="environment"><span></span> DEMO MODE</span>
+        <div class="top-avatar">M</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="view active" id="view-overview">
+        <div class="page-heading">
+          <div><span class="eyebrow">PLATFORM OVERVIEW</span><h1>Dashboard</h1><p>Monitor your QMenuFy platform at a glance.</p></div>
+          <span class="date-label" id="today"></span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-head">Total restaurants <span class="stat-icon purple"><i data-lucide="store"></i></span></div><strong id="statRestaurants">0</strong><small>Registered demo records</small></article>
+          <article class="stat-card"><div class="stat-head">Active restaurants <span class="stat-icon green"><i data-lucide="check-circle"></i></span></div><strong id="statActive">0</strong><small>Currently marked active</small></article>
+          <article class="stat-card"><div class="stat-head">QR menus <span class="stat-icon blue"><i data-lucide="qr-code"></i></span></div><strong id="statQR">0</strong><small>One per demo restaurant</small></article>
+          <article class="stat-card"><div class="stat-head">Available plans <span class="stat-icon orange"><i data-lucide="layers"></i></span></div><strong id="statPlans">0</strong><small>Configured packages</small></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Recent restaurants</h2><p>Latest entries in your platform</p></div><button class="text-btn" data-go="restaurants">View all <i data-lucide="arrow-right"></i></button></div>
+            <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>PLAN</th><th>STATUS</th></tr></thead><tbody id="recentRestaurants"></tbody></table></div>
+            <div class="empty" id="recentEmpty" hidden>No restaurants have been added yet.</div>
+          </section>
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Platform status</h2><p>Current environment information</p></div></div>
+            <div class="status-row"><span class="status-symbol green"><i data-lucide="check"></i></span><div><strong>Frontend</strong><small>Operational</small></div><span class="status-text">READY</span></div>
+            <div class="status-row"><span class="status-symbol blue"><i data-lucide="database"></i></span><div><strong>Data storage</strong><small>Browser localStorage</small></div><span class="status-text">DEMO</span></div>
+            <div class="status-row"><span class="status-symbol orange"><i data-lucide="credit-card"></i></span><div><strong>Payments</strong><small>Not connected</small></div><span class="status-text pending">PENDING</span></div>
+            <div class="status-row"><span class="status-symbol purple"><i data-lucide="shield-check"></i></span><div><strong>Authentication</strong><small>Not implemented</small></div><span class="status-text pending">PENDING</span></div>
+          </section>
+        </div>
+
+        <section class="panel quick-panel">
+          <div class="panel-heading"><div><h2>Quick actions</h2><p>Manage your platform</p></div></div>
+          <div class="quick-grid">
+            <button class="quick-action" data-go="restaurants"><span><i data-lucide="plus"></i></span><strong>Add restaurant</strong><small>Register a new demo entry</small></button>
+            <button class="quick-action" data-go="plans"><span><i data-lucide="sliders-horizontal"></i></span><strong>Manage plans</strong><small>Review package pricing</small></button>
+            <button class="quick-action" data-go="settings"><span><i data-lucide="settings"></i></span><strong>Platform settings</strong><small>Configure platform details</small></button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-restaurants">
+        <div class="page-heading">
+          <div><span class="eyebrow">CUSTOMER MANAGEMENT</span><h1>Restaurants</h1><p>Manage restaurant records registered on QMenuFy.</p></div>
+          <button class="primary-btn" id="addRestaurant"><i data-lucide="plus"></i> Add restaurant</button>
+        </div>
+        <div class="toolbar panel">
+          <label class="search"><i data-lucide="search"></i><input id="restaurantSearch" type="search" placeholder="Search restaurants..."></label>
+          <select id="restaurantFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+        </div>
+        <section class="panel">
+          <div class="table-wrap"><table><thead><tr><th>RESTAURANT</th><th>CONTACT</th><th>PLAN</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="restaurantTable"></tbody></table></div>
+          <div class="empty" id="restaurantEmpty" hidden>No matching restaurants found.</div>
+        </section>
+        <p class="footnote">These are demo records only. No real customer accounts are created.</p>
+      </section>
+
+      <section class="view" id="view-plans">
+        <div class="page-heading"><div><span class="eyebrow">COMMERCIAL CONFIGURATION</span><h1>Plans & Pricing</h1><p>Review the current QMenuFy package structure.</p></div></div>
+        <div class="plan-grid" id="planGrid"></div>
+        <div class="notice"><i data-lucide="info"></i><div><strong>Pricing configuration is local to this demo.</strong><p>Changing a price here does not update a checkout page or charge customers.</p></div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-heading"><div><span class="eyebrow">SYSTEM CONFIGURATION</span><h1>Platform Settings</h1><p>Basic platform information and demo preferences.</p></div></div>
+        <form class="panel settings-form" id="settingsForm">
+          <div class="panel-heading"><div><h2>General information</h2><p>Platform identity and contact details</p></div></div>
+          <label>Platform name<input name="name" id="settingName" maxlength="60" required></label>
+          <label>Support email<input name="email" id="settingEmail" type="email" placeholder="support@example.com"></label>
+          <label>Default currency<select name="currency" id="settingCurrency"><option value="EUR">EUR — Euro (€)</option></select></label>
+          <div class="form-actions"><button class="primary-btn" type="submit"><i data-lucide="save"></i> Save settings</button></div>
+        </form>
+        <div class="panel danger-panel"><div><h2>Demo data</h2><p>Restore the original sample records and package settings.</p></div><button class="danger-btn" id="resetDemo">Reset demo data</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="modal-backdrop" id="restaurantModal" hidden>
+  <form class="modal" id="restaurantForm">
+    <div class="modal-heading"><div><span class="eyebrow">RESTAURANT RECORD</span><h2 id="modalTitle">Add restaurant</h2></div><button type="button" class="icon-btn" id="closeModal" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <label>Restaurant name<input id="formName" maxlength="80" required placeholder="e.g. Bella Restaurant"></label>
+    <label>Contact email<input id="formEmail" type="email" placeholder="hello@example.com"></label>
+    <label>Plan<select id="formPlan"><option value="Standard">Standard</option><option value="Professional">Professional</option></select></label>
+    <label>Status<select id="formStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+    <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save restaurant</button></div>
+  </form>
+</div>
+
+<script src="../assets/platform/js/platform.js"></script>
+</body>
+</html>
