@@ -6,7 +6,14 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.9.2 — Database & Backup
+v0.9.3 — Restaurant Experience
+
+### v0.9.3 — Restaurant Experience
+- Added a live restaurant setup checklist to the restaurant dashboard.
+- Added setup progress based on restaurant profile, contact, categories, menu items and product images.
+- Added direct navigation from incomplete checklist items to the relevant panel section.
+- Refreshes setup progress automatically after restaurant data changes.
+- No database migration required.
 
 ### v0.9.2 — Database & Backup
 - Added compressed database backup creation using PHP PDO.

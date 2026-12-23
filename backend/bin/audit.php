@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.9.2'
+    && QMENUFY_VERSION === '0.9.3'
 ) {
-    checkPass('Release version is 0.9.2.');
+    checkPass('Release version is 0.9.3.');
 } else {
-    checkFail('Release version mismatch. Expected 0.9.2.');
+    checkFail('Release version mismatch. Expected 0.9.3.');
 }
 
 $classes = [
@@ -121,6 +121,7 @@ $requiredFiles = [
     'backend/bin/restore.php',
     'backend/bin/database-check.php',
     'backend/bin/test-database-backup.sh',
+    'backend/bin/test-restaurant-experience.sh',
     'backend/src/DatabaseBackup.php',
     'backend/src/Environment.php',
     'api/auth/csrf.php',

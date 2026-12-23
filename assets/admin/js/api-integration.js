@@ -183,6 +183,70 @@
                 .qmf-restaurant-select { max-width:130px; }
             }
         `;
+
+            .qmf-setup-guide {
+                margin: 0 0 24px;
+                padding: 22px;
+                border: 1px solid rgba(167,139,250,.2);
+                border-radius: 16px;
+                background: linear-gradient(120deg,rgba(139,92,246,.10),rgba(255,255,255,.025));
+            }
+            .qmf-setup-head {
+                display:flex; align-items:flex-start; justify-content:space-between;
+                gap:16px; flex-wrap:wrap; margin-bottom:16px;
+            }
+            .qmf-setup-head h2 { margin:0 0 5px; font-size:18px; }
+            .qmf-setup-head p { margin:0; color:#aaa; font-size:13px; }
+            .qmf-setup-score {
+                min-width:78px; text-align:right; color:#c4b5fd;
+                font-size:25px; font-weight:800;
+            }
+            .qmf-setup-score small {
+                display:block; color:#999; font-size:11px; font-weight:500;
+            }
+            .qmf-setup-track {
+                height:7px; overflow:hidden; border-radius:20px;
+                background:rgba(255,255,255,.09); margin-bottom:17px;
+            }
+            .qmf-setup-fill {
+                height:100%; border-radius:20px;
+                background:linear-gradient(90deg,#8b5cf6,#c4b5fd);
+                transition:width .25s ease;
+            }
+            .qmf-setup-list {
+                display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+                gap:9px;
+            }
+            .qmf-setup-item {
+                display:flex; align-items:center; gap:10px;
+                min-width:0; padding:11px 12px; border-radius:10px;
+                background:rgba(0,0,0,.16); border:1px solid rgba(255,255,255,.055);
+            }
+            .qmf-setup-mark {
+                width:23px; height:23px; flex:0 0 23px;
+                display:grid; place-items:center; border-radius:50%;
+                background:rgba(255,255,255,.08); color:#aaa; font-size:12px;
+            }
+            .qmf-setup-item.done .qmf-setup-mark {
+                color:#86efac; background:rgba(34,197,94,.13);
+            }
+            .qmf-setup-copy { min-width:0; flex:1; }
+            .qmf-setup-copy strong { display:block; font-size:12px; }
+            .qmf-setup-copy small { display:block; margin-top:3px; color:#999; font-size:11px; }
+            .qmf-setup-action {
+                border:0; background:transparent; color:#c4b5fd;
+                font:inherit; font-size:11px; font-weight:700;
+                cursor:pointer; white-space:nowrap; padding:6px;
+            }
+            .qmf-setup-action:hover { color:#fff; }
+            .qmf-setup-complete {
+                margin-top:14px; color:#86efac; font-size:12px;
+            }
+            @media(max-width:650px) {
+                .qmf-setup-list { grid-template-columns:1fr; }
+                .qmf-setup-guide { padding:16px; }
+            }
+
         document.head.appendChild(style);
     }
 
@@ -879,6 +943,132 @@
         }
     }
 
+    function renderSetupGuide() {
+        const dashboard = $("#view-dashboard");
+        if (!dashboard || !state.restaurant) return;
+
+        let guide = $("#qmfSetupGuide");
+
+        if (!guide) {
+            guide = document.createElement("section");
+            guide.id = "qmfSetupGuide";
+            guide.className = "qmf-setup-guide";
+            guide.setAttribute("aria-labelledby", "qmfSetupTitle");
+
+            const heading = dashboard.querySelector(".page-heading");
+            if (heading) {
+                heading.insertAdjacentElement("afterend", guide);
+            } else {
+                dashboard.prepend(guide);
+            }
+        }
+
+        const restaurant = state.restaurant;
+        const activeCategories = state.categories.filter(item =>
+            Boolean(item.is_active)
+        );
+        const activeProducts = state.products.filter(item =>
+            Boolean(item.is_available)
+        );
+        const productsWithImages = state.products.filter(item =>
+            typeof item.image_url === "string" && item.image_url.trim() !== ""
+        );
+
+        const checks = [
+            {
+                label: "Restaurant name",
+                detail: "Your restaurant has a public identity.",
+                done: Boolean(restaurant.name && restaurant.name.trim().length >= 2),
+                view: "settings",
+                action: "Edit profile"
+            },
+            {
+                label: "Restaurant description",
+                detail: "Tell customers about your restaurant.",
+                done: Boolean(restaurant.description && restaurant.description.trim()),
+                view: "settings",
+                action: "Add description"
+            },
+            {
+                label: "Contact information",
+                detail: "Add an email address or phone number.",
+                done: Boolean(
+                    (restaurant.email && restaurant.email.trim())
+                    || (restaurant.phone && restaurant.phone.trim())
+                ),
+                view: "settings",
+                action: "Add contact"
+            },
+            {
+                label: "Menu category",
+                detail: "At least one visible category is needed.",
+                done: activeCategories.length > 0,
+                view: "categories",
+                action: "Manage categories"
+            },
+            {
+                label: "Available menu item",
+                detail: "Add at least one item customers can order.",
+                done: activeProducts.length > 0,
+                view: "products",
+                action: "Manage menu"
+            },
+            {
+                label: "Product photography",
+                detail: "Add an image to at least one menu item.",
+                done: productsWithImages.length > 0,
+                view: "products",
+                action: "Add images"
+            }
+        ];
+
+        const completed = checks.filter(item => item.done).length;
+        const percentage = Math.round((completed / checks.length) * 100);
+
+        guide.innerHTML = `
+            <div class="qmf-setup-head">
+                <div>
+                    <h2 id="qmfSetupTitle">Restaurant setup</h2>
+                    <p>Complete these steps to improve your public menu.</p>
+                </div>
+                <div class="qmf-setup-score" aria-label="${percentage}% complete">
+                    ${percentage}%
+                    <small>${completed} of ${checks.length} completed</small>
+                </div>
+            </div>
+            <div class="qmf-setup-track"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="${checks.length}"
+                aria-valuenow="${completed}"
+                aria-label="Restaurant setup progress">
+                <div class="qmf-setup-fill" style="width:${percentage}%"></div>
+            </div>
+            <div class="qmf-setup-list">
+                ${checks.map(item => `
+                    <div class="qmf-setup-item ${item.done ? "done" : ""}">
+                        <span class="qmf-setup-mark" aria-hidden="true">
+                            ${item.done ? "✓" : "○"}
+                        </span>
+                        <span class="qmf-setup-copy">
+                            <strong>${escapeHTML(item.label)}</strong>
+                            <small>${escapeHTML(item.detail)}</small>
+                        </span>
+                        ${item.done
+                            ? '<span class="qmf-setup-action">Completed</span>'
+                            : `<button type="button" class="qmf-setup-action"
+                                data-setup-view="${escapeHTML(item.view)}">
+                                ${escapeHTML(item.action)}
+                              </button>`}
+                    </div>
+                `).join("")}
+            </div>
+            ${completed === checks.length
+                ? '<p class="qmf-setup-complete">✓ Your restaurant setup checklist is complete.</p>'
+                : ""}
+        `;
+    }
+
     function renderAll() {
         renderStats();
         renderRecent();
@@ -886,6 +1076,7 @@
         renderProducts();
         renderCategories();
         renderSettings();
+        renderSetupGuide();
         renderRestaurantSwitcher();
     }
 
@@ -1663,6 +1854,14 @@
                 event.stopImmediatePropagation();
                 openProductModal();
             }, true);
+        });
+
+        $("#view-dashboard").addEventListener("click", event => {
+            const action = event.target.closest("[data-setup-view]");
+            if (!action) return;
+
+            event.preventDefault();
+            showView(action.dataset.setupView);
         });
 
         $("#sidebarToggle").addEventListener("click", () =>
