@@ -6,6 +6,17 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
+### v0.9.9 — Release Candidate
+- Added a unified release-candidate validation command.
+- Added release metadata consistency checks across bootstrap, audit, README and health tests.
+- Added PHP syntax validation across backend and API files.
+- Added Bash syntax validation across backend test scripts.
+- Added optional JavaScript syntax validation when Node.js is available.
+- Added checks for private database configuration exclusion from Git.
+- Added production deployment infrastructure validation.
+- Runs the complete end-to-end integration test suite.
+- No database migration required.
+
 ### v0.9.8 — End-to-End Testing
 - Added a unified end-to-end test runner for the complete application workflow.
 - Added live MariaDB connectivity verification before integration tests.

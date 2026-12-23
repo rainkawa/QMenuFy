@@ -142,6 +142,14 @@ PAYLOAD="$(make_payload name "$NAME" email "$EMAIL" password "$PASSWORD")"
 request POST "/api/auth/register.php" "$PAYLOAD" "$TOKEN"
 expect 201 "Temporary account registration"
 
+# Clear only failed login attempts from the local test server IP.
+echo "[INFO] Reset local test IP login attempts"
+mariadb -h 127.0.0.1 -P 3306 \
+    -u qmenufy -pqmenufy qmenufy \
+    -e "DELETE FROM auth_attempts
+        WHERE action = 'login'
+          AND ip_hash = SHA2('127.0.0.1', 256);" >/dev/null
+
 # 3. Login
 PAYLOAD="$(make_payload email "$EMAIL" password "$PASSWORD")"
 request POST "/api/auth/login.php" "$PAYLOAD" "$TOKEN"
@@ -197,6 +205,7 @@ CURRENT_NAME="$(json_value data.user.name)"
     exit 1
 }
 echo "[PASS] Profile name persisted"
+
 
 # 10. Old password no longer works
 PAYLOAD="$(make_payload email "$EMAIL" password "$PASSWORD")"

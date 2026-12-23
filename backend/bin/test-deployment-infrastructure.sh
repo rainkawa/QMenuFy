@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 echo "=========================================="
-echo " QMenuFy v0.9.7 DEPLOYMENT INFRASTRUCTURE"
+echo " QMenuFy DEPLOYMENT INFRASTRUCTURE CHECK"
 echo "=========================================="
 
 ROOT=".htaccess"
@@ -29,10 +29,9 @@ grep -q 'backend/bin/migrate.php' "$DOC"
 grep -q 'api/health.php' "$DOC"
 echo "[PASS] Production deployment documentation."
 
-grep -q "QMENUFY_VERSION === '0.9.7'" "$AUDIT"
-grep -q 'Release version is 0.9.7.' "$AUDIT"
 grep -q 'backend/bin/test-deployment-infrastructure.sh' "$AUDIT"
-echo "[PASS] Release audit metadata."
+grep -q 'QMENUFY_VERSION' backend/bootstrap.php
+echo "[PASS] Release audit integration."
 
 test -f uploads/product-images/.htaccess
 grep -q 'Require all denied' uploads/product-images/.htaccess

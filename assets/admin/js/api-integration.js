@@ -182,8 +182,6 @@
                 .qmf-login-card { padding:23px; }
                 .qmf-restaurant-select { max-width:130px; }
             }
-        `;
-
             .qmf-setup-guide {
                 margin: 0 0 24px;
                 padding: 22px;
@@ -246,6 +244,8 @@
                 .qmf-setup-list { grid-template-columns:1fr; }
                 .qmf-setup-guide { padding:16px; }
             }
+
+        `;
 
         document.head.appendChild(style);
     }
