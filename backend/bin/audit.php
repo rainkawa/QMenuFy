@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.9.0'
+    && QMENUFY_VERSION === '0.9.1'
 ) {
     checkPass('Release version is 0.9.0.');
 } else {
-    checkFail('Release version mismatch. Expected 0.9.0.');
+    checkFail('Release version mismatch. Expected 0.9.1.');
 }
 
 $classes = [
@@ -114,6 +114,7 @@ foreach ($classes as $class) {
 $requiredFiles = [
     'api/health.php',
     'backend/bin/environment-check.php',
+    'backend/bin/test-security-hardening.sh',
     'backend/src/Environment.php',
     'api/auth/csrf.php',
     'api/auth/register.php',

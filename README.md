@@ -6,7 +6,18 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.9.0 — Production Foundation
+v0.9.1 — Security Hardening
+
+### v0.9.1 — Security Hardening
+- Added 30-minute idle session expiration.
+- Added 12-hour absolute session expiration.
+- Regenerated session identifiers after authentication and logout.
+- Strengthened session cookie configuration.
+- Added additional cross-origin security headers.
+- Added automated security hardening integration tests.
+- No database migration required.
+
+### v0.9.0 — Production Foundation
 
 ## Version History
 
