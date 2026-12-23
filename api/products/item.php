@@ -143,21 +143,27 @@ if ($method === 'PATCH') {
         }
 
         if (array_key_exists('translations', $data)) {
-            $translationUpsert = $db->prepare(
-                "INSERT INTO product_translations
-                    (product_id, locale, description)
-                 VALUES
-                    (:product_id, :locale, :description)
-                 ON DUPLICATE KEY UPDATE
-                    description = VALUES(description)"
+            $deleteTranslations = $db->prepare(
+                "DELETE FROM product_translations
+                 WHERE product_id = :product_id"
             );
+            $deleteTranslations->execute(['product_id' => $productId]);
 
-            foreach ($data['translations'] as $locale => $description) {
-                $translationUpsert->execute([
-                    'product_id' => $productId,
-                    'locale' => $locale,
-                    'description' => $description,
-                ]);
+            if ($data['translations'] !== []) {
+                $translationInsert = $db->prepare(
+                    "INSERT INTO product_translations
+                        (product_id, locale, description)
+                     VALUES
+                        (:product_id, :locale, :description)"
+                );
+
+                foreach ($data['translations'] as $locale => $description) {
+                    $translationInsert->execute([
+                        'product_id' => $productId,
+                        'locale' => $locale,
+                        'description' => $description,
+                    ]);
+                }
             }
         }
 

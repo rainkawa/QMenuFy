@@ -309,9 +309,18 @@
     }
 
     function safeImage(value) {
+        if (!value || typeof value !== "string") return "";
+
         try {
-            const url = new URL(value);
-            return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+            const url = new URL(value, window.location.origin);
+
+            if (!["http:", "https:"].includes(url.protocol)) return "";
+
+            if (value.startsWith("/") && url.origin !== window.location.origin) {
+                return "";
+            }
+
+            return url.href;
         } catch {
             return "";
         }
@@ -322,7 +331,11 @@
         const category = $("#categoryFilter").value;
         const status = $("#statusFilter").value;
 
-        const filtered = state.products.filter(product => {
+        const ordered = [...state.products].sort((a, b) =>
+            Number(a.sort_order) - Number(b.sort_order) || Number(a.id) - Number(b.id)
+        );
+
+        const filtered = ordered.filter(product => {
             const matchesSearch = `${product.name} ${product.description || ""} ${JSON.stringify(product.translations || {})}`
                 .toLowerCase().includes(search);
             const matchesCategory = category === "all" || String(product.category_id) === category;
@@ -334,28 +347,39 @@
         $("#productResultCount").textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
         $("#productsEmpty").hidden = filtered.length !== 0;
 
-        $("#productsTable").innerHTML = filtered.map(product => `
-            <tr>
-                <td><div class="table-product">
-                    ${productThumb(product)}
-                    <div><strong>${escapeHTML(product.name)}</strong>
-                    <small>${escapeHTML(product.description || "No description")}</small></div>
-                </div></td>
-                <td>${escapeHTML(categoryName(product.category_id))}</td>
-                <td><strong>${new Intl.NumberFormat("en-IE", {
-                    style: "currency", currency: "EUR"
-                }).format(Number(product.price) || 0)}</strong></td>
-                <td><span class="status-pill ${product.is_available ? "active" : "inactive"}">
-                    ${product.is_available ? "Active" : "Unavailable"}
-                </span></td>
-                <td><div class="row-actions">
-                    <button class="row-action" data-edit-product="${product.id}" title="Edit item"><i data-lucide="pencil"></i></button>
-                    <button class="row-action" data-duplicate-product="${product.id}" title="Duplicate item"><i data-lucide="copy"></i></button>
-                    <button class="row-action" data-toggle-product="${product.id}" title="Toggle availability"><i data-lucide="${product.is_available ? "eye-off" : "eye"}"></i></button>
-                    <button class="row-action delete" data-delete-product="${product.id}" title="Delete item"><i data-lucide="trash-2"></i></button>
-                </div></td>
-            </tr>
-        `).join("");
+        $("#productsTable").innerHTML = filtered.map(product => {
+            const position = ordered.findIndex(item => Number(item.id) === Number(product.id));
+            const description = product.description
+                || Object.values(product.translations || {}).find(Boolean)
+                || "No description";
+
+            return `
+                <tr>
+                    <td><div class="table-product">
+                        ${productThumb(product)}
+                        <div><strong>${escapeHTML(product.name)}</strong>
+                        <small>${escapeHTML(description)}</small></div>
+                    </div></td>
+                    <td>${escapeHTML(categoryName(product.category_id))}</td>
+                    <td><strong>${new Intl.NumberFormat("en-IE", {
+                        style: "currency", currency: "EUR"
+                    }).format(Number(product.price) || 0)}</strong></td>
+                    <td><span class="status-pill ${product.is_available ? "active" : "inactive"}">
+                        ${product.is_available ? "Active" : "Unavailable"}
+                    </span></td>
+                    <td><div class="row-actions">
+                        <button class="row-action" data-move-product="${product.id}" data-direction="up"
+                            title="Move up" ${position === 0 ? "disabled" : ""}>↑</button>
+                        <button class="row-action" data-move-product="${product.id}" data-direction="down"
+                            title="Move down" ${position === ordered.length - 1 ? "disabled" : ""}>↓</button>
+                        <button class="row-action" data-edit-product="${product.id}" title="Edit item"><i data-lucide="pencil"></i></button>
+                        <button class="row-action" data-duplicate-product="${product.id}" title="Duplicate item"><i data-lucide="copy"></i></button>
+                        <button class="row-action" data-toggle-product="${product.id}" title="Toggle availability"><i data-lucide="${product.is_available ? "eye-off" : "eye"}"></i></button>
+                        <button class="row-action delete" data-delete-product="${product.id}" title="Delete item"><i data-lucide="trash-2"></i></button>
+                    </div></td>
+                </tr>
+            `;
+        }).join("");
 
         if (window.lucide) window.lucide.createIcons();
     }
@@ -379,9 +403,10 @@
 
     function renderCategories() {
         $("#categoryGrid").innerHTML = state.categories.length
-            ? state.categories.map(category => {
+            ? state.categories.map((category, index) => {
                 const count = state.products.filter(product =>
                     Number(product.category_id) === Number(category.id)).length;
+
                 return `
                     <article class="category-card">
                         <div class="category-card-top">
@@ -389,8 +414,15 @@
                             <span class="nav-count">${count} ${count === 1 ? "item" : "items"}</span>
                         </div>
                         <h3>${escapeHTML(category.name)}</h3>
-                        <p>Menu category</p>
+                        <p>${category.is_active ? "Visible on public menu" : "Hidden from public menu"}</p>
                         <div class="category-card-actions">
+                            <button type="button" data-move-category="${category.id}" data-direction="up"
+                                ${index === 0 ? "disabled" : ""}>↑</button>
+                            <button type="button" data-move-category="${category.id}" data-direction="down"
+                                ${index === state.categories.length - 1 ? "disabled" : ""}>↓</button>
+                            <button type="button" data-toggle-category="${category.id}">
+                                ${category.is_active ? "Hide" : "Show"}
+                            </button>
                             <button type="button" data-edit-category="${category.id}">
                                 <i data-lucide="pencil"></i> Rename
                             </button>
@@ -567,7 +599,21 @@
         $("#productName").value = product?.name || "";
         $("#productCategory").value = product?.category_id || state.categories[0].id;
         $("#productPrice").value = product?.price ?? "";
-        $("#productImage").value = product?.image_url || "";
+        const currentImage = product?.image_url || "";
+        $("#productImage").value = currentImage.startsWith("/")
+            ? ""
+            : currentImage;
+        $("#productImageFile").value = "";
+
+        const preview = $("#productImagePreview");
+        const previewImage = $("#productImagePreviewImg");
+        const previewStatus = $("#productImagePreviewStatus");
+        const previewUrl = safeImage(currentImage);
+
+        preview.hidden = !previewUrl;
+        previewImage.hidden = !previewUrl;
+        previewImage.src = previewUrl;
+        previewStatus.textContent = previewUrl ? "Current product image" : "";
 
         const translations = product?.translations || {};
         for (const locale of ["sq", "en", "tr", "de"]) {
@@ -586,10 +632,89 @@
         document.body.style.overflow = "";
     }
 
+    async function uploadProductImage(productId, file) {
+        const formData = new FormData();
+        formData.append("product_id", String(productId));
+        formData.append("image", file);
+
+        const response = await fetch(`${API}/products/upload-image.php`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Accept": "application/json",
+                "X-CSRF-Token": state.csrf
+            },
+            body: formData
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error(`Image upload returned an invalid response (${response.status}).`);
+        }
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(result.error?.message || `Image upload failed (${response.status}).`);
+        }
+
+        return result.data || {};
+    }
+
+    async function removeProductImage() {
+        const id = $("#productId").value;
+
+        if (!id) {
+            $("#productImage").value = "";
+            $("#productImageFile").value = "";
+            $("#productImagePreview").hidden = true;
+            $("#productImagePreviewImg").hidden = true;
+            return;
+        }
+
+        if (!confirm("Remove this product image?")) return;
+
+        try {
+            const formData = new FormData();
+            formData.append("product_id", id);
+            formData.append("remove", "1");
+
+            const response = await fetch(`${API}/products/upload-image.php`, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json",
+                    "X-CSRF-Token": state.csrf
+                },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(result.error?.message || "Could not remove product image.");
+            }
+
+            $("#productImage").value = "";
+            $("#productImageFile").value = "";
+            $("#productImagePreview").hidden = true;
+            $("#productImagePreviewImg").hidden = true;
+
+            await loadRestaurantData();
+            toast("Product image removed.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
     async function saveProduct(event) {
         event.preventDefault();
 
         const id = $("#productId").value;
+        const existing = id
+            ? state.products.find(item => Number(item.id) === Number(id))
+            : null;
+
         const translations = {};
 
         for (const locale of ["sq", "en", "tr", "de"]) {
@@ -603,7 +728,7 @@
             name: $("#productName").value.trim(),
             description: translations.sq || translations.en || null,
             price: $("#productPrice").value,
-            image_url: $("#productImage").value.trim() || null,
+            image_url: $("#productImage").value.trim() || existing?.image_url || null,
             is_available: $("#productAvailable").checked,
             translations
         };
@@ -613,21 +738,59 @@
             return;
         }
 
+        const imageFile = $("#productImageFile").files[0] || null;
+
         try {
+            let productId = id;
+
             if (id) {
                 await request(`/products/item.php?id=${encodeURIComponent(id)}`, {
                     method: "PATCH", csrf: true, body: payload
                 });
             } else {
-                await request("/products/", {
+                const result = await request("/products/", {
                     method: "POST", csrf: true,
                     body: { restaurant_id: Number(state.restaurant.id), ...payload }
                 });
+                productId = result.product.id;
+            }
+
+            if (imageFile) {
+                await uploadProductImage(productId, imageFile);
             }
 
             closeProductModal();
             await loadRestaurantData();
             toast(id ? "Menu item updated." : "Menu item added.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function moveProduct(id, direction) {
+        const ordered = [...state.products].sort((a, b) =>
+            Number(a.sort_order) - Number(b.sort_order) || Number(a.id) - Number(b.id)
+        );
+
+        const index = ordered.findIndex(item => Number(item.id) === Number(id));
+        const target = direction === "up" ? index - 1 : index + 1;
+
+        if (index < 0 || target < 0 || target >= ordered.length) return;
+
+        [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+
+        try {
+            await request("/products/reorder.php", {
+                method: "POST",
+                csrf: true,
+                body: {
+                    restaurant_id: Number(state.restaurant.id),
+                    product_ids: ordered.map(item => Number(item.id))
+                }
+            });
+
+            await loadRestaurantData();
+            toast("Product order updated.");
         } catch (error) {
             toast(error.message);
         }
@@ -703,6 +866,53 @@
             $("#newCategoryName").value = "";
             await loadRestaurantData();
             toast("Category created.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function moveCategory(id, direction) {
+        const ordered = [...state.categories].sort((a, b) =>
+            Number(a.sort_order) - Number(b.sort_order) || Number(a.id) - Number(b.id)
+        );
+
+        const index = ordered.findIndex(item => Number(item.id) === Number(id));
+        const target = direction === "up" ? index - 1 : index + 1;
+
+        if (index < 0 || target < 0 || target >= ordered.length) return;
+
+        [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+
+        try {
+            await request("/categories/reorder.php", {
+                method: "POST",
+                csrf: true,
+                body: {
+                    restaurant_id: Number(state.restaurant.id),
+                    category_ids: ordered.map(item => Number(item.id))
+                }
+            });
+
+            await loadRestaurantData();
+            toast("Category order updated.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    async function toggleCategory(id) {
+        const category = state.categories.find(item => Number(item.id) === Number(id));
+        if (!category) return;
+
+        try {
+            await request(`/categories/item.php?id=${encodeURIComponent(id)}`, {
+                method: "PATCH",
+                csrf: true,
+                body: { is_active: !category.is_active }
+            });
+
+            await loadRestaurantData();
+            toast(category.is_active ? "Category hidden from public menu." : "Category is visible on public menu.");
         } catch (error) {
             toast(error.message);
         }
@@ -830,8 +1040,9 @@
             const duplicate = event.target.closest("[data-duplicate-product]");
             const remove = event.target.closest("[data-delete-product]");
             const toggle = event.target.closest("[data-toggle-product]");
+            const move = event.target.closest("[data-move-product]");
 
-            if (!edit && !duplicate && !remove && !toggle) return;
+            if (!edit && !duplicate && !remove && !toggle && !move) return;
             event.preventDefault();
             event.stopImmediatePropagation();
 
@@ -843,16 +1054,21 @@
             if (duplicate) duplicateProduct(duplicate.dataset.duplicateProduct);
             if (remove) deleteProduct(remove.dataset.deleteProduct);
             if (toggle) toggleProduct(toggle.dataset.toggleProduct);
+            if (move) moveProduct(move.dataset.moveProduct, move.dataset.direction);
         }, true);
 
         $("#categoryGrid").addEventListener("click", event => {
             const edit = event.target.closest("[data-edit-category]");
             const remove = event.target.closest("[data-delete-category]");
-            if (!edit && !remove) return;
+            const move = event.target.closest("[data-move-category]");
+            const toggle = event.target.closest("[data-toggle-category]");
+            if (!edit && !remove && !move && !toggle) return;
             event.preventDefault();
             event.stopImmediatePropagation();
             if (edit) renameCategory(edit.dataset.editCategory);
             if (remove) deleteCategory(remove.dataset.deleteCategory);
+            if (move) moveCategory(move.dataset.moveCategory, move.dataset.direction);
+            if (toggle) toggleCategory(toggle.dataset.toggleCategory);
         }, true);
 
         $("#productSearch").addEventListener("input", renderProducts);
@@ -861,6 +1077,33 @@
 
         $("#closeModal").addEventListener("click", closeProductModal, true);
         $("#cancelModal").addEventListener("click", closeProductModal, true);
+
+        $("#productImageFile").addEventListener("change", event => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                event.target.value = "";
+                toast("Only JPEG, PNG and WebP images are allowed.");
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                event.target.value = "";
+                toast("Image must be smaller than 5 MB.");
+                return;
+            }
+
+            const preview = $("#productImagePreview");
+            const image = $("#productImagePreviewImg");
+
+            image.src = URL.createObjectURL(file);
+            image.hidden = false;
+            preview.hidden = false;
+            $("#productImagePreviewStatus").textContent = "Selected image — upload will start when you save.";
+        });
+
+        $("#productImageRemove").addEventListener("click", removeProductImage);
 
         $("#productModal").addEventListener("click", event => {
             if (event.target === $("#productModal")) closeProductModal();

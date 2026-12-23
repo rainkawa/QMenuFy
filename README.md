@@ -6,9 +6,32 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.3 — Restaurant Admin Integration
+v0.8.4 — Category & Product Admin Integration
 
 ## Version History
+
+### v0.8.4 — Category & Product Admin Integration
+- Connected category visibility controls to the database API.
+- Added category ordering controls using the existing reorder endpoint.
+- Added product ordering controls using the existing reorder endpoint.
+- Connected product image uploads and removal to the secure upload API.
+- Fixed local managed-image URL rendering in the admin panel.
+- Added selected-image preview and client-side file type and size checks.
+- Changed product translation updates to replace the complete translation set, allowing removed translations to be cleared.
+- Added integration tests for category/product ordering, translation replacement and image uploads.
+- No database migration required.
+
+### v0.8.3 — Restaurant Admin Integration
+- Added restaurant creation directly from the restaurant admin panel.
+- Added restaurant switching for accounts managing multiple restaurants.
+- Added restaurant archiving from the admin panel.
+- Preserved restaurant data when archiving.
+- Added integration tests for multiple restaurants and unique slugs.
+- Added cross-user isolation tests for restaurants, categories and products.
+- Added role-permission tests for staff memberships.
+- Updated backend release metadata and audit version to v0.8.3.
+- No database migration required.
+
 
 ### v0.8.3 — Restaurant Admin Integration
 - Added restaurant creation directly from the restaurant admin panel.

@@ -265,6 +265,9 @@
                 <div class="form-field full-field">
                     <label for="productImage">Image URL</label>
                     <input id="productImage" type="url" placeholder="https://example.com/image.jpg">
+                    <label for="productImageFile">Or upload an image (JPEG, PNG, WebP — max 5 MB)</label>
+                    <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+                    <button id="productImageRemove" type="button" class="secondary-button">Remove current image</button>
                     <div id="productImagePreview" class="image-preview" hidden>
                         <img id="productImagePreviewImg" alt="Product image preview" hidden>
                         <span id="productImagePreviewStatus" role="status"></span>
