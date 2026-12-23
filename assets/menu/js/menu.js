@@ -199,6 +199,21 @@
     let activeCategory = "all";
     let searchQuery = "";
     let sortMode = "featured";
+    let searchTimer = null;
+
+    const productSearchIndex = new WeakMap();
+
+    function rebuildProductSearchIndex() {
+        products.forEach(product => {
+            const searchableText = [
+                localized(product.name),
+                localized(product.description),
+                getCategoryLabel(product.category)
+            ].join(" ").toLocaleLowerCase(currentLanguage);
+
+            productSearchIndex.set(product, searchableText);
+        });
+    }
 
     function translatePage() {
         const dictionary = translations[currentLanguage];
@@ -246,13 +261,8 @@
             const matchesCategory =
                 activeCategory === "all" || product.category === activeCategory;
 
-            const searchableText = [
-                localized(product.name),
-                localized(product.description),
-                getCategoryLabel(product.category)
-            ].join(" ").toLocaleLowerCase(currentLanguage);
-
-            return matchesCategory && searchableText.includes(searchQuery);
+            return matchesCategory
+                && (productSearchIndex.get(product) || "").includes(searchQuery);
         });
 
         if (sortMode === "price-asc") {
@@ -288,8 +298,11 @@
                             <img
                                 src="${escapeHTML(image)}"
                                 alt="${escapeHTML(name)}"
+                                width="132"
+                                height="132"
                                 loading="lazy"
                                 decoding="async"
+                                fetchpriority="low"
                                 onerror="this.style.opacity='.2'">
                         </div>
                     ` : `
@@ -319,8 +332,11 @@
     }
 
     menuSearch.addEventListener("input", () => {
-        searchQuery = menuSearch.value.trim().toLocaleLowerCase(currentLanguage);
-        renderProducts();
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(() => {
+            searchQuery = menuSearch.value.trim().toLocaleLowerCase(currentLanguage);
+            renderProducts();
+        }, 120);
     });
 
     menuSort.addEventListener("change", () => {
@@ -331,6 +347,8 @@
 
     document.addEventListener("qmenufy:languagechange", event => {
         currentLanguage = event.detail.language;
+        searchQuery = menuSearch.value.trim().toLocaleLowerCase(currentLanguage);
+        rebuildProductSearchIndex();
         translatePage();
     });
 
@@ -338,6 +356,7 @@
         adminRestaurant = data.restaurant || null;
         adminCategories = Array.isArray(data.categories) ? data.categories : [];
         products = Array.isArray(data.products) ? data.products : [];
+        rebuildProductSearchIndex();
 
         categoryKeys = ["all", ...adminCategories.map(category => String(category.id))];
 
@@ -359,5 +378,5 @@
         window.lucide.createIcons();
     }
 
-    console.info("QMenuFy v0.7.7 Public Menu initialized.");
+    console.info("QMenuFy v0.9.6 Public Menu initialized.");
 })();

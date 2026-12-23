@@ -6,13 +6,13 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-### v0.9.5 — Platform Admin Finalization
-- Added authenticated platform data refresh without requiring a new login.
-- Added dynamic restaurant package filtering based on configured plans.
-- Added archived restaurant filtering.
-- Corrected platform dashboard metric labels.
-- Updated platform version display and unavailable-action messaging.
-- Preserved existing platform API permissions and database structure.
+### v0.9.6 — Performance & Compatibility
+- Cached normalized product search text to reduce repeated filtering work.
+- Debounced menu search rendering.
+- Added explicit product image dimensions to reduce layout shifts.
+- Added low-priority lazy image loading hints.
+- Added public menu timeout fallback for browsers without AbortController.
+- Added reduced-motion support.
 - No database migration required.
 
 ### v0.9.3 — Restaurant Experience

@@ -167,27 +167,38 @@
         }
 
         try {
-            const controller = new AbortController();
-            const timeoutId = window.setTimeout(
-                () => controller.abort(),
-                12000
-            );
+            const controller = typeof AbortController === "function"
+                ? new AbortController()
+                : null;
 
+            let timeoutId;
             let response;
 
             try {
-                response = await fetch(
-                    `${API_URL}?slug=${encodeURIComponent(slug)}`,
-                    {
-                        method: "GET",
-                        headers: { "Accept": "application/json" },
-                        credentials: "same-origin",
-                        cache: "default",
-                        signal: controller.signal
-                    }
-                );
+                const fetchOptions = {
+                    method: "GET",
+                    headers: { "Accept": "application/json" },
+                    credentials: "same-origin",
+                    cache: "default"
+                };
+
+                if (controller) fetchOptions.signal = controller.signal;
+
+                const timeout = new Promise((resolve, reject) => {
+                    timeoutId = window.setTimeout(() => {
+                        if (controller) controller.abort();
+                        const error = new Error("The menu request timed out.");
+                        error.name = "TimeoutError";
+                        reject(error);
+                    }, 12000);
+                });
+
+                response = await Promise.race([
+                    fetch(`${API_URL}?slug=${encodeURIComponent(slug)}`, fetchOptions),
+                    timeout
+                ]);
             } finally {
-                window.clearTimeout(timeoutId);
+                if (timeoutId !== undefined) window.clearTimeout(timeoutId);
             }
 
             let result;
@@ -242,7 +253,11 @@
         } catch (error) {
             console.error("QMenuFy public menu:", error);
 
-            const message = error.name === "AbortError"
+            const message = (
+                error.name === "AbortError"
+                || error.name === "TimeoutError"
+                || error.message === "The menu request timed out."
+            )
                 ? "The menu request timed out. Please try again."
                 : (error.message || "Unable to load the menu.");
 
