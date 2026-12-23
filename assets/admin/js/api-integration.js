@@ -1122,17 +1122,14 @@
 </html>`);
         printWindow.document.close();
 
-        printWindow.onload = () => {
-            printWindow.focus();
-            printWindow.print();
-        };
-
+        // The QR image is embedded as a data URL.
+        // Trigger printing only once after the document has rendered.
         setTimeout(() => {
             if (!printWindow.closed) {
                 printWindow.focus();
                 printWindow.print();
             }
-        }, 700);
+        }, 500);
     }
 
     async function saveSettings(event) {
@@ -1157,7 +1154,7 @@
             return;
         }
 
-        if (payload.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)) {
+        if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
             toast("Enter a valid contact email address.");
             return;
         }

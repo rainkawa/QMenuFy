@@ -6,9 +6,21 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.4 — Category & Product Admin Integration
+v0.8.5 — Restaurant Profile & QR Integration
 
 ## Version History
+
+### v0.8.5 — Restaurant Profile & QR Integration
+- Connected restaurant profile fields to the restaurant API.
+- Added contact email editing and validation.
+- Connected the public restaurant URL to the QR code preview.
+- Added QR code copy, PNG download and print actions.
+- Fixed client-side email validation.
+- Prevented duplicate QR print triggers.
+- Updated dashboard messaging to reflect backend-connected restaurant data.
+- Added restaurant profile API integration tests.
+- No database migration required.
+
 
 ### v0.8.4 — Category & Product Admin Integration
 - Connected category visibility controls to the database API.
