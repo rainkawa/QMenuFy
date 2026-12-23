@@ -6,9 +6,19 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.5 — Restaurant Profile & QR Integration
+v0.8.6 — Platform Admin Integration
 
 ## Version History
+
+### v0.8.6 — Platform Admin Integration
+- Added authenticated platform administrator login and logout.
+- Added platform administrator access verification.
+- Connected dashboard statistics to the platform API.
+- Connected restaurant listing and status management to the database.
+- Connected plans, platform settings and activity history to their APIs.
+- Removed local demo data from the active platform management views.
+- No database migration required.
+
 
 ### v0.8.5 — Restaurant Profile & QR Integration
 - Connected restaurant profile fields to the restaurant API.

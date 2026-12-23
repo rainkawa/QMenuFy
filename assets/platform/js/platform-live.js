@@ -1,0 +1,770 @@
+(() => {
+  "use strict";
+
+  const API = "../api/";
+  let csrfToken = "";
+  let restaurants = [];
+  let plans = [];
+  let dashboard = {};
+  let activity = [];
+  let settings = {};
+  let currentUser = null;
+
+  const $ = (selector, parent = document) =>
+    parent.querySelector(selector);
+
+  const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+  async function request(path, options = {}) {
+    const headers = {
+      Accept: "application/json",
+      ...(options.headers || {})
+    };
+
+    if (options.body && !headers["Content-Type"]) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(API + path, {
+      credentials: "same-origin",
+      ...options,
+      headers
+    });
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok || result.success !== true) {
+      const error = new Error(
+        result?.error?.message || "Request failed."
+      );
+      error.status = response.status;
+      throw error;
+    }
+
+    return result.data || {};
+  }
+
+  async function getCsrf() {
+    const data = await request("auth/csrf.php");
+    csrfToken = data.csrf_token || "";
+    return csrfToken;
+  }
+
+  async function getCurrentUser() {
+    const data = await request("auth/me.php");
+    currentUser = data.user || null;
+    csrfToken = data.csrf_token || csrfToken;
+    return currentUser;
+  }
+
+  function addStyles() {
+    if ($("#platformLiveStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "platformLiveStyles";
+    style.textContent = `
+      .live-auth-screen {
+        position:fixed; inset:0; z-index:9999;
+        display:grid; place-items:center; padding:20px;
+        background:#0b0a10;
+      }
+      .live-auth-card {
+        width:min(100%,420px); padding:28px;
+        border:1px solid rgba(255,255,255,.1);
+        border-radius:16px; background:#15141e;
+        box-shadow:0 25px 90px #0009;
+      }
+      .live-auth-card h1 {
+        margin:8px 0; font:800 25px Manrope,sans-serif;
+        color:#f4f1fa;
+      }
+      .live-auth-card p {
+        margin:8px 0 20px; color:#918c9e;
+        font-size:12px; line-height:1.6;
+      }
+      .live-auth-card label {
+        display:grid; gap:8px; margin:14px 0;
+        color:#c7c2d0; font-size:11px;
+      }
+      .live-auth-card input {
+        width:100%; height:43px; padding:0 12px;
+        border:1px solid rgba(255,255,255,.1);
+        border-radius:8px; background:#0e0d14;
+        color:#fff; font:12px inherit;
+      }
+      .live-auth-card button {
+        width:100%; min-height:43px; margin-top:10px;
+        border:0; border-radius:8px;
+        background:linear-gradient(135deg,#c4b5fd,#9b7af0);
+        color:#171020; font-weight:800;
+      }
+      .live-auth-error {
+        min-height:18px; margin-top:12px;
+        color:#f17e91; font-size:11px;
+      }
+      .live-logout {
+        min-height:32px; padding:0 11px;
+        border:1px solid rgba(255,255,255,.1);
+        border-radius:7px; background:#ffffff08;
+        color:#ddd5ed; font-size:10px;
+      }
+      .live-status-archived {
+        background:#f2b76d18!important; color:#f2b76d!important;
+      }
+      .live-readonly-note {
+        margin-top:12px; color:#918c9e;
+        font-size:10px; line-height:1.6;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function showAuthScreen(message = "") {
+    $(".layout").hidden = true;
+
+    let screen = $("#platformLiveAuth");
+
+    if (!screen) {
+      screen = document.createElement("div");
+      screen.id = "platformLiveAuth";
+      screen.className = "live-auth-screen";
+      screen.innerHTML = `
+        <form class="live-auth-card" id="platformLiveLogin">
+          <span class="eyebrow">QMENUFY PLATFORM</span>
+          <h1>Administrator login</h1>
+          <p>
+            Sign in with your QMenuFy account that has
+            platform administrator permissions.
+          </p>
+          <label>
+            Email address
+            <input name="email" type="email" maxlength="190"
+              autocomplete="username" required>
+          </label>
+          <label>
+            Password
+            <input name="password" type="password"
+              autocomplete="current-password" required>
+          </label>
+          <button type="submit">Sign in to platform</button>
+          <div class="live-auth-error" id="platformLiveAuthError"
+            role="status">${escapeHTML(message)}</div>
+        </form>
+      `;
+      document.body.appendChild(screen);
+
+      $("#platformLiveLogin").addEventListener("submit", login);
+    } else {
+      $("#platformLiveAuthError").textContent = message;
+      screen.hidden = false;
+    }
+  }
+
+  function showAccessDenied(message) {
+    showAuthScreen(message);
+    const form = $("#platformLiveLogin");
+    if (form) {
+      form.querySelectorAll("input,button").forEach(input => {
+        input.disabled = true;
+      });
+      $("#platformLiveAuthError").textContent = message;
+    }
+  }
+
+  async function login(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = form.querySelector("button");
+    const errorBox = $("#platformLiveAuthError");
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    errorBox.textContent = "";
+
+    try {
+      await getCsrf();
+
+      const data = await request("auth/login.php", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({ email, password })
+      });
+
+      csrfToken = data.csrf_token || csrfToken;
+
+      await getCurrentUser();
+      await loadPlatform();
+
+      $("#platformLiveAuth").hidden = true;
+      $(".layout").hidden = false;
+      addLogoutButton();
+      notify("Platform administrator authenticated.");
+    } catch (error) {
+      errorBox.textContent =
+        error.status === 403
+          ? "Your account does not have platform administrator access."
+          : error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign in to platform";
+    }
+  }
+
+  function notify(message) {
+    const toast = $("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function addLogoutButton() {
+    const actions = $(".top-actions");
+    if (!actions || $("#platformLiveLogout")) return;
+
+    const button = document.createElement("button");
+    button.id = "platformLiveLogout";
+    button.className = "live-logout";
+    button.type = "button";
+    button.textContent = "Log out";
+    button.addEventListener("click", logout);
+    actions.prepend(button);
+
+    const adminName = $(".admin-card strong");
+    if (adminName && currentUser?.name) {
+      adminName.textContent = currentUser.name;
+    }
+
+    const adminEmail = $(".admin-card small");
+    if (adminEmail && currentUser?.email) {
+      adminEmail.textContent = currentUser.email;
+    }
+
+    const demoNote = $(".demo-note");
+    if (demoNote) {
+      demoNote.innerHTML = `
+        <strong>Live environment</strong>
+        <p>Platform data is loaded from the QMenuFy backend.</p>
+      `;
+    }
+
+    const environment = $(".environment");
+    if (environment) {
+      environment.innerHTML = "<span></span> LIVE API";
+    }
+
+    const footer = $(".sidebar-footer");
+    if (footer) footer.innerHTML = "QMenuFy Platform <span>v0.8.6</span>";
+  }
+
+  async function logout() {
+    try {
+      await request("auth/logout.php", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({})
+      });
+    } catch (error) {
+      console.error("Logout request failed:", error);
+    }
+
+    currentUser = null;
+    restaurants = [];
+    plans = [];
+    activity = [];
+    csrfToken = "";
+
+    const button = $("#platformLiveLogout");
+    if (button) button.remove();
+
+    showAuthScreen("You have been logged out.");
+  }
+
+  async function loadPlatform() {
+    const [dashboardData, restaurantData, planData, settingsData, activityData] =
+      await Promise.all([
+        request("platform/dashboard.php"),
+        request("platform/restaurants.php"),
+        request("platform/plans.php"),
+        request("platform/settings.php"),
+        request("platform/activity.php?limit=100")
+      ]);
+
+    dashboard = dashboardData.dashboard || {};
+    restaurants = restaurantData.restaurants || [];
+    plans = planData.plans || [];
+    settings = settingsData.settings || {};
+    activity = activityData.activity || [];
+
+    renderLiveOverview();
+    renderLiveRestaurants();
+    renderLivePlans();
+    renderLiveSettings();
+    renderLiveActivity();
+    disableUnintegratedActions();
+  }
+
+  function statusPill(status) {
+    const label = status === "active"
+      ? "Active"
+      : status === "archived"
+        ? "Archived"
+        : "Inactive";
+
+    const extra = status === "archived"
+      ? " live-status-archived"
+      : "";
+
+    return `<span class="status-pill ${status === "active" ? "active" : "inactive"}${extra}">
+      ${label}
+    </span>`;
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(String(value).replace(" ", "T") + "Z");
+    return Number.isNaN(date.getTime())
+      ? escapeHTML(value)
+      : escapeHTML(date.toLocaleDateString());
+  }
+
+  function renderLiveOverview() {
+    const r = dashboard.restaurants || {};
+
+    $("#statRestaurants").textContent = r.total ?? 0;
+    $("#statActive").textContent = r.active ?? 0;
+    $("#statInactive").textContent = r.inactive ?? 0;
+    $("#statQR").textContent = dashboard.users ?? 0;
+    $("#statPlans").textContent = dashboard.active_plans ?? 0;
+    $("#statPlanValue").textContent = dashboard.products ?? 0;
+
+    const cards = $$(".stat-card");
+    const labels = [
+      ["Total restaurants", "Registered database records"],
+      ["Active restaurants", "Currently active"],
+      ["Inactive restaurants", "Currently inactive"],
+      ["Registered users", "Platform user accounts"],
+      ["Available plans", "Active plan records"],
+      ["Products", "Products across all restaurants"]
+    ];
+
+    cards.forEach((card, index) => {
+      if (!labels[index]) return;
+      const title = $(".stat-head", card);
+      const small = $("small", card);
+      if (title) title.childNodes[0].textContent = labels[index][0] + " ";
+      if (small) small.textContent = labels[index][1];
+    });
+
+    $("#restaurantCount").textContent = r.total ?? 0;
+
+    const total = Math.max(Number(r.total) || 0, 1);
+    const active = Number(r.active) || 0;
+    const inactive = Number(r.inactive) || 0;
+
+    $("#statusBreakdown").innerHTML = `
+      <div class="analytics-line">
+        <div class="analytics-line-head"><span>Active</span><strong>${active}</strong></div>
+        <div class="analytics-track"><span class="analytics-fill active-fill"
+          style="width:${active / total * 100}%"></span></div>
+      </div>
+      <div class="analytics-line">
+        <div class="analytics-line-head"><span>Inactive</span><strong>${inactive}</strong></div>
+        <div class="analytics-track"><span class="analytics-fill inactive-fill"
+          style="width:${inactive / total * 100}%"></span></div>
+      </div>
+      <div class="analytics-line-head">
+        <span>Archived</span><strong>${r.archived ?? 0}</strong>
+      </div>
+      <div class="analytics-summary">
+        <span>${r.total ?? 0} total records</span>
+        <span>${r.archived ?? 0} archived</span>
+      </div>
+    `;
+
+    const counts = plans.map(plan => {
+      const count = restaurants.filter(
+        restaurant => String(restaurant.plan_id) === String(plan.id)
+      ).length;
+      return { name: plan.name, count };
+    });
+
+    $("#planBreakdown").innerHTML = counts.length
+      ? counts.map(plan => `
+          <div class="analytics-line">
+            <div class="analytics-line-head">
+              <span>${escapeHTML(plan.name)}</span>
+              <strong>${plan.count}</strong>
+            </div>
+            <div class="analytics-track">
+              <span class="analytics-fill plan-fill"
+                style="width:${plan.count / total * 100}%"></span>
+            </div>
+          </div>
+        `).join("")
+      : '<div class="empty">No plans configured.</div>';
+
+    const recent = [...restaurants].slice(0, 5);
+
+    $("#recentRestaurants").innerHTML = recent.map(item => `
+      <tr>
+        <td>
+          <div class="restaurant-cell">
+            <span class="restaurant-symbol">${escapeHTML(
+              (item.name || "R").charAt(0).toUpperCase()
+            )}</span>
+            <div>
+              <strong>${escapeHTML(item.name)}</strong>
+              <small>${escapeHTML(item.owner_email || item.slug || "")}</small>
+            </div>
+          </div>
+        </td>
+        <td>${escapeHTML(item.plan_name || "No plan")}</td>
+        <td>${statusPill(item.status)}</td>
+        <td>${formatDate(item.created_at)}</td>
+      </tr>
+    `).join("");
+
+    $("#recentEmpty").hidden = recent.length > 0;
+
+    const statusRows = $$(".status-row");
+    if (statusRows[1]) {
+      $("small", statusRows[1]).textContent = "MariaDB database";
+      $(".status-text", statusRows[1]).textContent = "CONNECTED";
+      $(".status-text", statusRows[1]).classList.remove("pending");
+    }
+    if (statusRows[2]) {
+      $("small", statusRows[2]).textContent = "Not connected";
+      $(".status-text", statusRows[2]).textContent = "PENDING";
+    }
+    if (statusRows[3]) {
+      $("small", statusRows[3]).textContent = "Session + platform role";
+      $(".status-text", statusRows[3]).textContent = "ACTIVE";
+      $(".status-text", statusRows[3]).classList.remove("pending");
+    }
+  }
+
+  function renderLiveRestaurants() {
+    const search = ($("#restaurantSearch")?.value || "").trim().toLowerCase();
+    const filter = $("#restaurantFilter")?.value || "all";
+    const planFilter = $("#restaurantPlanFilter")?.value || "all";
+    const sort = $("#restaurantSort")?.value || "newest";
+
+    const list = restaurants.filter(item => {
+      const text = [
+        item.name, item.email, item.owner_email, item.phone,
+        item.address, item.website, item.slug
+      ].join(" ").toLowerCase();
+
+      return text.includes(search)
+        && (filter === "all" || item.status === filter)
+        && (planFilter === "all" || item.plan_name === planFilter);
+    });
+
+    list.sort((a, b) => {
+      if (sort === "name-asc") return a.name.localeCompare(b.name);
+      if (sort === "name-desc") return b.name.localeCompare(a.name);
+      if (sort === "oldest") return String(a.created_at).localeCompare(String(b.created_at));
+      if (sort === "status") return String(a.status).localeCompare(String(b.status));
+      return String(b.created_at).localeCompare(String(a.created_at));
+    });
+
+    $("#restaurantTable").innerHTML = list.map(item => `
+      <tr>
+        <td>
+          <div class="restaurant-cell">
+            <span class="restaurant-symbol">${escapeHTML(
+              (item.name || "R").charAt(0).toUpperCase()
+            )}</span>
+            <div>
+              <strong>${escapeHTML(item.name)}</strong>
+              <small>#${escapeHTML(item.id)} · ${escapeHTML(item.slug)}</small>
+            </div>
+          </div>
+        </td>
+        <td>${escapeHTML(item.owner_email || item.email || "—")}</td>
+        <td>${escapeHTML(item.plan_name || "No plan")}</td>
+        <td>${statusPill(item.status)}</td>
+        <td>
+          <div class="action-group">
+            <button class="action-btn" data-live-open="${item.id}"
+              title="View details">↗</button>
+            <button class="action-btn" data-live-toggle="${item.id}"
+              title="Change status">${item.status === "active" ? "Ⅱ" : "▶"}</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    $("#restaurantEmpty").hidden = list.length > 0;
+  }
+
+  function showLiveDetail(id) {
+    const item = restaurants.find(r => String(r.id) === String(id));
+    if (!item) return;
+
+    $$(".view").forEach(view =>
+      view.classList.toggle("active", view.id === "view-restaurant-detail")
+    );
+
+    $$(".nav-item").forEach(button =>
+      button.classList.toggle("active", button.dataset.view === "restaurants")
+    );
+
+    $("#breadcrumb").textContent = "Restaurant Details";
+    $("#detailName").textContent = item.name;
+    $("#detailTitle").textContent = item.name;
+    $("#detailId").textContent = "Restaurant #" + item.id;
+    $("#detailAvatar").textContent = (item.name || "R").charAt(0).toUpperCase();
+    $("#detailEmail").textContent = item.email || item.owner_email || "—";
+    $("#detailPhone").textContent = item.phone || "—";
+    $("#detailAddress").textContent = item.address || "—";
+    $("#detailWebsite").textContent = item.website || "—";
+    $("#detailMenuUrl").textContent = item.slug ? "/" + item.slug : "—";
+    $("#detailUpdated").textContent = item.updated_at || "—";
+    $("#detailNotes").textContent = "Not available";
+    $("#detailPlan").textContent = item.plan_name || "No plan";
+    $("#detailStatusText").textContent = item.status;
+    $("#detailCreated").textContent = item.created_at || "—";
+    $("#detailStatus").innerHTML = statusPill(item.status);
+    $("#detailToggle").textContent =
+      item.status === "active" ? "Deactivate account" : "Activate account";
+
+    $("#detailToggle").dataset.liveRestaurant = item.id;
+    $("#detailEdit").disabled = true;
+    $("#detailDelete").disabled = true;
+  }
+
+  async function changeStatus(id) {
+    const item = restaurants.find(r => String(r.id) === String(id));
+    if (!item) return;
+
+    const nextStatus = item.status === "active" ? "inactive" : "active";
+
+    if (!confirm(
+      `Change ${item.name} status to ${nextStatus}?`
+    )) return;
+
+    try {
+      await request(`platform/restaurant.php?id=${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({ status: nextStatus })
+      });
+
+      await loadPlatform();
+      showLiveDetail(id);
+      notify("Restaurant status updated.");
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  function renderLivePlans() {
+    $("#planGrid").innerHTML = plans.length
+      ? plans.map(plan => `
+          <article class="plan-card">
+            <div class="plan-top">
+              <h2>${escapeHTML(plan.name)}</h2>
+              <span class="plan-tag">${Number(plan.is_active) ? "ACTIVE" : "INACTIVE"}</span>
+            </div>
+            <div class="plan-price">
+              €${(Number(plan.price_cents) / 100).toFixed(2)}
+              <small> / ${escapeHTML(plan.currency || "EUR")}</small>
+            </div>
+            <p>${escapeHTML(plan.code || "")}</p>
+            <ul class="plan-features">
+              <li>Active restaurant assignments:
+                ${Number(plan.active_restaurants) || 0}
+              </li>
+              <li>Plan ID: ${Number(plan.id)}</li>
+            </ul>
+          </article>
+        `).join("")
+      : '<div class="empty">No plans found.</div>';
+
+    const notice = $(".notice");
+    if (notice) {
+      notice.innerHTML = `
+        <strong>Live plan information</strong>
+        <p>Plan data is read from the database. Editing prices will be enabled in a later release.</p>
+      `;
+    }
+  }
+
+  function renderLiveSettings() {
+    $("#settingName").value = settings.name || "QMenuFy";
+    $("#settingEmail").value = settings.support_email || "";
+    $("#settingCurrency").value = settings.currency || "EUR";
+  }
+
+  function renderLiveActivity() {
+    $("#activityCount").textContent = activity.length;
+
+    $("#activityTable").innerHTML = activity.map(entry => `
+      <tr>
+        <td>${escapeHTML(entry.created_at || "—")}</td>
+        <td><strong>${escapeHTML(entry.action)}</strong></td>
+        <td>${escapeHTML(entry.details || "—")}</td>
+        <td><code>${escapeHTML(entry.id)}</code></td>
+        <td>${escapeHTML(entry.restaurant_id || "—")}</td>
+      </tr>
+    `).join("");
+
+    $("#activityEmpty").hidden = activity.length > 0;
+
+    const heading = $("#view-activity .page-heading p");
+    if (heading) heading.textContent =
+      "Recent actions recorded by the QMenuFy backend.";
+
+    const note = $("#view-activity .footnote");
+    if (note) note.textContent =
+      "Activity history is loaded from the centralized platform database.";
+  }
+
+  function disableUnintegratedActions() {
+    [
+      "#addRestaurant",
+      "#detailEdit",
+      "#detailDelete",
+      "#exportBackup",
+      "#importBackupButton",
+      "#exportRestaurantsCSV",
+      "#clearActivityLog",
+      "#resetDemo"
+    ].forEach(selector => {
+      const element = $(selector);
+      if (element) {
+        element.disabled = true;
+        element.title = "This action is not available in v0.8.6.";
+      }
+    });
+
+    const note = $("#view-restaurants .footnote");
+    if (note) note.textContent =
+      "Live database records. Restaurant creation and deletion will be added in a later release.";
+
+    const activityNote = $("#view-activity .footnote");
+    if (activityNote) activityNote.textContent =
+      "Activity history is read-only in this release.";
+  }
+
+  async function saveSettings(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const payload = {
+      name: $("#settingName").value.trim(),
+      support_email: $("#settingEmail").value.trim(),
+      currency: $("#settingCurrency").value
+    };
+
+    try {
+      const result = await request("platform/settings.php", {
+        method: "PATCH",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify(payload)
+      });
+
+      settings = { ...settings, ...(result.settings || payload) };
+      renderLiveSettings();
+      notify("Platform settings saved.");
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  function bindLiveEvents() {
+    $$(".nav-item").forEach(button => {
+      button.addEventListener("click", () => {
+        setTimeout(() => {
+          const view = button.dataset.view;
+          if (view === "restaurants") renderLiveRestaurants();
+          if (view === "plans") renderLivePlans();
+          if (view === "settings") renderLiveSettings();
+          if (view === "activity") renderLiveActivity();
+          if (view === "overview") renderLiveOverview();
+        }, 0);
+      });
+    });
+
+    $("#restaurantSearch").addEventListener("input", renderLiveRestaurants);
+    $("#restaurantFilter").addEventListener("change", renderLiveRestaurants);
+    $("#restaurantPlanFilter").addEventListener("change", renderLiveRestaurants);
+    $("#restaurantSort").addEventListener("change", renderLiveRestaurants);
+
+    $("#restaurantTable").addEventListener("click", event => {
+      const open = event.target.closest("[data-live-open]");
+      const toggle = event.target.closest("[data-live-toggle]");
+
+      if (open) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showLiveDetail(open.dataset.liveOpen);
+      } else if (toggle) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        changeStatus(toggle.dataset.liveToggle);
+      }
+    }, true);
+
+    $("#detailToggle").addEventListener("click", event => {
+      const id = event.currentTarget.dataset.liveRestaurant;
+      if (!id) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      changeStatus(id);
+    }, true);
+
+    $("#backToRestaurants").addEventListener("click", () => {
+      setTimeout(renderLiveRestaurants, 0);
+    });
+
+    $("#settingsForm").addEventListener("submit", saveSettings, true);
+  }
+
+  async function boot() {
+    addStyles();
+    $(".layout").hidden = true;
+
+    try {
+      await getCurrentUser();
+      await loadPlatform();
+      $(".layout").hidden = false;
+      addLogoutButton();
+      bindLiveEvents();
+    } catch (error) {
+      if (error.status === 401) {
+        showAuthScreen();
+        return;
+      }
+
+      if (error.status === 403) {
+        showAccessDenied(
+          "This account is not a platform administrator. Ask an existing administrator to grant platform access."
+        );
+        return;
+      }
+
+      showAuthScreen(error.message);
+    }
+  }
+
+  boot();
+})();

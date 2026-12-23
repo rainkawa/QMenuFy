@@ -263,3 +263,7 @@ body.modal-open{overflow:hidden}
   outline:2px solid var(--accent);
   outline-offset:3px;
 }
+
+/* v0.8.6 — Live Platform Integration */
+.live-logout:disabled{opacity:.5;cursor:not-allowed}
+.action-btn:disabled{opacity:.4;cursor:not-allowed}
