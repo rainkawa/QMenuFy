@@ -52,7 +52,7 @@ echo "========================================"
 echo " QMenuFy v0.8.9 ACCOUNT SECURITY TEST"
 echo "========================================"
 
-php -S "127.0.0.1:$PORT" -t "$ROOT" > "$LOG" 2>&1 &
+QMENUFY_ALLOW_PUBLIC_REGISTRATION=1 php -S "127.0.0.1:$PORT" -t "$ROOT" > "$LOG" 2>&1 &
 SERVER_PID=$!
 
 READY=0

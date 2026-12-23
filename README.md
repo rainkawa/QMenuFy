@@ -1,12 +1,22 @@
 # QMenuFy
 
+### v1.0.0 — Stable Release
+
+- Disabled public customer registration.
+- Added platform-admin-only customer and restaurant onboarding.
+- Customer account and restaurant are created in one database transaction.
+- Added optional package assignment during onboarding.
+- Added centralized activity logging for new customer creation.
+- Confirmed that QMenuFy does not provide online ordering or online payments.
+- Customer sales are handled in person; QR materials are delivered physically.
+
 Smart Digital Menu Platform.
 
 **Tagline:** Your Menu. One Scan.
 
 ## Current Version
 
-### v0.9.9 — Release Candidate
+### v1.0.0 — Release Candidate
 - Added a unified release-candidate validation command.
 - Added release metadata consistency checks across bootstrap, audit, README and health tests.
 - Added PHP syntax validation across backend and API files.

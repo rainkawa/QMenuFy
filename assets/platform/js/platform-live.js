@@ -310,7 +310,7 @@
     }
 
     const footer = $(".sidebar-footer");
-    if (footer) footer.innerHTML = "QMenuFy Platform <span>v0.9.5</span>";
+    if (footer) footer.innerHTML = "QMenuFy Platform <span>v1.0.0</span>";
   }
 
   async function refreshPlatform() {
@@ -878,9 +878,213 @@
       "Activity history is loaded from the centralized platform database.";
   }
 
+
+  function openCustomerOnboarding() {
+    let modal = $("#customerOnboardingModal");
+
+    if (!modal) {
+      const style = document.createElement("style");
+      style.id = "customerOnboardingStyles";
+      style.textContent = `
+        .customer-onboard-backdrop {
+          position:fixed; inset:0; z-index:10000;
+          display:grid; place-items:center; padding:16px;
+          background:rgba(0,0,0,.78); backdrop-filter:blur(9px);
+        }
+        .customer-onboard-card {
+          width:min(100%,620px); max-height:92vh; overflow:auto;
+          padding:24px; border-radius:15px;
+          border:1px solid #ffffff20; background:#171520;
+          color:#f5f3fa; box-shadow:0 25px 90px #0009;
+        }
+        .customer-onboard-card h2 { margin:0 0 7px; }
+        .customer-onboard-card p {
+          color:#aaa; font-size:12px; line-height:1.5;
+        }
+        .customer-onboard-grid {
+          display:grid; grid-template-columns:1fr 1fr; gap:12px;
+        }
+        .customer-onboard-card label {
+          display:grid; gap:6px; margin:12px 0;
+          color:#c9c4d2; font-size:11px;
+        }
+        .customer-onboard-card input,
+        .customer-onboard-card select {
+          width:100%; min-height:42px; box-sizing:border-box;
+          padding:9px 11px; border-radius:8px;
+          border:1px solid #ffffff20; background:#0d0c13;
+          color:#fff;
+        }
+        .customer-onboard-section {
+          margin-top:18px; padding-top:14px;
+          border-top:1px solid #ffffff18;
+        }
+        .customer-onboard-actions {
+          display:flex; justify-content:flex-end;
+          flex-wrap:wrap; gap:9px; margin-top:20px;
+        }
+        .customer-onboard-error {
+          min-height:18px; color:#fb7185; font-size:12px;
+        }
+        @media(max-width:520px) {
+          .customer-onboard-grid { grid-template-columns:1fr; gap:0; }
+          .customer-onboard-card { padding:18px; }
+        }
+      `;
+      document.head.appendChild(style);
+
+      modal = document.createElement("div");
+      modal.id = "customerOnboardingModal";
+      modal.className = "customer-onboard-backdrop";
+      modal.hidden = true;
+
+      modal.innerHTML = `
+        <form class="customer-onboard-card" id="customerOnboardingForm">
+          <span class="eyebrow">NEW CUSTOMER</span>
+          <h2>Create customer and restaurant</h2>
+          <p>
+            This creates the customer's login and restaurant together.
+            The customer can then access the restaurant panel.
+          </p>
+
+          <div class="customer-onboard-section">
+            <strong>Customer account</strong>
+            <div class="customer-onboard-grid">
+              <label>Customer full name
+                <input name="owner_name" required minlength="2"
+                  maxlength="120" autocomplete="name">
+              </label>
+              <label>Customer email
+                <input name="owner_email" type="email" required
+                  maxlength="190" autocomplete="email">
+              </label>
+            </div>
+            <label>Initial password
+              <input name="password" type="password" required
+                minlength="12" maxlength="72"
+                autocomplete="new-password">
+            </label>
+            <p>Use at least 12 characters. Give the password directly to the customer.</p>
+          </div>
+
+          <div class="customer-onboard-section">
+            <strong>Restaurant information</strong>
+            <label>Restaurant name
+              <input name="restaurant_name" required minlength="2"
+                maxlength="160" placeholder="Restaurant name">
+            </label>
+            <div class="customer-onboard-grid">
+              <label>Contact email
+                <input name="restaurant_email" type="email" maxlength="190">
+              </label>
+              <label>Phone
+                <input name="phone" maxlength="40">
+              </label>
+              <label>Address
+                <input name="address" maxlength="255">
+              </label>
+              <label>Website
+                <input name="website" type="url" maxlength="255"
+                  placeholder="https://">
+              </label>
+            </div>
+            <label>Initial package (optional)
+              <select name="plan_id" id="customerOnboardingPlan">
+                <option value="">Assign later</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="customer-onboard-error" id="customerOnboardingError"
+            role="alert"></div>
+
+          <div class="customer-onboard-actions">
+            <button class="secondary-btn" type="button"
+              id="customerOnboardingCancel">Cancel</button>
+            <button class="primary-btn" type="submit">
+              Create customer
+            </button>
+          </div>
+        </form>
+      `;
+
+      document.body.appendChild(modal);
+
+      $("#customerOnboardingCancel").addEventListener("click", () => {
+        modal.hidden = true;
+      });
+
+      modal.addEventListener("click", event => {
+        if (event.target === modal) modal.hidden = true;
+      });
+
+      $("#customerOnboardingForm").addEventListener("submit", submitCustomerOnboarding);
+    }
+
+    const select = $("#customerOnboardingPlan");
+    select.innerHTML = [
+      '<option value="">Assign later</option>',
+      ...plans.filter(plan => Number(plan.is_active) === 1).map(plan =>
+        `<option value="${escapeHTML(plan.id)}">${escapeHTML(plan.name)}</option>`
+      )
+    ].join("");
+
+    $("#customerOnboardingError").textContent = "";
+    $("#customerOnboardingForm").reset();
+    modal.hidden = false;
+  }
+
+  async function submitCustomerOnboarding(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const button = form.querySelector("button[type='submit']");
+    const errorBox = $("#customerOnboardingError");
+    const values = Object.fromEntries(new FormData(form).entries());
+
+    const payload = {
+      owner_name: values.owner_name.trim(),
+      owner_email: values.owner_email.trim(),
+      password: values.password,
+      restaurant_name: values.restaurant_name.trim(),
+      restaurant_email: values.restaurant_email.trim() || null,
+      phone: values.phone.trim() || null,
+      address: values.address.trim() || null,
+      website: values.website.trim() || null,
+      plan_id: values.plan_id || null
+    };
+
+    button.disabled = true;
+    button.textContent = "Creating...";
+    errorBox.textContent = "";
+
+    try {
+      const result = await request("platform/onboard.php", {
+        method: "POST",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify(payload)
+      });
+
+      $("#customerOnboardingModal").hidden = true;
+      form.reset();
+
+      await loadPlatform();
+
+      notify(
+        `Created ${result.restaurant.name} and account ${result.user.email}.`
+      );
+
+      showLiveDetail(result.restaurant.id);
+    } catch (error) {
+      errorBox.textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Create customer";
+    }
+  }
+
   function disableUnintegratedActions() {
     [
-      "#addRestaurant",
       "#detailEdit",
       "#detailDelete",
       "#exportBackup",
@@ -892,13 +1096,13 @@
       const element = $(selector);
       if (element) {
         element.disabled = true;
-        element.title = "This action is not available in v0.9.5.";
+        element.title = "This action is not available in v1.0.0.";
       }
     });
 
     const note = $("#view-restaurants .footnote");
     if (note) note.textContent =
-      "Live database records. Restaurant creation and deletion are not available in this release.";
+      "Create customer accounts and their restaurants here. No online checkout or online payment is used.";
 
     const activityNote = $("#view-activity .footnote");
     if (activityNote) activityNote.textContent =
@@ -943,6 +1147,13 @@
         }, 0);
       });
     });
+
+    const createButton = $("#addRestaurant");
+    if (createButton) {
+      createButton.disabled = false;
+      createButton.innerHTML = "＋ Add customer + restaurant";
+      createButton.addEventListener("click", openCustomerOnboarding);
+    }
 
     $("#restaurantSearch").addEventListener("input", renderLiveRestaurants);
     $("#restaurantFilter").addEventListener("change", renderLiveRestaurants);

@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.9.9'
+    && QMENUFY_VERSION === '1.0.0'
 ) {
-    checkPass('Release version is 0.9.9.');
+    checkPass('Release version is 1.0.0.');
 } else {
-    checkFail('Release version mismatch. Expected 0.9.9.');
+    checkFail('Release version mismatch. Expected 1.0.0.');
 }
 
 $classes = [
@@ -154,6 +154,7 @@ $requiredFiles = [
     'api/platform/plan.php',
     'api/platform/settings.php',
     'api/platform/activity.php',
+    'api/platform/onboard.php',
 ];
 
 foreach ($requiredFiles as $file) {

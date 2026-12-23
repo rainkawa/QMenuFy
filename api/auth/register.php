@@ -10,6 +10,17 @@ use QMenuFy\Response;
 require_once dirname(__DIR__, 2) . '/backend/bootstrap.php';
 
 Request::requireMethod('POST');
+
+if (
+    QMENUFY_ENVIRONMENT === 'production'
+    || getenv('QMENUFY_ALLOW_PUBLIC_REGISTRATION') !== '1'
+) {
+    Response::error(
+        'Public account registration is disabled. Contact QMenuFy.',
+        403
+    );
+}
+
 Auth::startSession();
 Auth::verifyCsrf();
 

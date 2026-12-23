@@ -257,69 +257,37 @@
             backdrop = document.createElement("div");
             backdrop.id = "qmfLogin";
             backdrop.className = "qmf-login-backdrop";
+
             backdrop.innerHTML = `
                 <form class="qmf-login-card" id="qmfLoginForm">
                     <div class="qmf-login-brand">QMenuFy</div>
-                    <h2 id="qmfAuthTitle">Restaurant panel</h2>
-                    <p id="qmfAuthDescription">Sign in to manage your restaurant menu.</p>
-
-                    <div id="qmfRegisterNameField" hidden>
-                        <label for="qmfName">Your name</label>
-                        <input id="qmfName" type="text" maxlength="120"
-                            autocomplete="name" placeholder="Your full name">
-                    </div>
+                    <h2>Restaurant panel</h2>
+                    <p>Sign in with the account provided by QMenuFy.</p>
 
                     <label for="qmfEmail">Email address</label>
-                    <input id="qmfEmail" type="email" autocomplete="username"
-                        placeholder="you@example.com" required maxlength="190">
+                    <input id="qmfEmail" type="email"
+                        autocomplete="username"
+                        placeholder="you@example.com"
+                        required maxlength="190">
 
                     <label for="qmfPassword">Password</label>
                     <input id="qmfPassword" type="password"
                         autocomplete="current-password"
-                        placeholder="At least 12 characters"
+                        placeholder="Your password"
                         required maxlength="72">
 
-                    <div class="qmf-login-error" id="qmfLoginError" role="alert"></div>
-                    <button type="submit" id="qmfLoginSubmit">Sign in</button>
+                    <div class="qmf-login-error" id="qmfLoginError"
+                        role="alert"></div>
 
-                    <button type="button" class="qmf-auth-switch"
-                        id="qmfAuthSwitch">Create an account</button>
+                    <button type="submit" id="qmfLoginSubmit">
+                        Sign in
+                    </button>
                 </form>
             `;
+
             document.body.appendChild(backdrop);
 
-            const form = $("#qmfLoginForm");
-            const switchButton = $("#qmfAuthSwitch");
-            let mode = "login";
-
-            switchButton.addEventListener("click", () => {
-                mode = mode === "login" ? "register" : "login";
-
-                const registering = mode === "register";
-                $("#qmfAuthTitle").textContent = registering
-                    ? "Create your account"
-                    : "Restaurant panel";
-                $("#qmfAuthDescription").textContent = registering
-                    ? "Create an account to set up your restaurant."
-                    : "Sign in to manage your restaurant menu.";
-                $("#qmfRegisterNameField").hidden = !registering;
-                $("#qmfName").required = registering;
-                $("#qmfPassword").autocomplete = registering
-                    ? "new-password"
-                    : "current-password";
-                $("#qmfPassword").placeholder = registering
-                    ? "At least 12 characters"
-                    : "Your password";
-                $("#qmfLoginSubmit").textContent = registering
-                    ? "Create account"
-                    : "Sign in";
-                switchButton.textContent = registering
-                    ? "Already have an account? Sign in"
-                    : "Create an account";
-                $("#qmfLoginError").textContent = "";
-            });
-
-            form.addEventListener("submit", async event => {
+            $("#qmfLoginForm").addEventListener("submit", async event => {
                 event.preventDefault();
 
                 const button = $("#qmfLoginSubmit");
@@ -328,22 +296,10 @@
                 const password = $("#qmfPassword").value;
 
                 button.disabled = true;
-                button.textContent = mode === "register"
-                    ? "Creating account..."
-                    : "Signing in...";
+                button.textContent = "Signing in...";
                 error.textContent = "";
 
                 try {
-                    if (mode === "register") {
-                        const name = $("#qmfName").value.trim();
-
-                        await request("/auth/register.php", {
-                            method: "POST",
-                            csrf: true,
-                            body: { name, email, password }
-                        });
-                    }
-
                     await request("/auth/login.php", {
                         method: "POST",
                         csrf: true,
@@ -351,41 +307,18 @@
                     });
 
                     const session = await request("/auth/me.php");
+
                     state.user = session.user || null;
                     state.csrf = session.csrf_token || state.csrf;
 
                     backdrop.remove();
                     await initializeAuthenticatedPanel();
-
-                    if (mode === "register" && !state.restaurant) {
-                        const restaurantName = prompt(
-                            "Account created. Enter your first restaurant name:"
-                        );
-
-                        if (restaurantName && restaurantName.trim()) {
-                            await request("/restaurants/", {
-                                method: "POST",
-                                csrf: true,
-                                body: { name: restaurantName.trim() }
-                            });
-
-                            await loadRestaurants();
-                            toast("Account and restaurant created successfully.");
-                        } else {
-                            toast("Account created. You can add your restaurant from the sidebar.");
-                        }
-                    }
-                } catch (exception) {
-                    error.textContent = exception.message;
-                    if (!backdrop.isConnected) {
-                        showLogin(exception.message);
-                    }
+                } catch (requestError) {
+                    error.textContent = requestError.message;
                 } finally {
                     if (button.isConnected) {
                         button.disabled = false;
-                        button.textContent = mode === "register"
-                            ? "Create account"
-                            : "Sign in";
+                        button.textContent = "Sign in";
                     }
                 }
             });

@@ -31,7 +31,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "=========================================="
-echo " QMenuFy v0.9.9 END-TO-END TEST SUITE"
+echo " QMenuFy v1.0.0 END-TO-END TEST SUITE"
 echo "=========================================="
 
 # 1. Database connectivity
@@ -48,7 +48,7 @@ echo "[PASS] MariaDB connection"
 echo
 echo "[2/4] Application health endpoint"
 
-php -S "127.0.0.1:$PORT" -t "$ROOT" > "$LOG" 2>&1 &
+QMENUFY_ALLOW_PUBLIC_REGISTRATION=1 php -S "127.0.0.1:$PORT" -t "$ROOT" > "$LOG" 2>&1 &
 SERVER_PID=$!
 
 READY=0
@@ -76,7 +76,7 @@ payload = data.get("data", {})
 
 checks = {
     "Application name": payload.get("application") == "QMenuFy",
-    "Release version": payload.get("version") == "0.9.9",
+    "Release version": payload.get("version") == "1.0.0",
     "Application status": payload.get("status") == "operational",
     "Database status": payload.get("database") == "connected",
 }
@@ -98,6 +98,7 @@ echo
 echo "[3/4] Authentication and business workflows"
 
 TESTS=(
+    "backend/bin/test-platform-onboarding.sh"
     "backend/bin/test-auth.sh"
     "backend/bin/test-restaurant-profile.sh"
     "backend/bin/test-menu-integration.sh"
