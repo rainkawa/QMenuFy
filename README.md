@@ -6,6 +6,15 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
+### v0.9.7 — Deployment Infrastructure
+- Hardened Apache routing and blocked direct web access to backend files.
+- Added static asset caching for CSS, JavaScript, images and fonts.
+- Added optional text response compression when Apache modules are available.
+- Added production deployment documentation for hosting, database and HTTPS.
+- Added automated deployment infrastructure checks.
+- Corrected stale release version messages in the backend audit.
+- No database migration required.
+
 ### v0.9.6 — Performance & Compatibility
 - Cached normalized product search text to reduce repeated filtering work.
 - Debounced menu search rendering.

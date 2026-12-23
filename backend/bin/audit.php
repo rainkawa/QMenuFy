@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.9.6'
+    && QMENUFY_VERSION === '0.9.7'
 ) {
-    checkPass('Release version is 0.9.5.');
+    checkPass('Release version is 0.9.7.');
 } else {
-    checkFail('Release version mismatch. Expected 0.9.5.');
+    checkFail('Release version mismatch. Expected 0.9.7.');
 }
 
 $classes = [
@@ -125,6 +125,7 @@ $requiredFiles = [
     'backend/bin/test-public-menu-optimization.sh',
     'backend/bin/test-platform-finalization.sh',
     'backend/bin/test-performance-compatibility.sh',
+    'backend/bin/test-deployment-infrastructure.sh',
     'backend/src/DatabaseBackup.php',
     'backend/src/Environment.php',
     'api/auth/csrf.php',
