@@ -6,6 +6,15 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
+### v0.9.8 — End-to-End Testing
+- Added a unified end-to-end test runner for the complete application workflow.
+- Added live MariaDB connectivity verification before integration tests.
+- Added HTTP health endpoint checks for application version and database status.
+- Combined authentication, restaurant profile, menu and account security integration tests.
+- Added complete PHP syntax validation before the release audit.
+- Extended the release audit to require the end-to-end test runner.
+- No database migration required.
+
 ### v0.9.7 — Deployment Infrastructure
 - Hardened Apache routing and blocked direct web access to backend files.
 - Added static asset caching for CSS, JavaScript, images and fonts.

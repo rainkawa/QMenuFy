@@ -35,11 +35,17 @@ cleanup() {
         wait "$SERVER_PID" 2>/dev/null || true
     fi
 
-    # Removing the test user cascades to its test restaurant
-    # through the existing foreign-key relationship.
+    # Remove only the explicitly marked test restaurant and its user.
     mariadb -h 127.0.0.1 -P 3306 \
         -u qmenufy -pqmenufy qmenufy \
-        -e "DELETE FROM users WHERE email='$EMAIL';" \
+        -e "DELETE FROM restaurants
+            WHERE id IN (
+                SELECT restaurant_id FROM restaurant_users
+                WHERE user_id IN (
+                    SELECT id FROM users WHERE email='$EMAIL'
+                )
+            );
+            DELETE FROM users WHERE email='$EMAIL';" \
         >/dev/null 2>&1 || true
 
     rm -f "$COOKIE" "$RESPONSE" "$LOG"
@@ -245,8 +251,10 @@ request PATCH "/api/restaurants/item.php?id=$RESTAURANT_ID" \
 expect 422 "Unsafe website scheme rejected"
 
 # 9. Update public slug
+EXPECTED_SLUG="profile-test-$STAMP"
+
 request PATCH "/api/restaurants/item.php?id=$RESTAURANT_ID" \
-    '{"slug":"profile-test-public-url"}' "$TOKEN"
+    "{\"slug\":\"$EXPECTED_SLUG\"}" "$TOKEN"
 expect 200 "Restaurant slug update"
 
 request GET "/api/restaurants/item.php?id=$RESTAURANT_ID"
@@ -254,8 +262,10 @@ expect 200 "Restaurant slug retrieval"
 
 SLUG="$(json_value data restaurant slug)"
 
-if [[ "$SLUG" != "profile-test-public-url" ]]; then
-    echo "[FAIL] Restaurant slug was not persisted."
+if [[ "$SLUG" != "$EXPECTED_SLUG" ]]; then
+    echo "[FAIL] Restaurant slug mismatch."
+    echo "Expected: $EXPECTED_SLUG"
+    echo "Received: $SLUG"
     exit 1
 fi
 
