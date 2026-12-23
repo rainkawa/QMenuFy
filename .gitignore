@@ -16,3 +16,6 @@ vendor/
 /uploads/product-images/*
 !/uploads/product-images/.htaccess
 !/uploads/product-images/.gitkeep
+
+# Runtime database backups (never commit database dumps)
+/backend/storage/backups/

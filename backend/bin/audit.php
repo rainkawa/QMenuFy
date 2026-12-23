@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.9.1'
+    && QMENUFY_VERSION === '0.9.2'
 ) {
-    checkPass('Release version is 0.9.0.');
+    checkPass('Release version is 0.9.2.');
 } else {
-    checkFail('Release version mismatch. Expected 0.9.1.');
+    checkFail('Release version mismatch. Expected 0.9.2.');
 }
 
 $classes = [
@@ -93,6 +93,7 @@ $classes = [
     'QMenuFy\\Environment',
     'QMenuFy\\Response',
     'QMenuFy\\Database',
+    'QMenuFy\\DatabaseBackup',
     'QMenuFy\\Request',
     'QMenuFy\\Auth',
     'QMenuFy\\RestaurantAccess',
@@ -115,6 +116,12 @@ $requiredFiles = [
     'api/health.php',
     'backend/bin/environment-check.php',
     'backend/bin/test-security-hardening.sh',
+    'backend/bin/backup.php',
+    'backend/bin/verify-backup.php',
+    'backend/bin/restore.php',
+    'backend/bin/database-check.php',
+    'backend/bin/test-database-backup.sh',
+    'backend/src/DatabaseBackup.php',
     'backend/src/Environment.php',
     'api/auth/csrf.php',
     'api/auth/register.php',

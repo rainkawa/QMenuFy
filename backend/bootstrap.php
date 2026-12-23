@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use QMenuFy\Response;
 
-define('QMENUFY_VERSION', '0.9.1');
+define('QMENUFY_VERSION', '0.9.2');
 
 date_default_timezone_set('UTC');
 
@@ -18,6 +18,7 @@ require_once __DIR__ . '/src/Security.php';
 require_once __DIR__ . '/src/Response.php';
 require_once __DIR__ . '/src/Environment.php';
 require_once __DIR__ . '/src/Database.php';
+require_once __DIR__ . '/src/DatabaseBackup.php';
 require_once __DIR__ . '/src/Request.php';
 require_once __DIR__ . '/src/Auth.php';
 require_once __DIR__ . '/src/RestaurantAccess.php';

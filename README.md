@@ -6,9 +6,18 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.9.1 — Security Hardening
+v0.9.2 — Database & Backup
+
+### v0.9.2 — Database & Backup
+- Added compressed database backup creation using PHP PDO.
+- Added backup archive verification against the current database schema.
+- Added explicit-confirmation database restore with transaction rollback on failure.
+- Added database migration-state and relational integrity checks.
+- Excluded runtime database backup files from Git.
+- Added automated database backup and verification tests.
 
 ### v0.9.1 — Security Hardening
+
 - Added 30-minute idle session expiration.
 - Added 12-hour absolute session expiration.
 - Regenerated session identifiers after authentication and logout.
