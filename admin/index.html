@@ -202,18 +202,18 @@
                         <div class="qr-preview" id="qrPreview"><div class="qr-placeholder"><i data-lucide="qr-code"></i><span>QR preview</span></div></div>
                         <h2>Your menu QR code</h2>
                         <p>Scan this code to open your public restaurant menu.</p>
-                        <span class="qr-demo-badge">LOCAL DEMO PREVIEW</span>
+                        <span class="qr-demo-badge">LIVE RESTAURANT QR</span>
                     </article>
                     <article class="panel qr-details">
                         <h2>Public menu address</h2>
-                        <p>This is the current demo menu address. A permanent restaurant URL will be assigned when the backend is connected.</p>
+                        <p>This permanent restaurant address opens your live public menu.</p>
                         <label class="field-label" for="menuUrl">MENU URL</label>
                         <div class="copy-field"><input id="menuUrl" readonly><button id="copyUrlButton" class="icon-button" title="Copy menu URL"><i data-lucide="copy"></i></button></div>
                         <div class="qr-actions">
                             <button id="downloadQRButton" class="primary-button" type="button"><i data-lucide="download"></i> Download PNG</button>
                             <button id="printQRButton" class="secondary-button" type="button"><i data-lucide="printer"></i> Print QR</button>
                         </div>
-                        <div class="qr-info"><i data-lucide="lightbulb"></i><span>For now, this address works on your current local development server. It is not yet a public restaurant URL.</span></div>
+                        <div class="qr-info"><i data-lucide="lightbulb"></i><span>Share this QR code with customers or print it for your tables. The address remains connected to this restaurant.</span></div>
                     </article>
                 </div>
             </section>
@@ -223,10 +223,11 @@
                     <div><div class="eyebrow">RESTAURANT PROFILE</div><h1>Restaurant settings<span class="heading-period">.</span></h1><p>Keep your restaurant information up to date.</p></div>
                 </div>
                 <form id="settingsForm" class="panel settings-panel">
-                    <div class="panel-heading"><div><h2>Basic information</h2><p>These details are shown on your public menu in a future integration.</p></div></div>
+                    <div class="panel-heading"><div><h2>Basic information</h2><p>Manage the contact information displayed for your restaurant.</p></div></div>
                     <div class="settings-grid">
-                        <label class="form-field"><span>Restaurant name</span><input id="settingName" maxlength="60" required></label>
-                        <label class="form-field"><span>Contact phone</span><input id="settingPhone" type="tel" placeholder="+383 ..."></label>
+                        <label class="form-field"><span>Restaurant name</span><input id="settingName" maxlength="160" required></label>
+                        <label class="form-field"><span>Contact email</span><input id="settingEmail" type="email" maxlength="190" placeholder="hello@example.com"></label>
+                        <label class="form-field"><span>Contact phone</span><input id="settingPhone" type="tel" maxlength="40" placeholder="+383 ..."></label>
                         <label class="form-field full-field"><span>Short description</span><textarea id="settingDescription" rows="3" maxlength="180" placeholder="Tell customers what makes your restaurant special."></textarea></label>
                         <label class="form-field"><span>Address</span><input id="settingAddress" maxlength="100" placeholder="Street, city"></label>
                         <label class="form-field"><span>Website or social link</span><input id="settingWebsite" type="url" placeholder="https://..."></label>

@@ -440,6 +440,7 @@
     function renderSettings() {
         const restaurant = state.restaurant || {};
         $("#settingName").value = restaurant.name || "";
+        $("#settingEmail").value = restaurant.email || "";
         $("#settingPhone").value = restaurant.phone || "";
         $("#settingDescription").value = restaurant.description || "";
         $("#settingAddress").value = restaurant.address || "";
@@ -952,28 +953,246 @@
         }
     }
 
+    function getRestaurantMenuUrl() {
+        const slug = state.restaurant?.slug;
+
+        if (!slug) {
+            throw new Error("This restaurant does not have a public URL yet.");
+        }
+
+        return new URL(`/${encodeURIComponent(slug)}`, window.location.origin).href;
+    }
+
+    function renderQR() {
+        const preview = $("#qrPreview");
+        const menuUrl = $("#menuUrl");
+
+        if (!preview || !menuUrl) return;
+
+        if (!state.restaurant?.slug) {
+            preview.innerHTML = '<div class="qr-placeholder"><i data-lucide="alert-circle"></i><span>Restaurant URL unavailable</span></div>';
+            menuUrl.value = "";
+            toast("A public restaurant URL is not available.");
+            if (window.lucide) window.lucide.createIcons();
+            return;
+        }
+
+        if (!window.QRCode) {
+            preview.innerHTML = '<div class="qr-placeholder"><i data-lucide="alert-circle"></i><span>QR library could not load</span></div>';
+            toast("QR code library is unavailable. Check your internet connection.");
+            if (window.lucide) window.lucide.createIcons();
+            return;
+        }
+
+        const url = getRestaurantMenuUrl();
+        menuUrl.value = url;
+        preview.innerHTML = "";
+
+        new QRCode(preview, {
+            text: url,
+            width: 220,
+            height: 220,
+            colorDark: "#111111",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+
+    function getQRImageData() {
+        const preview = $("#qrPreview");
+        const canvas = preview?.querySelector("canvas");
+
+        if (canvas) {
+            return canvas.toDataURL("image/png");
+        }
+
+        const image = preview?.querySelector("img");
+
+        if (image?.src?.startsWith("data:image/")) {
+            return image.src;
+        }
+
+        throw new Error("QR code is not ready yet. Open the QR code page again.");
+    }
+
+    async function copyMenuUrl() {
+        const url = $("#menuUrl")?.value;
+
+        if (!url) {
+            toast("There is no restaurant URL to copy.");
+            return;
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(url);
+            } else {
+                const input = $("#menuUrl");
+                input.focus();
+                input.select();
+
+                if (!document.execCommand("copy")) {
+                    throw new Error("Copy command was rejected.");
+                }
+
+                input.setSelectionRange(0, 0);
+            }
+
+            toast("Restaurant URL copied.");
+        } catch (error) {
+            toast("Could not copy the URL. Select and copy it manually.");
+        }
+    }
+
+    function downloadRestaurantQR() {
+        try {
+            const imageData = getQRImageData();
+            const link = document.createElement("a");
+            const slug = state.restaurant?.slug || "restaurant";
+
+            link.href = imageData;
+            link.download = `${slug}-qrcode.png`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            toast("QR code PNG downloaded.");
+        } catch (error) {
+            toast(error.message);
+        }
+    }
+
+    function printRestaurantQR() {
+        let imageData;
+
+        try {
+            imageData = getQRImageData();
+        } catch (error) {
+            toast(error.message);
+            return;
+        }
+
+        const restaurantName = escapeHTML(state.restaurant?.name || "Restaurant");
+        const url = escapeHTML($("#menuUrl")?.value || "");
+
+        const printWindow = window.open("", "_blank", "width=600,height=700");
+
+        if (!printWindow) {
+            toast("Allow pop-ups to print the QR code.");
+            return;
+        }
+
+        printWindow.document.open();
+        printWindow.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${restaurantName} — QR Menu</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: Arial, sans-serif;
+        color: #111;
+        text-align: center;
+    }
+    main { width: 100%; padding: 35px; }
+    h1 { font-size: 28px; margin: 0 0 12px; }
+    p { font-size: 14px; overflow-wrap: anywhere; }
+    img { width: 280px; height: 280px; max-width: 80vw; object-fit: contain; }
+    @media print {
+        body { min-height: auto; }
+        main { padding: 15mm; }
+    }
+</style>
+</head>
+<body>
+<main>
+    <h1>${restaurantName}</h1>
+    <img src="${imageData}" alt="Restaurant menu QR code">
+    <p>Scan to view our menu</p>
+    <p>${url}</p>
+</main>
+</body>
+</html>`);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+            printWindow.focus();
+            printWindow.print();
+        };
+
+        setTimeout(() => {
+            if (!printWindow.closed) {
+                printWindow.focus();
+                printWindow.print();
+            }
+        }, 700);
+    }
+
     async function saveSettings(event) {
         event.preventDefault();
 
+        if (!state.restaurant?.id) {
+            toast("Select a restaurant before saving its profile.");
+            return;
+        }
+
         const payload = {
             name: $("#settingName").value.trim(),
+            email: $("#settingEmail").value.trim() || null,
             phone: $("#settingPhone").value.trim() || null,
             description: $("#settingDescription").value.trim() || null,
             address: $("#settingAddress").value.trim() || null,
             website: $("#settingWebsite").value.trim() || null
         };
 
-        if (!payload.name) return toast("Restaurant name is required.");
+        if (payload.name.length < 2) {
+            toast("Restaurant name must contain at least 2 characters.");
+            return;
+        }
+
+        if (payload.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)) {
+            toast("Enter a valid contact email address.");
+            return;
+        }
+
+        if (payload.website) {
+            try {
+                const website = new URL(payload.website);
+                if (!["http:", "https:"].includes(website.protocol)) {
+                    throw new Error("Invalid protocol");
+                }
+            } catch {
+                toast("Website must be a valid HTTP or HTTPS URL.");
+                return;
+            }
+        }
+
+        const submitButton = $("#settingsForm button[type='submit']");
+        submitButton.disabled = true;
 
         try {
-            await request(`/restaurants/item.php?id=${state.restaurant.id}`, {
-                method: "PATCH", csrf: true, body: payload
+            await request(`/restaurants/item.php?id=${encodeURIComponent(state.restaurant.id)}`, {
+                method: "PATCH",
+                csrf: true,
+                body: payload
             });
+
             await loadRestaurants();
+
             $("#settingsMessage").textContent = "Changes saved successfully.";
-            toast("Restaurant settings saved.");
+            toast("Restaurant profile saved.");
         } catch (error) {
+            $("#settingsMessage").textContent = error.message;
             toast(error.message);
+        } finally {
+            submitButton.disabled = false;
         }
     }
 
@@ -1005,13 +1224,8 @@
             activeButton?.querySelector("span")?.textContent || "Overview";
 
         $("#sidebar").classList.remove("open");
-        if (name === "qr" && window.QRCode) {
-            const url = state.restaurant?.slug
-                ? new URL(`../${state.restaurant.slug}`, window.location.href).href
-                : new URL("../menu.html", window.location.href).href;
-            $("#menuUrl").value = url;
-            $("#qrPreview").innerHTML = "";
-            new QRCode($("#qrPreview"), { text: url, width: 190, height: 190 });
+        if (name === "qr") {
+            renderQR();
         }
     }
 
@@ -1104,6 +1318,24 @@
         });
 
         $("#productImageRemove").addEventListener("click", removeProductImage);
+
+        $("#copyUrlButton").addEventListener("click", event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            copyMenuUrl();
+        }, true);
+
+        $("#downloadQRButton").addEventListener("click", event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            downloadRestaurantQR();
+        }, true);
+
+        $("#printQRButton").addEventListener("click", event => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            printRestaurantQR();
+        }, true);
 
         $("#productModal").addEventListener("click", event => {
             if (event.target === $("#productModal")) closeProductModal();

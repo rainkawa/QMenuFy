@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use QMenuFy\Response;
 
-define('QMENUFY_VERSION', '0.8.4');
+define('QMENUFY_VERSION', '0.8.5');
 
 date_default_timezone_set('UTC');
 
