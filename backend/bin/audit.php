@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.8.8'
+    && QMENUFY_VERSION === '0.8.9'
 ) {
-    checkPass('Release version is 0.8.8.');
+    checkPass('Release version is 0.8.9.');
 } else {
-    checkFail('Release version mismatch. Expected 0.8.8.');
+    checkFail('Release version mismatch. Expected 0.8.9.');
 }
 
 $classes = [
@@ -117,6 +117,8 @@ $requiredFiles = [
     'api/auth/login.php',
     'api/auth/logout.php',
     'api/auth/me.php',
+    'api/auth/profile.php',
+    'api/auth/password.php',
     'api/restaurants/index.php',
     'api/restaurants/item.php',
     'api/categories/index.php',

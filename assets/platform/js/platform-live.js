@@ -300,7 +300,7 @@
     }
 
     const footer = $(".sidebar-footer");
-    if (footer) footer.innerHTML = "QMenuFy Platform <span>v0.8.8</span>";
+    if (footer) footer.innerHTML = "QMenuFy Platform <span>v0.8.9</span>";
   }
 
   async function logout() {

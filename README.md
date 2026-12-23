@@ -6,9 +6,19 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.8 — Restaurant Onboarding
+v0.8.9 — Account Profile & Security
 
 ## Version History
+
+### v0.8.9 — Account Profile & Security
+- Added authenticated account profile updates.
+- Required current-password verification before profile changes.
+- Added secure password changes with current-password verification.
+- Rotated the authenticated session ID and CSRF token after password changes.
+- Added account settings to the restaurant admin panel.
+- Added integration tests for profile and password management.
+- No database migration required.
+
 
 ### v0.8.8 — Restaurant Onboarding
 - Added restaurant account registration to the live restaurant panel.

@@ -104,6 +104,49 @@
                 font:inherit; font-size:13px;
             }
             .qmf-auth-switch:hover { background:rgba(139,92,246,.12); }
+
+            .qmf-account-modal {
+                position:fixed; inset:0; z-index:10001; display:grid;
+                place-items:center; padding:18px; background:rgba(5,4,9,.82);
+                backdrop-filter:blur(10px);
+            }
+            .qmf-account-card {
+                width:min(100%,460px); max-height:90vh; overflow:auto;
+                padding:24px; border:1px solid rgba(255,255,255,.12);
+                border-radius:16px; background:#17131f; color:#fff;
+            }
+            .qmf-account-card h2 { margin:0 0 6px; font-size:22px; }
+            .qmf-account-card p { color:#aaa; font-size:13px; line-height:1.5; }
+            .qmf-account-card label {
+                display:block; margin:14px 0 6px; color:#ccc; font-size:12px;
+            }
+            .qmf-account-card input {
+                width:100%; min-height:43px; box-sizing:border-box;
+                padding:10px 12px; border:1px solid #ffffff22;
+                border-radius:8px; background:#0d0b13; color:#fff;
+            }
+            .qmf-account-card button {
+                min-height:42px; padding:0 14px; border:0;
+                border-radius:8px; background:#8b5cf6; color:white;
+                font-weight:700; cursor:pointer;
+            }
+            .qmf-account-card .qmf-account-secondary {
+                background:#ffffff12; color:#ddd;
+            }
+            .qmf-account-section {
+                margin-top:20px; padding-top:17px;
+                border-top:1px solid #ffffff18;
+            }
+            .qmf-account-actions {
+                display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;
+                margin-top:18px;
+            }
+            .qmf-account-button {
+                white-space:nowrap;
+            }
+            @media(max-width:480px) {
+                .qmf-account-card { padding:19px; }
+            }
             #qmfRegisterNameField[hidden] { display:none; }
             .qmf-login-brand { color:#a78bfa; font-weight:800; margin-bottom:24px; letter-spacing:.4px; }
             .qmf-restaurant-select {
@@ -605,8 +648,12 @@
                 <div class="account-avatar">${escapeHTML((state.user?.name || "U").charAt(0).toUpperCase())}</div>
                 <div><strong>${escapeHTML(state.user?.name || "User")}</strong>
                 <span>${escapeHTML(state.user?.email || "")}</span></div>
-                <button type="button" class="qmf-account-button" id="qmfLogout">Sign out</button>`;
+                <div class="qmf-account-actions-inline">
+                    <button type="button" class="qmf-account-button" id="qmfAccountSettings">Account</button>
+                    <button type="button" class="qmf-account-button" id="qmfLogout">Sign out</button>
+                </div>`;
             $("#qmfLogout").addEventListener("click", logout);
+            $("#qmfAccountSettings").addEventListener("click", openAccountSettings);
         }
 
         const status = $(".demo-status");
@@ -629,6 +676,164 @@
         }
 
         if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeAccountSettings() {
+        const modal = $("#qmfAccountModal");
+        if (modal) modal.remove();
+    }
+
+    function openAccountSettings() {
+        closeAccountSettings();
+
+        const modal = document.createElement("div");
+        modal.id = "qmfAccountModal";
+        modal.className = "qmf-account-modal";
+        modal.innerHTML = `
+            <section class="qmf-account-card" role="dialog"
+                aria-modal="true" aria-labelledby="qmfAccountTitle">
+                <h2 id="qmfAccountTitle">Account settings</h2>
+                <p>Manage your QMenuFy account details and password.</p>
+
+                <form id="qmfProfileForm">
+                    <label for="qmfProfileName">Your name</label>
+                    <input id="qmfProfileName" name="name" type="text"
+                        minlength="2" maxlength="120" required
+                        value="${escapeHTML(state.user?.name || "")}">
+                    <label for="qmfProfileEmail">Email address</label>
+                    <input id="qmfProfileEmail" type="email"
+                        value="${escapeHTML(state.user?.email || "")}" disabled>
+                    <label for="qmfProfileCurrentPassword">Current password</label>
+                    <input id="qmfProfileCurrentPassword" name="current_password"
+                        type="password" autocomplete="current-password"
+                        maxlength="72" required>
+                    <div class="qmf-account-actions">
+                        <button type="button" class="qmf-account-secondary"
+                            id="qmfAccountClose">Close</button>
+                        <button type="submit" id="qmfProfileSave">Save profile</button>
+                    </div>
+                </form>
+
+                <form id="qmfPasswordForm" class="qmf-account-section">
+                    <h3>Change password</h3>
+                    <label for="qmfPasswordCurrent">Current password</label>
+                    <input id="qmfPasswordCurrent" name="current_password"
+                        type="password" autocomplete="current-password"
+                        maxlength="72" required>
+                    <label for="qmfPasswordNew">New password</label>
+                    <input id="qmfPasswordNew" name="new_password"
+                        type="password" autocomplete="new-password"
+                        minlength="12" maxlength="72" required>
+                    <label for="qmfPasswordConfirm">Confirm new password</label>
+                    <input id="qmfPasswordConfirm" type="password"
+                        autocomplete="new-password" minlength="12"
+                        maxlength="72" required>
+                    <div class="qmf-account-actions">
+                        <button type="submit" id="qmfPasswordSave">Change password</button>
+                    </div>
+                </form>
+                <div class="qmf-login-error" id="qmfAccountError"
+                    role="status" aria-live="polite"></div>
+            </section>
+        `;
+
+        document.body.appendChild(modal);
+
+        $("#qmfAccountClose").addEventListener("click", closeAccountSettings);
+        modal.addEventListener("click", event => {
+            if (event.target === modal) closeAccountSettings();
+        });
+
+        $("#qmfProfileForm").addEventListener("submit", saveAccountProfile);
+        $("#qmfPasswordForm").addEventListener("submit", changeAccountPassword);
+
+        $("#qmfProfileName").focus();
+    }
+
+    async function saveAccountProfile(event) {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const button = $("#qmfProfileSave");
+        const error = $("#qmfAccountError");
+        const name = $("#qmfProfileName").value.trim();
+        const currentPassword = $("#qmfProfileCurrentPassword").value;
+
+        button.disabled = true;
+        error.textContent = "";
+
+        try {
+            const result = await request("/auth/profile.php", {
+                method: "PATCH",
+                csrf: true,
+                body: {
+                    name,
+                    current_password: currentPassword
+                }
+            });
+
+            state.user = { ...state.user, ...result.user };
+
+            const account = $(".account-row");
+            if (account) {
+                const avatar = $(".account-avatar", account);
+                const strong = $("strong", account);
+                if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
+                if (strong) strong.textContent = name;
+            }
+
+            $("#qmfProfileCurrentPassword").value = "";
+            toast("Account profile updated.");
+            closeAccountSettings();
+        } catch (exception) {
+            error.textContent = exception.message;
+        } finally {
+            if (button.isConnected) button.disabled = false;
+        }
+    }
+
+    async function changeAccountPassword(event) {
+        event.preventDefault();
+
+        const button = $("#qmfPasswordSave");
+        const error = $("#qmfAccountError");
+        const currentPassword = $("#qmfPasswordCurrent").value;
+        const newPassword = $("#qmfPasswordNew").value;
+        const confirmation = $("#qmfPasswordConfirm").value;
+
+        error.textContent = "";
+
+        if (newPassword !== confirmation) {
+            error.textContent = "New passwords do not match.";
+            return;
+        }
+
+        if (newPassword.length < 12) {
+            error.textContent = "New password must contain at least 12 characters.";
+            return;
+        }
+
+        button.disabled = true;
+
+        try {
+            const result = await request("/auth/password.php", {
+                method: "POST",
+                csrf: true,
+                body: {
+                    current_password: currentPassword,
+                    new_password: newPassword
+                }
+            });
+
+            if (result.csrf_token) state.csrf = result.csrf_token;
+
+            closeAccountSettings();
+            toast("Password changed successfully.");
+        } catch (exception) {
+            error.textContent = exception.message;
+        } finally {
+            if (button.isConnected) button.disabled = false;
+        }
     }
 
     async function createRestaurant() {
