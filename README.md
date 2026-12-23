@@ -6,7 +6,14 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.9.4 — Public Menu Optimization
+### v0.9.5 — Platform Admin Finalization
+- Added authenticated platform data refresh without requiring a new login.
+- Added dynamic restaurant package filtering based on configured plans.
+- Added archived restaurant filtering.
+- Corrected platform dashboard metric labels.
+- Updated platform version display and unavailable-action messaging.
+- Preserved existing platform API permissions and database structure.
+- No database migration required.
 
 ### v0.9.3 — Restaurant Experience
 - Added a live restaurant setup checklist to the restaurant dashboard.

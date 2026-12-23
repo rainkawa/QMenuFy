@@ -276,6 +276,16 @@
     button.addEventListener("click", logout);
     actions.prepend(button);
 
+    if (!$("#platformLiveRefresh")) {
+      const refresh = document.createElement("button");
+      refresh.id = "platformLiveRefresh";
+      refresh.className = "live-logout";
+      refresh.type = "button";
+      refresh.textContent = "Refresh data";
+      refresh.addEventListener("click", refreshPlatform);
+      actions.prepend(refresh);
+    }
+
     const adminName = $(".admin-card strong");
     if (adminName && currentUser?.name) {
       adminName.textContent = currentUser.name;
@@ -300,7 +310,27 @@
     }
 
     const footer = $(".sidebar-footer");
-    if (footer) footer.innerHTML = "QMenuFy Platform <span>v0.8.9</span>";
+    if (footer) footer.innerHTML = "QMenuFy Platform <span>v0.9.5</span>";
+  }
+
+  async function refreshPlatform() {
+    const button = $("#platformLiveRefresh");
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Refreshing...";
+    }
+
+    try {
+      await loadPlatform();
+      notify("Platform data refreshed.");
+    } catch (error) {
+      notify(error.message || "Could not refresh platform data.");
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Refresh data";
+      }
+    }
   }
 
   async function logout() {
@@ -342,6 +372,7 @@
     settings = settingsData.settings || {};
     activity = activityData.activity || [];
 
+    syncRestaurantPlanFilter();
     renderLiveOverview();
     renderLiveRestaurants();
     renderLivePlans();
@@ -391,7 +422,7 @@
       ["Inactive restaurants", "Currently inactive"],
       ["Registered users", "Platform user accounts"],
       ["Available plans", "Active plan records"],
-      ["Products", "Products across all restaurants"]
+      ["Total products", "Products across all restaurants"]
     ];
 
     cards.forEach((card, index) => {
@@ -488,6 +519,25 @@
       $(".status-text", statusRows[3]).textContent = "ACTIVE";
       $(".status-text", statusRows[3]).classList.remove("pending");
     }
+  }
+
+  function syncRestaurantPlanFilter() {
+    const select = $("#restaurantPlanFilter");
+    if (!select) return;
+
+    const previous = select.value;
+    const names = [...new Set(
+      plans.map(plan => String(plan.name || "").trim()).filter(Boolean)
+    )];
+
+    select.innerHTML = [
+      '<option value="all">All plans</option>',
+      ...names.map(name =>
+        `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
+      )
+    ].join("");
+
+    select.value = names.includes(previous) ? previous : "all";
   }
 
   function renderLiveRestaurants() {
@@ -842,17 +892,17 @@
       const element = $(selector);
       if (element) {
         element.disabled = true;
-        element.title = "This action is not available in v0.8.6.";
+        element.title = "This action is not available in v0.9.5.";
       }
     });
 
     const note = $("#view-restaurants .footnote");
     if (note) note.textContent =
-      "Live database records. Restaurant creation and deletion will be added in a later release.";
+      "Live database records. Restaurant creation and deletion are not available in this release.";
 
     const activityNote = $("#view-activity .footnote");
     if (activityNote) activityNote.textContent =
-      "Activity history is read-only in this release.";
+      "Activity history is available as a read-only audit record.";
   }
 
   async function saveSettings(event) {
