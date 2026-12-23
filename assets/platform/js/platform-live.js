@@ -13,6 +13,9 @@
   const $ = (selector, parent = document) =>
     parent.querySelector(selector);
 
+  const $$ = (selector, parent = document) =>
+    Array.from(parent.querySelectorAll(selector));
+
   const escapeHTML = value =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
