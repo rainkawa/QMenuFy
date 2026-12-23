@@ -16,7 +16,15 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-### v1.0.0 — Release Candidate
+### v1.0.1 — Security Finalization
+- Added production-mode registration lock verification, including attempts to override the test registration flag.
+- Added automated checks for unauthenticated platform API access.
+- Added HTTP security header and session cookie verification.
+- Added Git hygiene checks for runtime storage artifacts.
+- Excluded all runtime storage files from Git.
+- Added security finalization checks to the end-to-end release suite.
+- No database migration required.
+
 - Added a unified release-candidate validation command.
 - Added release metadata consistency checks across bootstrap, audit, README and health tests.
 - Added PHP syntax validation across backend and API files.

@@ -173,6 +173,18 @@ UPDATED="$(json_value data.user.name)"
 }
 echo "[PASS] Updated profile name returned"
 
+# Reset only local test IP password attempts.
+# This prevents previous test runs from contaminating the result.
+reset_password_test_attempts() {
+    mariadb -h 127.0.0.1 -P 3306 \
+        -u qmenufy -pqmenufy qmenufy \
+        -e "DELETE FROM auth_attempts
+            WHERE action = 'password'
+              AND ip_hash = SHA2('127.0.0.1', 256);" >/dev/null
+}
+
+reset_password_test_attempts
+
 # 6. Reject password change with wrong current password
 PAYLOAD="$(make_payload current_password "Wrong-Password-2026!" new_password "$NEW_PASSWORD")"
 request POST "/api/auth/password.php" "$PAYLOAD" "$TOKEN"
@@ -182,6 +194,9 @@ expect 403 "Password change rejects incorrect current password"
 PAYLOAD="$(make_payload current_password "$PASSWORD" new_password "$PASSWORD")"
 request POST "/api/auth/password.php" "$PAYLOAD" "$TOKEN"
 expect 422 "Password reuse rejected"
+
+# Clear deliberate negative-test attempts before testing a valid change.
+reset_password_test_attempts
 
 # 8. Change password
 PAYLOAD="$(make_payload current_password "$PASSWORD" new_password "$NEW_PASSWORD")"

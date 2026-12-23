@@ -19,3 +19,7 @@ vendor/
 
 # Runtime database backups (never commit database dumps)
 /backend/storage/backups/
+
+# Runtime application files must never be committed
+/backend/storage/*
+!/backend/storage/.gitkeep

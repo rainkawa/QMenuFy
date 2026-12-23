@@ -31,7 +31,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "=========================================="
-echo " QMenuFy v1.0.0 END-TO-END TEST SUITE"
+echo " QMenuFy v1.0.1 END-TO-END TEST SUITE"
 echo "=========================================="
 
 # 1. Database connectivity
@@ -76,7 +76,7 @@ payload = data.get("data", {})
 
 checks = {
     "Application name": payload.get("application") == "QMenuFy",
-    "Release version": payload.get("version") == "1.0.0",
+    "Release version": payload.get("version") == "1.0.1",
     "Application status": payload.get("status") == "operational",
     "Database status": payload.get("database") == "connected",
 }
@@ -98,6 +98,7 @@ echo
 echo "[3/4] Authentication and business workflows"
 
 TESTS=(
+    "backend/bin/test-security-finalization.sh"
     "backend/bin/test-platform-onboarding.sh"
     "backend/bin/test-auth.sh"
     "backend/bin/test-restaurant-profile.sh"
