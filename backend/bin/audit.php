@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '1.0.1'
+    && QMENUFY_VERSION === '1.0.2'
 ) {
-    checkPass('Release version is 1.0.1.');
+    checkPass('Release version is 1.0.2.');
 } else {
-    checkFail('Release version mismatch. Expected 1.0.1.');
+    checkFail('Release version mismatch. Expected 1.0.2.');
 }
 
 $classes = [
@@ -117,6 +117,7 @@ $requiredFiles = [
     'backend/bin/environment-check.php',
     'backend/bin/test-security-hardening.sh',
     'backend/bin/test-security-finalization.sh',
+    'backend/bin/test-access-control.sh',
     'backend/bin/backup.php',
     'backend/bin/verify-backup.php',
     'backend/bin/restore.php',

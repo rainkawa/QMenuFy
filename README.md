@@ -16,6 +16,15 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
+### v1.0.2 — Access Control & Tenant Isolation
+- Added automated cross-restaurant category and product access tests.
+- Verified that restaurant accounts cannot read or modify another restaurant's data.
+- Verified that ordinary restaurant accounts cannot access platform administration APIs.
+- Verified that legitimate access to a restaurant's own data remains functional.
+- Added access-control tests to the end-to-end and release-candidate suites.
+- No database migration required.
+
+
 ### v1.0.1 — Security Finalization
 - Added production-mode registration lock verification, including attempts to override the test registration flag.
 - Added automated checks for unauthenticated platform API access.

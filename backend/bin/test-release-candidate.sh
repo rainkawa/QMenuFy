@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 echo "=========================================="
-echo " QMenuFy v1.0.1 RELEASE CANDIDATE CHECK"
+echo " QMenuFy v1.0.2 RELEASE CANDIDATE CHECK"
 echo "=========================================="
 
 fail() {
@@ -34,12 +34,12 @@ readme = Path("README.md").read_text()
 e2e = Path("backend/bin/test-end-to-end.sh").read_text()
 
 checks = {
-    "Bootstrap version": "QMENUFY_VERSION', '1.0.1'" in bootstrap,
-    "Audit version": "QMENUFY_VERSION === '1.0.1'" in audit,
-    "Audit success version": "Release version is 1.0.1." in audit,
-    "README release entry": "### v1.0.1 — Security Finalization" in readme,
-    "E2E health version": 'payload.get("version") == "1.0.1"' in e2e,
-    "E2E banner": "QMenuFy v1.0.1 END-TO-END TEST SUITE" in e2e,
+    "Bootstrap version": "QMENUFY_VERSION', '1.0.2'" in bootstrap,
+    "Audit version": "QMENUFY_VERSION === '1.0.2'" in audit,
+    "Audit success version": "Release version is 1.0.2." in audit,
+    "README release entry": "### v1.0.2 — Security Finalization" in readme,
+    "E2E health version": 'payload.get("version") == "1.0.2"' in e2e,
+    "E2E banner": "QMenuFy v1.0.2 END-TO-END TEST SUITE" in e2e,
 }
 
 for name, ok in checks.items():
@@ -65,6 +65,7 @@ for file in \
     api/platform/onboard.php \
     backend/bin/test-platform-onboarding.sh \
     backend/bin/test-security-finalization.sh \
+    backend/bin/test-access-control.sh \
     api/health.php
 do
     [[ -f "$file" ]] || fail "Missing release file: $file"
