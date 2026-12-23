@@ -6,9 +6,19 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.9 — Account Profile & Security
+v0.9.0 — Production Foundation
 
 ## Version History
+
+### v0.9.0 — Production Foundation
+- Added centralized application environment management.
+- Added development, test and production environment modes.
+- Disabled debug output in production mode.
+- Added application URL validation.
+- Added a production environment configuration template.
+- Added a CLI environment readiness check.
+- Extended the release audit for production foundation files.
+- No database migration required.
 
 ### v0.8.9 — Account Profile & Security
 - Added authenticated account profile updates.
@@ -389,6 +399,31 @@ v0.8.9 — Account Profile & Security
 - `assets/` — Frontend assets
 - `admin/` — Restaurant admin panel
 - `platform/` — Platform administration panel
+
+## Environment Configuration
+
+The application supports three environments:
+
+- development
+- test
+- production
+
+Configure the environment using server environment variables.
+
+The `.env.example` file is a reference template only. QMenuFy does not
+automatically load `.env` files.
+
+In production, set `APP_ENV=production`, `APP_DEBUG=false`,
+a valid `APP_URL`, and the `QMENUFY_DB_*` database variables
+through your hosting control panel.
+
+Run the environment check from the project root:
+
+    php backend/bin/environment-check.php
+
+Run the static release audit:
+
+    php backend/bin/audit.php
 
 ## Development
 

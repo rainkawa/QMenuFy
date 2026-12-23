@@ -81,15 +81,16 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '0.8.9'
+    && QMENUFY_VERSION === '0.9.0'
 ) {
-    checkPass('Release version is 0.8.9.');
+    checkPass('Release version is 0.9.0.');
 } else {
-    checkFail('Release version mismatch. Expected 0.8.9.');
+    checkFail('Release version mismatch. Expected 0.9.0.');
 }
 
 $classes = [
     'QMenuFy\\Security',
+    'QMenuFy\\Environment',
     'QMenuFy\\Response',
     'QMenuFy\\Database',
     'QMenuFy\\Request',
@@ -112,6 +113,8 @@ foreach ($classes as $class) {
 
 $requiredFiles = [
     'api/health.php',
+    'backend/bin/environment-check.php',
+    'backend/src/Environment.php',
     'api/auth/csrf.php',
     'api/auth/register.php',
     'api/auth/login.php',
@@ -173,6 +176,12 @@ if (is_file($root . '/backend/config/config.example.php')) {
     checkPass('Example database configuration exists.');
 } else {
     checkFail('Example database configuration missing.');
+}
+
+if (is_file($root . '/.env.example')) {
+    checkPass('Production environment template exists.');
+} else {
+    checkFail('Production environment template missing.');
 }
 
 if (is_file($root . '/uploads/product-images/.htaccess')) {

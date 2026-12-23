@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use QMenuFy\Response;
 
-define('QMENUFY_VERSION', '0.8.9');
+define('QMENUFY_VERSION', '0.9.0');
 
 date_default_timezone_set('UTC');
 
@@ -16,6 +16,7 @@ require_once __DIR__ . '/src/Security.php';
 
 \QMenuFy\Security::sendHeaders();
 require_once __DIR__ . '/src/Response.php';
+require_once __DIR__ . '/src/Environment.php';
 require_once __DIR__ . '/src/Database.php';
 require_once __DIR__ . '/src/Request.php';
 require_once __DIR__ . '/src/Auth.php';
@@ -38,4 +39,15 @@ set_exception_handler(
             500
         );
     }
+);
+
+
+define(
+    'QMENUFY_ENVIRONMENT',
+    \QMenuFy\Environment::name()
+);
+
+define(
+    'QMENUFY_DEBUG',
+    \QMenuFy\Environment::debugEnabled()
 );
