@@ -6,9 +6,23 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.8.6 — Platform Admin Integration
+v0.8.8 — Restaurant Onboarding
 
 ## Version History
+
+### v0.8.8 — Restaurant Onboarding
+- Added restaurant account registration to the live restaurant panel.
+- Connected registration to the existing authenticated backend API.
+- Added automatic sign-in after successful account creation.
+- Added first-restaurant creation during onboarding.
+- Aligned visible and backend release version metadata.
+- No database migration required.
+
+### v0.8.7 — Platform Admin Operations
+- Added restaurant plan assignment and plan management controls.
+- Added plan price editing and activation controls.
+- No database migration required.
+
 
 ### v0.8.6 — Platform Admin Integration
 - Added authenticated platform administrator login and logout.

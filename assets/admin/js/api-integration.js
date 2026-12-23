@@ -97,6 +97,14 @@
                 background:#8b5cf6; color:white; font-weight:700; cursor:pointer;
             }
             .qmf-login-error { min-height:20px; margin-top:12px; color:#fb7185; font-size:13px; }
+            .qmf-auth-switch {
+                display:block; width:100%; margin-top:14px; padding:10px;
+                border:1px solid rgba(167,139,250,.28); border-radius:9px;
+                background:transparent; color:#c4b5fd; cursor:pointer;
+                font:inherit; font-size:13px;
+            }
+            .qmf-auth-switch:hover { background:rgba(139,92,246,.12); }
+            #qmfRegisterNameField[hidden] { display:none; }
             .qmf-login-brand { color:#a78bfa; font-weight:800; margin-bottom:24px; letter-spacing:.4px; }
             .qmf-restaurant-select {
                 max-width:190px; min-width:110px; padding:8px; border-radius:8px;
@@ -137,6 +145,7 @@
 
     function showLogin(message = "") {
         let backdrop = $("#qmfLogin");
+
         if (!backdrop) {
             backdrop = document.createElement("div");
             backdrop.id = "qmfLogin";
@@ -144,31 +153,89 @@
             backdrop.innerHTML = `
                 <form class="qmf-login-card" id="qmfLoginForm">
                     <div class="qmf-login-brand">QMenuFy</div>
-                    <h2>Restaurant panel</h2>
-                    <p>Sign in to manage your restaurant menu.</p>
+                    <h2 id="qmfAuthTitle">Restaurant panel</h2>
+                    <p id="qmfAuthDescription">Sign in to manage your restaurant menu.</p>
+
+                    <div id="qmfRegisterNameField" hidden>
+                        <label for="qmfName">Your name</label>
+                        <input id="qmfName" type="text" maxlength="120"
+                            autocomplete="name" placeholder="Your full name">
+                    </div>
+
                     <label for="qmfEmail">Email address</label>
                     <input id="qmfEmail" type="email" autocomplete="username"
                         placeholder="you@example.com" required maxlength="190">
+
                     <label for="qmfPassword">Password</label>
-                    <input id="qmfPassword" type="password" autocomplete="current-password"
-                        placeholder="Your password" required maxlength="72">
+                    <input id="qmfPassword" type="password"
+                        autocomplete="current-password"
+                        placeholder="At least 12 characters"
+                        required maxlength="72">
+
                     <div class="qmf-login-error" id="qmfLoginError" role="alert"></div>
                     <button type="submit" id="qmfLoginSubmit">Sign in</button>
+
+                    <button type="button" class="qmf-auth-switch"
+                        id="qmfAuthSwitch">Create an account</button>
                 </form>
             `;
             document.body.appendChild(backdrop);
 
-            $("#qmfLoginForm").addEventListener("submit", async event => {
+            const form = $("#qmfLoginForm");
+            const switchButton = $("#qmfAuthSwitch");
+            let mode = "login";
+
+            switchButton.addEventListener("click", () => {
+                mode = mode === "login" ? "register" : "login";
+
+                const registering = mode === "register";
+                $("#qmfAuthTitle").textContent = registering
+                    ? "Create your account"
+                    : "Restaurant panel";
+                $("#qmfAuthDescription").textContent = registering
+                    ? "Create an account to set up your restaurant."
+                    : "Sign in to manage your restaurant menu.";
+                $("#qmfRegisterNameField").hidden = !registering;
+                $("#qmfName").required = registering;
+                $("#qmfPassword").autocomplete = registering
+                    ? "new-password"
+                    : "current-password";
+                $("#qmfPassword").placeholder = registering
+                    ? "At least 12 characters"
+                    : "Your password";
+                $("#qmfLoginSubmit").textContent = registering
+                    ? "Create account"
+                    : "Sign in";
+                switchButton.textContent = registering
+                    ? "Already have an account? Sign in"
+                    : "Create an account";
+                $("#qmfLoginError").textContent = "";
+            });
+
+            form.addEventListener("submit", async event => {
                 event.preventDefault();
+
                 const button = $("#qmfLoginSubmit");
                 const error = $("#qmfLoginError");
+                const email = $("#qmfEmail").value.trim();
+                const password = $("#qmfPassword").value;
+
                 button.disabled = true;
-                button.textContent = "Signing in...";
+                button.textContent = mode === "register"
+                    ? "Creating account..."
+                    : "Signing in...";
                 error.textContent = "";
 
                 try {
-                    const email = $("#qmfEmail").value.trim();
-                    const password = $("#qmfPassword").value;
+                    if (mode === "register") {
+                        const name = $("#qmfName").value.trim();
+
+                        await request("/auth/register.php", {
+                            method: "POST",
+                            csrf: true,
+                            body: { name, email, password }
+                        });
+                    }
 
                     await request("/auth/login.php", {
                         method: "POST",
@@ -176,13 +243,43 @@
                         body: { email, password }
                     });
 
+                    const session = await request("/auth/me.php");
+                    state.user = session.user || null;
+                    state.csrf = session.csrf_token || state.csrf;
+
                     backdrop.remove();
                     await initializeAuthenticatedPanel();
+
+                    if (mode === "register" && !state.restaurant) {
+                        const restaurantName = prompt(
+                            "Account created. Enter your first restaurant name:"
+                        );
+
+                        if (restaurantName && restaurantName.trim()) {
+                            await request("/restaurants/", {
+                                method: "POST",
+                                csrf: true,
+                                body: { name: restaurantName.trim() }
+                            });
+
+                            await loadRestaurants();
+                            toast("Account and restaurant created successfully.");
+                        } else {
+                            toast("Account created. You can add your restaurant from the sidebar.");
+                        }
+                    }
                 } catch (exception) {
                     error.textContent = exception.message;
+                    if (!backdrop.isConnected) {
+                        showLogin(exception.message);
+                    }
                 } finally {
-                    button.disabled = false;
-                    button.textContent = "Sign in";
+                    if (button.isConnected) {
+                        button.disabled = false;
+                        button.textContent = mode === "register"
+                            ? "Create account"
+                            : "Sign in";
+                    }
                 }
             });
         }
