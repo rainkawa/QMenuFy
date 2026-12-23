@@ -131,6 +131,33 @@
         margin-top:12px; color:#918c9e;
         font-size:10px; line-height:1.6;
       }
+      .live-plan-actions {
+        display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;
+      }
+      .live-plan-actions button {
+        flex:1; min-width:110px;
+      }
+      .live-plan-assignment {
+        display:grid; gap:9px; margin:14px 0 18px;
+        padding:14px; border:1px solid rgba(255,255,255,.08);
+        border-radius:10px; background:#ffffff05;
+      }
+      .live-plan-assignment label {
+        color:#c7c2d0; font-size:11px; font-weight:700;
+      }
+      .live-plan-assignment-row {
+        display:flex; flex-wrap:wrap; gap:8px;
+      }
+      .live-plan-assignment select {
+        flex:1; min-width:150px; min-height:40px;
+        padding:0 10px; border:1px solid rgba(255,255,255,.12);
+        border-radius:7px; background:#111019; color:#eee;
+      }
+      .live-plan-assignment p,
+      .live-activity-actor {
+        display:block; margin:0; color:#918c9e;
+        font-size:10px; line-height:1.5;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -543,6 +570,7 @@
     $("#detailUpdated").textContent = item.updated_at || "—";
     $("#detailNotes").textContent = "Not available";
     $("#detailPlan").textContent = item.plan_name || "No plan";
+    renderRestaurantPlanControl(item);
     $("#detailStatusText").textContent = item.status;
     $("#detailCreated").textContent = item.created_at || "—";
     $("#detailStatus").innerHTML = statusPill(item.status);
@@ -579,34 +607,187 @@
     }
   }
 
+  function renderRestaurantPlanControl(item) {
+    const anchor = $(".subscription-card");
+    if (!anchor) return;
+
+    let control = $("#liveRestaurantPlanControl");
+
+    if (!control) {
+      control = document.createElement("div");
+      control.id = "liveRestaurantPlanControl";
+      control.className = "live-plan-assignment";
+      anchor.insertAdjacentElement("afterend", control);
+    }
+
+    const available = plans.filter(plan =>
+      Number(plan.is_active) === 1 || String(plan.id) === String(item.plan_id)
+    );
+
+    control.innerHTML = `
+      <label for="liveRestaurantPlanSelect">Change assigned package</label>
+      <div class="live-plan-assignment-row">
+        <select id="liveRestaurantPlanSelect">
+          <option value="">Select a package</option>
+          ${available.map(plan => `
+            <option value="${escapeHTML(plan.id)}"
+              ${String(plan.id) === String(item.plan_id) ? "selected" : ""}>
+              ${escapeHTML(plan.name)}${Number(plan.is_active) ? "" : " (inactive)"}
+            </option>
+          `).join("")}
+        </select>
+        <button class="primary-btn" type="button" data-live-save-plan>
+          Save package
+        </button>
+      </div>
+      <p>Package changes are saved to the database and recorded in Activity Log.</p>
+    `;
+  }
+
+  async function saveRestaurantPlan(id) {
+    const select = $("#liveRestaurantPlanSelect");
+    const planId = Number(select?.value);
+
+    if (!Number.isInteger(planId) || planId < 1) {
+      notify("Select a valid active package.");
+      return;
+    }
+
+    const item = restaurants.find(r => String(r.id) === String(id));
+    if (!item) return;
+
+    const selectedPlan = plans.find(p => Number(p.id) === planId);
+    if (!selectedPlan) {
+      notify("Selected package was not found.");
+      return;
+    }
+
+    if (!confirm(`Assign ${selectedPlan.name} to ${item.name}?`)) return;
+
+    try {
+      await request(`platform/restaurant.php?id=${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify({ plan_id: planId })
+      });
+
+      await loadPlatform();
+      showLiveDetail(id);
+      notify("Restaurant package updated.");
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  async function updatePlan(planId, payload, description) {
+    try {
+      await request(`platform/plan.php?id=${encodeURIComponent(planId)}`, {
+        method: "PATCH",
+        headers: { "X-CSRF-Token": csrfToken },
+        body: JSON.stringify(payload)
+      });
+
+      await loadPlatform();
+      notify(description);
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  function editPlanPrice(planId) {
+    const plan = plans.find(item => String(item.id) === String(planId));
+    if (!plan) return;
+
+    const current = (Number(plan.price_cents) / 100).toFixed(2);
+    const value = prompt(
+      `Set ${plan.name} price in EUR:`,
+      current
+    );
+
+    if (value === null) return;
+
+    const normalized = value.trim().replace(",", ".");
+    if (!/^\d{1,6}(\.\d{1,2})?$/.test(normalized)) {
+      notify("Enter a valid price with up to 2 decimal places.");
+      return;
+    }
+
+    const amount = Number(normalized);
+    if (!Number.isFinite(amount) || amount < 0 || amount > 999999.99) {
+      notify("Price must be between 0 and 999999.99 EUR.");
+      return;
+    }
+
+    const priceCents = Math.round(amount * 100);
+
+    if (priceCents === Number(plan.price_cents)) return;
+
+    updatePlan(
+      plan.id,
+      { price_cents: priceCents },
+      `${plan.name} price updated.`
+    );
+  }
+
+  function togglePlanStatus(planId) {
+    const plan = plans.find(item => String(item.id) === String(planId));
+    if (!plan) return;
+
+    const active = Number(plan.is_active) === 1;
+    const next = !active;
+
+    if (!confirm(
+      `${next ? "Activate" : "Deactivate"} the ${plan.name} package?`
+    )) return;
+
+    updatePlan(
+      plan.id,
+      { is_active: next },
+      `${plan.name} package ${next ? "activated" : "deactivated"}.`
+    );
+  }
+
   function renderLivePlans() {
     $("#planGrid").innerHTML = plans.length
-      ? plans.map(plan => `
-          <article class="plan-card">
-            <div class="plan-top">
-              <h2>${escapeHTML(plan.name)}</h2>
-              <span class="plan-tag">${Number(plan.is_active) ? "ACTIVE" : "INACTIVE"}</span>
-            </div>
-            <div class="plan-price">
-              €${(Number(plan.price_cents) / 100).toFixed(2)}
-              <small> / ${escapeHTML(plan.currency || "EUR")}</small>
-            </div>
-            <p>${escapeHTML(plan.code || "")}</p>
-            <ul class="plan-features">
-              <li>Active restaurant assignments:
-                ${Number(plan.active_restaurants) || 0}
-              </li>
-              <li>Plan ID: ${Number(plan.id)}</li>
-            </ul>
-          </article>
-        `).join("")
+      ? plans.map(plan => {
+          const active = Number(plan.is_active) === 1;
+          return `
+            <article class="plan-card">
+              <div class="plan-top">
+                <h2>${escapeHTML(plan.name)}</h2>
+                <span class="plan-tag">${active ? "ACTIVE" : "INACTIVE"}</span>
+              </div>
+              <div class="plan-price">
+                €${(Number(plan.price_cents) / 100).toFixed(2)}
+                <small> / ${escapeHTML(plan.currency || "EUR")}</small>
+              </div>
+              <p>${escapeHTML(plan.code || "")}</p>
+              <ul class="plan-features">
+                <li>Active restaurant assignments:
+                  ${Number(plan.active_restaurants) || 0}
+                </li>
+                <li>Plan ID: ${Number(plan.id)}</li>
+              </ul>
+              <div class="live-plan-actions">
+                <button class="secondary-btn" type="button"
+                  data-live-plan-price="${escapeHTML(plan.id)}">
+                  Edit price
+                </button>
+                <button class="secondary-btn" type="button"
+                  data-live-plan-toggle="${escapeHTML(plan.id)}">
+                  ${active ? "Deactivate" : "Activate"}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("")
       : '<div class="empty">No plans found.</div>';
 
     const notice = $(".notice");
     if (notice) {
       notice.innerHTML = `
-        <strong>Live plan information</strong>
-        <p>Plan data is read from the database. Editing prices will be enabled in a later release.</p>
+        <strong>Live package configuration</strong>
+        <p>Prices and package availability are saved directly to the database. Existing restaurant assignments are preserved when a package is deactivated.</p>
       `;
     }
   }
@@ -624,7 +805,13 @@
       <tr>
         <td>${escapeHTML(entry.created_at || "—")}</td>
         <td><strong>${escapeHTML(entry.action)}</strong></td>
-        <td>${escapeHTML(entry.details || "—")}</td>
+        <td>
+          ${escapeHTML(entry.details || "—")}
+          <small class="live-activity-actor">
+            ${escapeHTML(entry.actor_name || entry.actor_email || "System")}
+            ${entry.restaurant_name ? " · " + escapeHTML(entry.restaurant_name) : ""}
+          </small>
+        </td>
         <td><code>${escapeHTML(entry.id)}</code></td>
         <td>${escapeHTML(entry.restaurant_id || "—")}</td>
       </tr>
@@ -725,6 +912,32 @@
         event.stopImmediatePropagation();
         changeStatus(toggle.dataset.liveToggle);
       }
+    }, true);
+
+    $("#planGrid").addEventListener("click", event => {
+      const priceButton = event.target.closest("[data-live-plan-price]");
+      const toggleButton = event.target.closest("[data-live-plan-toggle]");
+
+      if (priceButton) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        editPlanPrice(priceButton.dataset.livePlanPrice);
+      } else if (toggleButton) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        togglePlanStatus(toggleButton.dataset.livePlanToggle);
+      }
+    }, true);
+
+    $("#view-restaurant-detail").addEventListener("click", event => {
+      const saveButton = event.target.closest("[data-live-save-plan]");
+      if (!saveButton) return;
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      const id = $("#detailToggle").dataset.liveRestaurant;
+      if (id) saveRestaurantPlan(id);
     }, true);
 
     $("#detailToggle").addEventListener("click", event => {
