@@ -6,7 +6,7 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
-v0.9.3 — Restaurant Experience
+v0.9.4 — Public Menu Optimization
 
 ### v0.9.3 — Restaurant Experience
 - Added a live restaurant setup checklist to the restaurant dashboard.

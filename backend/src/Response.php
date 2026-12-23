@@ -24,6 +24,57 @@ final class Response
         exit;
     }
 
+    public static function publicSuccess(
+        array $data = [],
+        int $maxAge = 60,
+        int $staleWhileRevalidate = 300
+    ): void {
+        $payload = [
+            'success' => true,
+            'data' => $data,
+        ];
+
+        $body = json_encode(
+            $payload,
+            JSON_UNESCAPED_UNICODE
+            | JSON_UNESCAPED_SLASHES
+            | JSON_INVALID_UTF8_SUBSTITUTE
+        );
+
+        if (!is_string($body)) {
+            self::error('The public menu could not be encoded.', 500);
+        }
+
+        $etag = '"' . hash('sha256', $body) . '"';
+
+        header('Cache-Control: public, max-age='
+            . max(0, $maxAge)
+            . ', stale-while-revalidate='
+            . max(0, $staleWhileRevalidate)
+        );
+        header('ETag: ' . $etag);
+        header('Content-Type: application/json; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
+
+        $requestTags = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+
+        if ($requestTags !== '') {
+            foreach (explode(',', $requestTags) as $tag) {
+                $tag = trim($tag);
+                $normalized = preg_replace('/^W\//', '', $tag);
+
+                if ($tag === '*' || $normalized === $etag) {
+                    http_response_code(304);
+                    exit;
+                }
+            }
+        }
+
+        http_response_code(200);
+        echo $body;
+        exit;
+    }
+
     public static function success(
         array $data = [],
         int $status = 200

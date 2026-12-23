@@ -47,11 +47,84 @@
         return last;
     }
 
+    function updateRestaurantMetadata(restaurant) {
+        const name = String(restaurant.name || "Restaurant").trim();
+        const description = String(
+            restaurant.description || `Explore the menu at ${name}.`
+        ).trim();
+        const pageUrl = window.location.href.split("#")[0];
+
+        function setMeta(attribute, key, content) {
+            let element = document.head.querySelector(
+                `meta[${attribute}="${key}"]`
+            );
+
+            if (!element) {
+                element = document.createElement("meta");
+                element.setAttribute(attribute, key);
+                document.head.appendChild(element);
+            }
+
+            element.setAttribute("content", content);
+        }
+
+        setMeta("name", "description", description);
+        setMeta("property", "og:type", "website");
+        setMeta("property", "og:title", `${name} — Digital Menu`);
+        setMeta("property", "og:description", description);
+        setMeta("property", "og:url", pageUrl);
+        setMeta("name", "twitter:card", "summary");
+        setMeta("name", "twitter:title", `${name} — Digital Menu`);
+        setMeta("name", "twitter:description", description);
+
+        let structuredData = document.getElementById("qmenufy-restaurant-schema");
+
+        if (!structuredData) {
+            structuredData = document.createElement("script");
+            structuredData.id = "qmenufy-restaurant-schema";
+            structuredData.type = "application/ld+json";
+            document.head.appendChild(structuredData);
+        }
+
+        const schema = {
+            "@context": "https://schema.org",
+            "@type": "Restaurant",
+            "name": name,
+            "description": description,
+            "url": pageUrl
+        };
+
+        if (restaurant.address) {
+            schema.address = {
+                "@type": "PostalAddress",
+                "streetAddress": String(restaurant.address)
+            };
+        }
+
+        if (restaurant.phone) {
+            schema.telephone = String(restaurant.phone);
+        }
+
+        if (restaurant.website) {
+            try {
+                const website = new URL(restaurant.website);
+                if (["http:", "https:"].includes(website.protocol)) {
+                    schema.sameAs = [website.href];
+                }
+            } catch {
+                // Ignore invalid optional website values.
+            }
+        }
+
+        structuredData.textContent = JSON.stringify(schema);
+    }
+
     function updateRestaurant(restaurant) {
         const name = restaurant.name || "Restaurant";
         const description = restaurant.description || "";
 
         document.title = `${name} — Digital Menu | QMenuFy`;
+        updateRestaurantMetadata(restaurant);
 
         const heading = document.querySelector('[data-i18n="restaurantName"]');
         const footer = document.getElementById("footerRestaurantName");
@@ -94,15 +167,28 @@
         }
 
         try {
-            const response = await fetch(
-                `${API_URL}?slug=${encodeURIComponent(slug)}`,
-                {
-                    method: "GET",
-                    headers: { "Accept": "application/json" },
-                    credentials: "same-origin",
-                    cache: "no-store"
-                }
+            const controller = new AbortController();
+            const timeoutId = window.setTimeout(
+                () => controller.abort(),
+                12000
             );
+
+            let response;
+
+            try {
+                response = await fetch(
+                    `${API_URL}?slug=${encodeURIComponent(slug)}`,
+                    {
+                        method: "GET",
+                        headers: { "Accept": "application/json" },
+                        credentials: "same-origin",
+                        cache: "default",
+                        signal: controller.signal
+                    }
+                );
+            } finally {
+                window.clearTimeout(timeoutId);
+            }
 
             let result;
 
@@ -155,7 +241,12 @@
 
         } catch (error) {
             console.error("QMenuFy public menu:", error);
-            showError(error.message || "Unable to load the menu.");
+
+            const message = error.name === "AbortError"
+                ? "The menu request timed out. Please try again."
+                : (error.message || "Unable to load the menu.");
+
+            showError(message);
         }
     }
 

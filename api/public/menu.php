@@ -117,7 +117,7 @@ $products = array_map(
     $products
 );
 
-Response::success([
+Response::publicSuccess([
     'restaurant' => [
         'id' => $restaurantId,
         'name' => $restaurant['name'],

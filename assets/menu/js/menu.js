@@ -289,6 +289,7 @@
                                 src="${escapeHTML(image)}"
                                 alt="${escapeHTML(name)}"
                                 loading="lazy"
+                                decoding="async"
                                 onerror="this.style.opacity='.2'">
                         </div>
                     ` : `
