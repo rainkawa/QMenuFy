@@ -619,6 +619,27 @@
     $("#detailMenuUrl").textContent = item.slug ? "/" + item.slug : "—";
     $("#detailUpdated").textContent = item.updated_at || "—";
     $("#detailNotes").textContent = "Not available";
+
+    const customerPanel = $("#customerAccountPanel");
+    const hasCustomer = Boolean(item.owner_user_id);
+
+    customerPanel.hidden = !hasCustomer;
+
+    if (hasCustomer) {
+      $("#detailCustomerName").textContent = item.owner_name || "—";
+      $("#detailCustomerEmail").textContent = item.owner_email || "—";
+      $("#detailCustomerStatus").textContent =
+        item.owner_status === "active" ? "Active" : "Inactive — access blocked";
+
+      const customerButton = $("#detailCustomerToggle");
+      customerButton.textContent =
+        item.owner_status === "active"
+          ? "Suspend customer account"
+          : "Reactivate customer account";
+      customerButton.dataset.liveCustomer = item.owner_user_id;
+      customerButton.disabled = false;
+    }
+
     $("#detailPlan").textContent = item.plan_name || "No plan";
     renderRestaurantPlanControl(item);
     $("#detailStatusText").textContent = item.status;
@@ -654,6 +675,51 @@
       notify("Restaurant status updated.");
     } catch (error) {
       notify(error.message);
+    }
+  }
+
+  async function changeCustomerStatus(customerId) {
+    const item = restaurants.find(
+      restaurant => String(restaurant.owner_user_id) === String(customerId)
+    );
+
+    if (!item) return;
+
+    const nextStatus =
+      item.owner_status === "active" ? "inactive" : "active";
+
+    const action =
+      nextStatus === "inactive" ? "Suspend" : "Reactivate";
+
+    if (!confirm(
+      `${action} the customer login for ${item.name}? Restaurant data will be preserved.`
+    )) return;
+
+    const button = $("#detailCustomerToggle");
+    button.disabled = true;
+
+    try {
+      await request(
+        `platform/customer.php?id=${encodeURIComponent(customerId)}`,
+        {
+          method: "PATCH",
+          headers: { "X-CSRF-Token": csrfToken },
+          body: JSON.stringify({ status: nextStatus })
+        }
+      );
+
+      await loadPlatform();
+      showLiveDetail(item.id);
+
+      notify(
+        nextStatus === "inactive"
+          ? "Customer account suspended."
+          : "Customer account reactivated."
+      );
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      button.disabled = false;
     }
   }
 

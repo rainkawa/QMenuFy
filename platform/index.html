@@ -46,7 +46,7 @@
         <p>Manage customer accounts, restaurants, packages and platform operations.</p>
       </div>
       <a class="back-link" href="../"><i data-lucide="arrow-left"></i> Back to website</a>
-      <div class="sidebar-footer">QMenuFy Platform <span>v1.0.0</span></div>
+      <div class="sidebar-footer">QMenuFy Platform <span>v1.0.4</span></div>
     </div>
   </aside>
 
@@ -215,6 +215,29 @@
             <p class="detail-disclaimer">Subscription and payment processing are not connected in this demo.</p>
           </section>
         </div>
+
+        <section class="panel" id="customerAccountPanel" hidden>
+          <div class="panel-heading">
+            <div>
+              <h2>Customer login account</h2>
+              <p>Manage the customer's access to the restaurant panel.</p>
+            </div>
+          </div>
+          <div class="detail-fields compact">
+            <div><span>Customer name</span><strong id="detailCustomerName">—</strong></div>
+            <div><span>Login email</span><strong id="detailCustomerEmail">—</strong></div>
+            <div><span>Login status</span><strong id="detailCustomerStatus">—</strong></div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="secondary-btn" id="detailCustomerToggle" type="button">
+              Suspend customer account
+            </button>
+          </div>
+          <p class="detail-disclaimer">
+            Suspending a customer blocks new logins and invalidates their current session.
+            Restaurant data and QR menus are preserved.
+          </p>
+        </section>
 
         <section class="panel detail-danger">
           <div><h2>Account actions</h2><p>Change the restaurant's demo account status or remove this record.</p></div>

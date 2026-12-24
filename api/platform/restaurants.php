@@ -40,6 +40,33 @@ $stmt = $db->query(
             LIMIT 1
         ) AS owner_email,
         (
+            SELECT u.id
+            FROM restaurant_users ru
+            INNER JOIN users u ON u.id = ru.user_id
+            WHERE ru.restaurant_id = r.id
+              AND ru.role = 'owner'
+            ORDER BY ru.id ASC
+            LIMIT 1
+        ) AS owner_user_id,
+        (
+            SELECT u.name
+            FROM restaurant_users ru
+            INNER JOIN users u ON u.id = ru.user_id
+            WHERE ru.restaurant_id = r.id
+              AND ru.role = 'owner'
+            ORDER BY ru.id ASC
+            LIMIT 1
+        ) AS owner_name,
+        (
+            SELECT u.status
+            FROM restaurant_users ru
+            INNER JOIN users u ON u.id = ru.user_id
+            WHERE ru.restaurant_id = r.id
+              AND ru.role = 'owner'
+            ORDER BY ru.id ASC
+            LIMIT 1
+        ) AS owner_status,
+        (
             SELECT p.id
             FROM restaurant_plan_assignments a
             INNER JOIN plans p ON p.id = a.plan_id
