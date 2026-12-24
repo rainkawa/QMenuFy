@@ -81,11 +81,11 @@ require_once $bootstrap;
 
 if (
     defined('QMENUFY_VERSION')
-    && QMENUFY_VERSION === '1.0.2'
+    && QMENUFY_VERSION === '1.0.3'
 ) {
-    checkPass('Release version is 1.0.2.');
+    checkPass('Release version is 1.0.3.');
 } else {
-    checkFail('Release version mismatch. Expected 1.0.2.');
+    checkFail('Release version mismatch. Expected 1.0.3.');
 }
 
 $classes = [
