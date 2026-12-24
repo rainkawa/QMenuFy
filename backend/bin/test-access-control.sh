@@ -42,29 +42,40 @@ cleanup() {
     mariadb -h 127.0.0.1 -P 3306 \
         -u qmenufy -pqmenufy qmenufy \
         -e "
-        DELETE p FROM products p
-        INNER JOIN restaurants r ON r.id = p.restaurant_id
-        INNER JOIN restaurant_users ru ON ru.restaurant_id = r.id
+        CREATE TEMPORARY TABLE qmenufy_access_cleanup_restaurants (
+            id BIGINT UNSIGNED PRIMARY KEY
+        ) ENGINE=MEMORY;
+
+        INSERT IGNORE INTO qmenufy_access_cleanup_restaurants (id)
+        SELECT DISTINCT ru.restaurant_id
+        FROM restaurant_users ru
         INNER JOIN users u ON u.id = ru.user_id
         WHERE u.email IN ('$EMAIL_A', '$EMAIL_B');
 
-        DELETE c FROM categories c
-        INNER JOIN restaurants r ON r.id = c.restaurant_id
-        INNER JOIN restaurant_users ru ON ru.restaurant_id = r.id
-        INNER JOIN users u ON u.id = ru.user_id
-        WHERE u.email IN ('$EMAIL_A', '$EMAIL_B');
+        DELETE p
+        FROM products p
+        INNER JOIN qmenufy_access_cleanup_restaurants t
+            ON t.id = p.restaurant_id;
 
-        DELETE ru FROM restaurant_users ru
-        INNER JOIN users u ON u.id = ru.user_id
-        WHERE u.email IN ('$EMAIL_A', '$EMAIL_B');
+        DELETE c
+        FROM categories c
+        INNER JOIN qmenufy_access_cleanup_restaurants t
+            ON t.id = c.restaurant_id;
 
-        DELETE FROM restaurants
-        WHERE id NOT IN (
-            SELECT restaurant_id FROM restaurant_users
-        );
+        DELETE ru
+        FROM restaurant_users ru
+        INNER JOIN qmenufy_access_cleanup_restaurants t
+            ON t.id = ru.restaurant_id;
+
+        DELETE r
+        FROM restaurants r
+        INNER JOIN qmenufy_access_cleanup_restaurants t
+            ON t.id = r.id;
 
         DELETE FROM users
         WHERE email IN ('$EMAIL_A', '$EMAIL_B');
+
+        DROP TEMPORARY TABLE qmenufy_access_cleanup_restaurants;
         " >/dev/null 2>&1 || true
 
     rm -f "$COOKIE_A" "$COOKIE_B" "$RESPONSE" "$LOG"
@@ -76,7 +87,7 @@ trap cleanup EXIT
 : > "$COOKIE_B"
 
 echo "=========================================="
-echo " QMenuFy v1.0.3 TENANT ISOLATION TEST"
+echo " QMenuFy v1.0.3.1 TENANT ISOLATION TEST"
 echo "=========================================="
 
 APP_ENV=development \
@@ -187,6 +198,7 @@ request "$COOKIE_A" POST "/api/restaurants/" \
     '{"name":"Access Test Restaurant A"}' "$TOKEN_A"
 expect 201 "Create restaurant A"
 RESTAURANT_A="$(json_value data.restaurant.id)"
+SLUG_A="$(json_value data.restaurant.slug)"
 
 # --------------------------------------------------
 # ACCOUNT B
@@ -213,6 +225,7 @@ request "$COOKIE_B" POST "/api/restaurants/" \
     '{"name":"Access Test Restaurant B"}' "$TOKEN_B"
 expect 201 "Create restaurant B"
 RESTAURANT_B="$(json_value data.restaurant.id)"
+SLUG_B="$(json_value data.restaurant.slug)"
 
 # --------------------------------------------------
 # CREATE B'S PRIVATE CATEGORY AND PRODUCT
@@ -356,6 +369,7 @@ IMAGE_STATUS="$(curl -sS --max-time 15 \
     -F "product_id=$PRODUCT_B" \
     -F "remove=1" \
     "$BASE/api/products/upload-image.php")"
+
 LAST_STATUS="$IMAGE_STATUS"
 expect 404 "Account A cannot remove B's product image"
 
@@ -370,238 +384,48 @@ PRODUCT_NAME="$(json_value data.product.name)"
 echo "[PASS] Unauthorized image request did not modify B's product"
 
 # --------------------------------------------------
-# RESTAURANT RESOURCE ISOLATION
+# PUBLIC MENU TENANT ISOLATION
 # --------------------------------------------------
 
-request "$COOKIE_A" GET "/api/restaurants/item.php?id=$RESTAURANT_B"
-expect 404 "Account A cannot read B's restaurant"
+request "$COOKIE_A" GET "/api/public/menu.php?slug=$SLUG_A"
+expect 200 "Restaurant A public menu is accessible"
 
-request "$COOKIE_A" PATCH "/api/restaurants/item.php?id=$RESTAURANT_B" \
-    '{"name":"Unauthorized Restaurant Change"}' "$TOKEN_A"
-expect 404 "Account A cannot update B's restaurant"
-
-request "$COOKIE_A" DELETE "/api/restaurants/item.php?id=$RESTAURANT_B" \
-    "" "$TOKEN_A"
-expect 404 "Account A cannot archive B's restaurant"
-
-request "$COOKIE_B" GET "/api/restaurants/item.php?id=$RESTAURANT_B"
-expect 200 "Account B retains restaurant access"
-
-RESTAURANT_STATUS="$(json_value data.restaurant.status)"
-[[ "$RESTAURANT_STATUS" == "active" ]] || {
-    echo "[FAIL] B's restaurant was unexpectedly modified."
-    exit 1
-}
-echo "[PASS] B's restaurant remains active"
-
-# --------------------------------------------------
-# CATEGORY AND PRODUCT REORDER ISOLATION
-# --------------------------------------------------
-
-PAYLOAD="$(python - "$RESTAURANT_A" "$CATEGORY_B" <<'PYJSON'
+python - "$RESPONSE" <<'PYMENU'
 import json, sys
-print(json.dumps({
-    "restaurant_id": int(sys.argv[1]),
-    "category_ids": [int(sys.argv[2])]
-}))
-PYJSON
-)"
 
-request "$COOKIE_A" POST "/api/categories/reorder.php" "$PAYLOAD" "$TOKEN_A"
-expect 422 "Account A cannot reorder B's category"
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+payload = data.get("data", {})
+categories = payload.get("categories", [])
+products = payload.get("products", [])
 
-PAYLOAD="$(python - "$RESTAURANT_A" "$PRODUCT_B" <<'PYJSON'
+if any(c.get("name") == "Private Category B" for c in categories):
+    raise SystemExit("[FAIL] B's category leaked into A's public menu.")
+
+if any(p.get("name") == "Private Product B" for p in products):
+    raise SystemExit("[FAIL] B's product leaked into A's public menu.")
+
+print("[PASS] B's category and product are absent from A's public menu")
+PYMENU
+
+request "$COOKIE_B" GET "/api/public/menu.php?slug=$SLUG_B"
+expect 200 "Restaurant B public menu is accessible"
+
+python - "$RESPONSE" <<'PYMENU'
 import json, sys
-print(json.dumps({
-    "restaurant_id": int(sys.argv[1]),
-    "product_ids": [int(sys.argv[2])]
-}))
-PYJSON
-)"
 
-request "$COOKIE_A" POST "/api/products/reorder.php" "$PAYLOAD" "$TOKEN_A"
-expect 422 "Account A cannot reorder B's product"
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+payload = data.get("data", {})
+categories = payload.get("categories", [])
+products = payload.get("products", [])
 
-# --------------------------------------------------
-# PRODUCT IMAGE OWNERSHIP
-# --------------------------------------------------
+if not any(c.get("name") == "Private Category B" for c in categories):
+    raise SystemExit("[FAIL] B's own category is missing from its public menu.")
 
-IMAGE_STATUS="$(curl -sS --max-time 15 \
-    -b "$COOKIE_A" -c "$COOKIE_A" \
-    -o "$RESPONSE" -w "%{http_code}" \
-    -X POST \
-    -H "X-CSRF-Token: $TOKEN_A" \
-    -F "product_id=$PRODUCT_B" \
-    -F "remove=1" \
-    "$BASE/api/products/upload-image.php")"
-LAST_STATUS="$IMAGE_STATUS"
-expect 404 "Account A cannot remove B's product image"
+if not any(p.get("name") == "Private Product B" for p in products):
+    raise SystemExit("[FAIL] B's own product is missing from its public menu.")
 
-request "$COOKIE_B" GET "/api/products/item.php?id=$PRODUCT_B"
-expect 200 "Account B retains product access"
-
-PRODUCT_NAME="$(json_value data.product.name)"
-[[ "$PRODUCT_NAME" == "Private Product B" ]] || {
-    echo "[FAIL] B's product changed after unauthorized image request."
-    exit 1
-}
-echo "[PASS] Unauthorized image request did not modify B's product"
-
-# --------------------------------------------------
-# RESTAURANT RESOURCE ISOLATION
-# --------------------------------------------------
-
-request "$COOKIE_A" GET "/api/restaurants/item.php?id=$RESTAURANT_B"
-expect 404 "Account A cannot read B's restaurant"
-
-request "$COOKIE_A" PATCH "/api/restaurants/item.php?id=$RESTAURANT_B" \
-    '{"name":"Unauthorized Restaurant Change"}' "$TOKEN_A"
-expect 404 "Account A cannot update B's restaurant"
-
-request "$COOKIE_A" DELETE "/api/restaurants/item.php?id=$RESTAURANT_B" \
-    "" "$TOKEN_A"
-expect 404 "Account A cannot archive B's restaurant"
-
-request "$COOKIE_B" GET "/api/restaurants/item.php?id=$RESTAURANT_B"
-expect 200 "Account B retains restaurant access"
-
-RESTAURANT_STATUS="$(json_value data.restaurant.status)"
-[[ "$RESTAURANT_STATUS" == "active" ]] || {
-    echo "[FAIL] B's restaurant was unexpectedly modified."
-    exit 1
-}
-echo "[PASS] B's restaurant remains active"
-
-# --------------------------------------------------
-# CATEGORY AND PRODUCT REORDER ISOLATION
-# --------------------------------------------------
-
-PAYLOAD="$(python - "$RESTAURANT_A" "$CATEGORY_B" <<'PYJSON'
-import json, sys
-print(json.dumps({
-    "restaurant_id": int(sys.argv[1]),
-    "category_ids": [int(sys.argv[2])]
-}))
-PYJSON
-)"
-
-request "$COOKIE_A" POST "/api/categories/reorder.php" "$PAYLOAD" "$TOKEN_A"
-expect 422 "Account A cannot reorder B's category"
-
-PAYLOAD="$(python - "$RESTAURANT_A" "$PRODUCT_B" <<'PYJSON'
-import json, sys
-print(json.dumps({
-    "restaurant_id": int(sys.argv[1]),
-    "product_ids": [int(sys.argv[2])]
-}))
-PYJSON
-)"
-
-request "$COOKIE_A" POST "/api/products/reorder.php" "$PAYLOAD" "$TOKEN_A"
-expect 422 "Account A cannot reorder B's product"
-
-# --------------------------------------------------
-# PRODUCT IMAGE OWNERSHIP
-# --------------------------------------------------
-
-IMAGE_STATUS="$(curl -sS --max-time 15 \
-    -b "$COOKIE_A" -c "$COOKIE_A" \
-    -o "$RESPONSE" -w "%{http_code}" \
-    -X POST \
-    -H "X-CSRF-Token: $TOKEN_A" \
-    -F "product_id=$PRODUCT_B" \
-    -F "remove=1" \
-    "$BASE/api/products/upload-image.php")"
-LAST_STATUS="$IMAGE_STATUS"
-expect 404 "Account A cannot remove B's product image"
-
-request "$COOKIE_B" GET "/api/products/item.php?id=$PRODUCT_B"
-expect 200 "Account B retains product access"
-
-PRODUCT_NAME="$(json_value data.product.name)"
-[[ "$PRODUCT_NAME" == "Private Product B" ]] || {
-    echo "[FAIL] B's product changed after unauthorized image request."
-    exit 1
-}
-echo "[PASS] Unauthorized image request did not modify B's product"
-
-# --------------------------------------------------
-# RESTAURANT RESOURCE ISOLATION
-# --------------------------------------------------
-
-request "$COOKIE_A" GET "/api/restaurants/item.php?id=$RESTAURANT_B"
-expect 404 "Account A cannot read B's restaurant"
-
-request "$COOKIE_A" PATCH "/api/restaurants/item.php?id=$RESTAURANT_B" \
-    '{"name":"Unauthorized Restaurant Change"}' "$TOKEN_A"
-expect 404 "Account A cannot update B's restaurant"
-
-request "$COOKIE_A" DELETE "/api/restaurants/item.php?id=$RESTAURANT_B" \
-    "" "$TOKEN_A"
-expect 404 "Account A cannot archive B's restaurant"
-
-request "$COOKIE_B" GET "/api/restaurants/item.php?id=$RESTAURANT_B"
-expect 200 "Account B retains restaurant access"
-
-RESTAURANT_STATUS="$(json_value data.restaurant.status)"
-[[ "$RESTAURANT_STATUS" == "active" ]] || {
-    echo "[FAIL] B's restaurant was unexpectedly modified."
-    exit 1
-}
-echo "[PASS] B's restaurant remains active"
-
-# --------------------------------------------------
-# CATEGORY AND PRODUCT REORDER ISOLATION
-# --------------------------------------------------
-
-PAYLOAD="$(python - "$RESTAURANT_A" "$CATEGORY_B" <<'PYJSON'
-import json, sys
-print(json.dumps({
-    "restaurant_id": int(sys.argv[1]),
-    "category_ids": [int(sys.argv[2])]
-}))
-PYJSON
-)"
-
-request "$COOKIE_A" POST "/api/categories/reorder.php" "$PAYLOAD" "$TOKEN_A"
-expect 422 "Account A cannot reorder B's category"
-
-PAYLOAD="$(python - "$RESTAURANT_A" "$PRODUCT_B" <<'PYJSON'
-import json, sys
-print(json.dumps({
-    "restaurant_id": int(sys.argv[1]),
-    "product_ids": [int(sys.argv[2])]
-}))
-PYJSON
-)"
-
-request "$COOKIE_A" POST "/api/products/reorder.php" "$PAYLOAD" "$TOKEN_A"
-expect 422 "Account A cannot reorder B's product"
-
-# --------------------------------------------------
-# PRODUCT IMAGE OWNERSHIP
-# --------------------------------------------------
-
-IMAGE_STATUS="$(curl -sS --max-time 15 \
-    -b "$COOKIE_A" -c "$COOKIE_A" \
-    -o "$RESPONSE" -w "%{http_code}" \
-    -X POST \
-    -H "X-CSRF-Token: $TOKEN_A" \
-    -F "product_id=$PRODUCT_B" \
-    -F "remove=1" \
-    "$BASE/api/products/upload-image.php")"
-LAST_STATUS="$IMAGE_STATUS"
-expect 404 "Account A cannot remove B's product image"
-
-request "$COOKIE_B" GET "/api/products/item.php?id=$PRODUCT_B"
-expect 200 "Account B retains product access"
-
-PRODUCT_NAME="$(json_value data.product.name)"
-[[ "$PRODUCT_NAME" == "Private Product B" ]] || {
-    echo "[FAIL] B's product changed after unauthorized image request."
-    exit 1
-}
-echo "[PASS] Unauthorized image request did not modify B's product"
+print("[PASS] B's own category and product appear in B's public menu")
+PYMENU
 
 # --------------------------------------------------
 # PLATFORM ADMIN API DENIAL

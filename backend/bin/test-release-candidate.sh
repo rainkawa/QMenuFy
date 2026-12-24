@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 echo "=========================================="
-echo " QMenuFy v1.0.3 RELEASE CANDIDATE CHECK"
+echo " QMenuFy v1.0.3.1 RELEASE CANDIDATE CHECK"
 echo "=========================================="
 
 fail() {
@@ -32,14 +32,22 @@ bootstrap = Path("backend/bootstrap.php").read_text()
 audit = Path("backend/bin/audit.php").read_text()
 readme = Path("README.md").read_text()
 e2e = Path("backend/bin/test-end-to-end.sh").read_text()
+access = Path("backend/bin/test-access-control.sh").read_text()
 
 checks = {
-    "Bootstrap version": "QMENUFY_VERSION', '1.0.3'" in bootstrap,
-    "Audit version": "QMENUFY_VERSION === '1.0.3'" in audit,
-    "Audit success version": "Release version is 1.0.3." in audit,
-    "README release entry": "### v1.0.3 — Security Finalization" in readme,
-    "E2E health version": 'payload.get("version") == "1.0.3"' in e2e,
-    "E2E banner": "QMenuFy v1.0.3 END-TO-END TEST SUITE" in e2e,
+    "Bootstrap version": "QMENUFY_VERSION', '1.0.3.1'" in bootstrap,
+    "Audit version": "QMENUFY_VERSION === '1.0.3.1'" in audit,
+    "Audit success version": "Release version is 1.0.3.1." in audit,
+    "README release entry": "### v1.0.3.1 — Tenant Isolation Test Safety Patch" in readme,
+    "E2E health version": 'payload.get("version") == "1.0.3.1"' in e2e,
+    "E2E banner": "QMenuFy v1.0.3.1 END-TO-END TEST SUITE" in e2e,
+    "Access test banner": "QMenuFy v1.0.3.1 TENANT ISOLATION TEST" in access,
+    "Scoped test cleanup": "CREATE TEMPORARY TABLE qmenufy_access_cleanup_restaurants" in access
+        and "id NOT IN" not in access,
+    "Single restaurant isolation block": access.count("# RESTAURANT RESOURCE ISOLATION") == 1,
+    "Single reorder isolation block": access.count("# CATEGORY AND PRODUCT REORDER ISOLATION") == 1,
+    "Single image ownership block": access.count("# PRODUCT IMAGE OWNERSHIP") == 1,
+    "Public menu tenant isolation": "# PUBLIC MENU TENANT ISOLATION" in access,
 }
 
 for name, ok in checks.items():

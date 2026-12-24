@@ -16,6 +16,14 @@ Smart Digital Menu Platform.
 
 ## Current Version
 
+### v1.0.3.1 — Tenant Isolation Test Safety Patch
+- Replaced unsafe global orphan-restaurant deletion in access tests.
+- Test cleanup now targets only restaurants belonging to generated test accounts.
+- Removed duplicated tenant-isolation test blocks.
+- Added public-menu cross-tenant category and product isolation checks.
+- Corrected release-candidate version metadata and assertions.
+- No production API changes or database migrations.
+
 ### v1.0.3 — Tenant Isolation Coverage & Test Safety
 - Expanded automated tenant-isolation coverage for restaurant resources.
 - Added cross-tenant category and product reorder authorization tests.
